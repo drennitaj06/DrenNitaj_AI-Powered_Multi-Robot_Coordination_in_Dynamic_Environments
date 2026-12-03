@@ -15,3 +15,12 @@ tools/phase1/phase1.py text eol=lf
 tools/phase2/phase2.py text eol=lf
 tools/phase3/observer.py text eol=lf
 tools/phase3/phase3.py text eol=lf
+
+# Frozen Issue 7 constants (protocol Revision 4): the SHA-256 in docs/verification-log.md is of
+# the LF bytes; check this file out with LF on every platform.
+configs/data/fidelity.toml text eol=lf
+
+# Issue 7 provenance manifests: written with LF bytes (manifest.write), and their SHA-256 values
+# are recorded in the E1-maze and E7 run metadata and checked by the data gate (plan SHA). Check
+# them out with LF on every platform so those hashes verify after any checkout.
+data/manifests/*.json text eol=lf

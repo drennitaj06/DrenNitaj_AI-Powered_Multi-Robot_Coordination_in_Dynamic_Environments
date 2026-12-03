@@ -1,0 +1,91 @@
+{
+  "dataset": "nyc-taxi",
+  "fidelity_toml_sha256": "725382ad1568945cb55af05d22cd501739d68386f944077c5936034c7819c941",
+  "format": 1,
+  "licence": {
+    "licence": "Subject to Competition Rules (not an open-data licence; not CC0)",
+    "review": "competition rules read 2026-12-01; acceptance confirmed by the student; no independent legal review",
+    "rules_acceptance": "The student confirmed on 2026-12-01 having personally accepted the competition rules. Recorded as the student's statement; this is not an independent legal review.",
+    "terms": [
+      "Rules §7.A: after accepting the rules, the Competition Data may be used for the Competition, forum participation, academic research and education, and other non-commercial purposes.",
+      "Rules §7.B: the data must not be transmitted, duplicated, published or redistributed to parties not participating in the Competition; no licence or ownership is granted."
+    ]
+  },
+  "parameters": {
+    "clip_box_from": "rows passing filters 1-4",
+    "filters": "1-6 in order",
+    "grid": [
+      32,
+      32
+    ],
+    "hour": "local time as written",
+    "projection_centre": [
+      -73.965,
+      40.790000000000006
+    ],
+    "protocol": "Revision 4 §7.2-§7.3"
+  },
+  "processed_files": {
+    "population.npy": "142b089f340ac47517338569e148ffa5402e67c4a4d646d4a077a39c97f02bef",
+    "profile.json": "bd366b90461c21801c59347064a75943830c5b80222f17da4da2c371a9f5f0ce"
+  },
+  "raw_files": {
+    "dataset-metadata.json": "a29c227f8fc7a1fc9d1939885cf5b2874d9de5fd9865712a1c1b7d24559df556",
+    "train.zip": "e645f1572b6541cfb0d87d729a44d2419230b22d8c0f8d3a45d92ee426f89456"
+  },
+  "source": {
+    "archive_sha256": "e645f1572b6541cfb0d87d729a44d2419230b22d8c0f8d3a45d92ee426f89456",
+    "data_url": "https://www.kaggle.com/competitions/nyc-taxi-trip-duration/data",
+    "file": "train.zip / train.csv",
+    "ignored": [
+      "dataset-metadata.json (metadata of the yasserh/nyc-taxi-trip-duration mirror; not the source, not used)"
+    ],
+    "licence": "Subject to Competition Rules (not an open-data licence; not CC0)",
+    "member": "train.csv",
+    "original_data": "2016 NYC Yellow Cab trip records published by the NYC Taxi and Limousine Commission (TLC), sampled and cleaned by Kaggle for the competition",
+    "prepared": "2026-12-01",
+    "project_use": "Academic, non-commercial; raw and derived NYC data stay local and git-ignored; only aggregate results are reported.",
+    "rules_acceptance": "The student confirmed on 2026-12-01 having personally accepted the competition rules. Recorded as the student's statement; this is not an independent legal review.",
+    "rules_url": "https://www.kaggle.com/competitions/nyc-taxi-trip-duration/rules",
+    "source": "Kaggle competition nyc-taxi-trip-duration (New York City Taxi Trip Duration)",
+    "terms": [
+      "Rules §7.A: after accepting the rules, the Competition Data may be used for the Competition, forum participation, academic research and education, and other non-commercial purposes.",
+      "Rules §7.B: the data must not be transmitted, duplicated, published or redistributed to parties not participating in the Competition; no licence or ownership is granted."
+    ],
+    "url": "https://www.kaggle.com/competitions/nyc-taxi-trip-duration"
+  },
+  "statistics": {
+    "cap_R4_1": {
+      "capped_hours": [],
+      "max_lambda": 1.7294094789193335,
+      "threshold": 20.0,
+      "workload_ratio": 1.0
+    },
+    "cell_size_m": [
+      229.66037540509691,
+      387.12648370509226
+    ],
+    "clip_box_aspect": 0.5932437719245504,
+    "duplicate_rows_kept": "rows identical except id are not removed (no such filter)",
+    "empty_hours_of_week": 0,
+    "filter_counts": {
+      "after_f1": 1458644,
+      "after_f2": 1458644,
+      "after_f3": 1287152,
+      "after_f4": 1282742,
+      "after_f5": 1196032,
+      "after_f6": 1188933,
+      "rows": 1458644
+    },
+    "n_src": 1188933,
+    "one_population_R4_4": true,
+    "removed": {
+      "f1_timestamp": 0,
+      "f2_coordinates": 0,
+      "f3_study_box": 171492,
+      "f4_identical_coordinates": 4410,
+      "f5_clip_box": 86710,
+      "f6_same_cell_R4_3": 7099
+    }
+  }
+}

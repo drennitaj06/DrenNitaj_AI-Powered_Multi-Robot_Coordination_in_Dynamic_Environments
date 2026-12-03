@@ -138,6 +138,31 @@ def build_parser() -> argparse.ArgumentParser:
     exp.add_argument("--workers", type=int, default=None, help="parallel worker processes")
     exp.add_argument("--limit", type=int, default=None, help="run at most N new runs (smoke)")
 
+    vw = sub.add_parser("view", help="interactive viewer (Issue #8; needs pygame-ce)")
+    vw.add_argument("--scenario", default="level:full",
+                    help="level:static|obstacles|full or a scenario TOML")  # fmt: skip
+    vw.add_argument("--seed", type=int, default=10_020)
+    vw.add_argument("--planner", choices=["astar", "rrtstar"], default="astar")
+    vw.add_argument("--allocator", choices=["auction", "sequential"], default="auction")
+    vw.add_argument("--controller", choices=["baseline", "reference", "madql", "mappo", "ippo"],
+                    default="baseline")  # fmt: skip
+    vw.add_argument("--policy-seed", type=int, choices=[1, 2, 3], default=1)
+    vw.add_argument("--supervisor", choices=["off", "rsd"], default="off")
+    vw.add_argument("--shield", choices=["off", "predictive"], default="off")
+    vw.add_argument("--speed", type=float, default=10.0, help="target steps per second")
+    vw.add_argument("--replay", default=None, help="replay a trace JSONL instead of running live")
+    vw.add_argument("--record", default=None, help="write the live episode's trace to this file")
+    vw.add_argument("--headless-steps", type=int, default=None,
+                    help="no window: run N steps, render once, print the step rate")  # fmt: skip
+    vw.add_argument("--screenshot", default=None, help="with --headless-steps: save a PNG")
+
+    dat = sub.add_parser(
+        "data",
+        help="Kaggle data (Issue #7): 'gate', 'prepare <dataset>', 'select-mazes', "
+        "'plan-mazes' or 'fidelity nyc-taxi'",
+    )
+    dat.add_argument("rest", nargs=argparse.REMAINDER, help="sub-command and its options")
+
     tr = sub.add_parser(
         "train",
         help="train a MADQL (Issue #5) or PPO (Issue #6, a config with a [ppo] table) policy; "
@@ -527,6 +552,23 @@ def main(argv: Sequence[str] | None = None) -> int:
             return run_experiment_cli(args.config, args.out, args.workers, args.limit)
         if args.command == "train":
             return cmd_train(args)
+        if args.command == "view":
+            from robocoord.viz.app import run as view_run
+            from robocoord.viz.frames import ViewConfig
+
+            cfg = ViewConfig(args.scenario, args.seed, args.planner, args.allocator,
+                             args.controller, args.policy_seed, args.supervisor == "rsd",
+                             args.shield == "predictive")  # fmt: skip
+            return view_run(None if args.replay else cfg, args.replay, args.speed, args.record,
+                            args.headless_steps, args.screenshot)  # fmt: skip
+        if args.command == "data":
+            if args.rest[:1] == ["gate"]:
+                from robocoord.data.gate import main as gate_main
+
+                return gate_main(args.rest[1:])
+            from robocoord.data.prepare import main as prepare_main
+
+            return prepare_main(args.rest)
         return cmd_validate(args)
     except ScenarioError as exc:
         print(f"scenario error: {exc}", file=sys.stderr)

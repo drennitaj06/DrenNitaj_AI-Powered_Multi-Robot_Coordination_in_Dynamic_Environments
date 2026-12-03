@@ -1,0 +1,65 @@
+# Frozen fidelity and data-driven-generator constants (Issue 7; protocol Revision 4, §7.6 and §8).
+# Frozen 2026-12-01. Its SHA-256 is recorded in docs/verification-log.md; every data manifest stores
+# it, and the fidelity checker refuses to run when the hash differs. Do not edit: a change needs a
+# new protocol revision approved by the student.
+#
+# Scope (A10): K2 = NYC (Kaggle competition nyc-taxi-trip-duration, train.zip; A11) and
+# K3 = mazes (mexwell/maze-dataset). K1 Olist and K4 Stanford Drone are dropped (documented
+# fallbacks) and have no constants here.
+
+[protocol]
+revision = 4
+frozen = "2026-12-01"
+document = "docs/research/2026-11-30-issue-7-8-evaluation-protocol.md"
+
+[grid]
+width = 32
+height = 32
+block = 4                     # 8 x 8 = 64 blocks for the spatial check
+
+[nyc]
+source = "kaggle competition nyc-taxi-trip-duration / train.zip / train.csv"
+study_box = { lon_min = -74.03, lon_max = -73.90, lat_min = 40.70, lat_max = 40.88 }
+earth_radius_m = 6371008.8
+clip_percentiles = [1.0, 99.0]      # numpy percentile, method "linear", per axis
+filters = [
+  "pickup_datetime parses (datetime.fromisoformat)",
+  "four coordinates parse as finite floats",
+  "both endpoints inside study_box (closed)",
+  "pickup coordinates differ from drop-off coordinates",
+  "both projected endpoints inside the clip box",
+  "unsnapped pickup cell differs from unsnapped drop-off cell (R4-3)",
+]
+one_population = true               # R4-4: lambda_hat, k_src and q_src use the rows passing all filters
+
+[generator]
+rng_tag = "issue7-data-tasks"       # rng = default_rng([crc32(rng_tag), family_id, sigma])
+family_id_nyc = 1
+steps_per_hour = 50                 # s
+start_hour_of_week = [0, 167]       # h0 uniform, inclusive
+arrival_window = [0, 200]           # t inclusive
+base_rate = 0.05                    # r
+arrival_rule = "bernoulli"          # R4-1: Poisson rejected
+cap_guard = true                    # refuse to generate unless no hour-of-week has r * lambda_hat > 1
+initial_tasks = 16
+od_redraw_limit = 100
+snap_tie_rule = "uniform_random_generator_stream"   # R4-2; pickup snapped first, then drop-off
+priorities_initial = [1, 3]         # uniform integers, inclusive
+priorities_arrival_probs = [0.5, 0.3, 0.2]
+horizon = 400
+
+[fidelity]
+scenario_seeds = [0, 9999]          # training range; one scenario per seed, all seeds, no early stop
+arrival_ks_max = 0.05               # D <= 0.05 (hour of day, 24 bins, origin midnight)
+spatial_r_min = 0.90                # Pearson r over the 64 pickup blocks
+spatial_ceiling_min = 0.95          # split-half (row parity) ceiling; below -> "inconclusive"
+
+[mazes]
+selection_seed = 33000
+e1_requested_d = [10, 15, 31, 63, 100]   # grid sides 21, 31, 63, 127, 201
+e1_per_kind = 5                          # 5 perfect + 5 imperfect per size
+fallback = "nearest d with >= per_kind files of that kind; ties -> smaller d; recorded"
+e7_kind = "imperfect"
+e7_requested_d = 21                      # 43 x 43
+e7_pool_size = 10
+e7_map_rng_tag = "issue7-maze-map"       # maze index = default_rng([crc32(tag), sigma]).integers(pool)
