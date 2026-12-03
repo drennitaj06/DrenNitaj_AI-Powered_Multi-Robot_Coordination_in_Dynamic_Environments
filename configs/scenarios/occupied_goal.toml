@@ -1,0 +1,56 @@
+# Occupied-goal demo (Issue #8 demo set; endpoint recovery of Project Issue #4, docs/04 §5.6).
+# Two disconnected lanes, one case each, so the cases cannot interfere:
+#
+# * Upper lane, resolvable: robot 1 stands idle on the drop-off of task 0. Robot 0 is closer to
+#   the pickup, so the auction gives task 0 to robot 0 and robot 1 stays idle on the goal.
+#   Endpoint recovery parks robot 1 in a pocket above the lane; robot 0 delivers task 0.
+# * Lower lane, honestly unresolvable: a patrol obstacle whose only waypoint is the drop-off of
+#   task 1 parks on that cell for good. Obstacles never yield, so task 1 is never delivered;
+#   the recovery counters report it (model §12 G26: delivery of every held-endpoint task is not
+#   claimed). This is the expected outcome, not a defect.
+#
+#   python -m robocoord view --scenario configs/scenarios/occupied_goal.toml
+#   python -m robocoord simulate --scenario configs/scenarios/occupied_goal.toml --planner astar --allocator auction
+
+[scenario]
+name = "occupied-goal"
+description = "An idle robot parks off a held goal; an obstacle on a goal is reported unresolved"
+seed = 1
+max_steps = 60
+num_priorities = 3
+
+[map]
+rows = [
+  "##############",
+  "#########.#.##",
+  "#............#",
+  "##############",
+  "#............#",
+  "##############",
+]
+
+[[robots]]             # robot 0: upper lane, takes task 0
+start = [1, 3]
+
+[[robots]]             # robot 1: idle on the drop-off of task 0
+start = [10, 3]
+
+[[robots]]             # robot 2: lower lane, takes task 1
+start = [1, 1]
+
+[[obstacles]]          # parks on the drop-off of task 1 (its only waypoint)
+start = [12, 1]
+model = "patrol"
+waypoints = [[9, 1]]
+
+[[tasks]]              # task 0: upper lane, drop-off held by idle robot 1 (resolvable)
+pickup = [2, 3]
+dropoff = [10, 3]
+priority = 2
+release = 0
+
+[[tasks]]              # task 1: lower lane, drop-off held by the parked obstacle (unresolvable)
+pickup = [2, 1]
+dropoff = [9, 1]
+priority = 1
+release = 0

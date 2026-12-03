@@ -9,6 +9,7 @@ Changing an algorithm restarts the episode on the same seed (paired comparison).
 
 from __future__ import annotations
 
+import math
 import os
 import time
 from dataclasses import replace
@@ -28,14 +29,51 @@ from robocoord.viz.frames import (
 BG, FLOOR, WALL, GRID = (255, 255, 255), (250, 251, 253), (197, 204, 214), (236, 239, 243)
 TEXT, MUTED, BLUE = (23, 32, 43), (110, 120, 135), (37, 99, 235)
 RED, ORANGE, GREEN, OBST = (220, 38, 38), (234, 138, 12), (22, 163, 74), (51, 65, 85)
+EVENT_WALL, EVENT_OPEN = (224, 173, 92), (251, 236, 205)  # map-event cells: blocked / opened
+SHIELD, DEVIATION = (124, 58, 237), (23, 32, 43)
 ROBOT = [(37, 99, 235), (22, 163, 74), (147, 51, 234), (8, 145, 178), (219, 39, 119),
          (101, 163, 13), (79, 70, 229), (13, 148, 136), (192, 38, 211), (2, 132, 199)]  # fmt: skip
-PRIO = {1: (148, 163, 184), 2: (71, 85, 105), 3: (15, 23, 42)}
+PRIO_LOW, PRIO_HIGH = (226, 232, 240), (30, 41, 59)  # fill of task markers: lowest → highest level
 HUD_W = 300
+#: Every symbol of the map, in drawing order (icon kind, text); drawn in the side panel.
+LEGEND = (
+    ("robot", "robot (colour per robot)"),
+    ("carrying", "robot carrying a task"),
+    ("pickup", "pickup (border: assigned robot)"),
+    ("dropoff", "drop-off"),
+    ("priority", "fill: priority, low → high"),
+    ("goal", "current goal"),
+    ("path", "reference path (live only)"),
+    ("wall", "wall"),
+    ("event", "map event: blocked / opened"),
+    ("obstacle", "moving obstacle"),
+    ("conflict", "proposed conflict"),
+    ("supervisor", "supervisor changed the action"),
+    ("shield", "shield stopped the move"),
+    ("deviation", "deviation (T3: off the path)"),
+)
 
 
 def robot_color(i: int) -> tuple[int, int, int]:
     return ROBOT[i % len(ROBOT)]
+
+
+def priority_color(p: int, levels: int) -> tuple[int, int, int]:
+    """Task-marker fill: light for the lowest priority level, dark for the highest."""
+    a = 0.0 if levels <= 1 else min(1.0, max(0.0, (p - 1) / (levels - 1)))
+    return (int(PRIO_LOW[0] + (PRIO_HIGH[0] - PRIO_LOW[0]) * a),
+            int(PRIO_LOW[1] + (PRIO_HIGH[1] - PRIO_LOW[1]) * a),
+            int(PRIO_LOW[2] + (PRIO_HIGH[2] - PRIO_LOW[2]) * a))  # fmt: skip
+
+
+def dashed_ring(pg: Any, surf: Any, color: tuple[int, int, int], centre: tuple[int, int],
+                radius: int, width: int, dashes: int = 8) -> None:  # fmt: skip
+    """A ring drawn as ``dashes`` arcs (pygame has no dashed circle)."""
+    rect = pg.Rect(0, 0, 2 * radius, 2 * radius)
+    rect.center = centre
+    step = 2 * math.pi / dashes
+    for k in range(dashes):
+        pg.draw.arc(surf, color, rect, k * step, k * step + step * 0.55, width)
 
 
 class Renderer:
@@ -70,6 +108,8 @@ class Renderer:
             for x, ch in enumerate(row):
                 if ch == "@":
                     pg.draw.rect(surf, WALL, (ox + x * cs, oy + ri * cs, cs, cs))
+        for cell, blocked in f.event_cells:  # differs from the initial map: a map event
+            pg.draw.rect(surf, EVENT_WALL if blocked else EVENT_OPEN, rect(*cell))
         if self.show_grid and cs >= 8:
             for x in range(f.width + 1):
                 pg.draw.line(surf, GRID, (ox + x * cs, oy), (ox + x * cs, oy + f.height * cs))
@@ -81,15 +121,19 @@ class Renderer:
         for k in f.tasks:
             if k.status in ("unreleased", "delivered"):
                 continue
-            col = robot_color(k.robot) if k.robot is not None else PRIO.get(k.priority, MUTED)
+            # border = the assigned robot's colour (grey while unassigned); fill = priority level
+            col = robot_color(k.robot) if k.robot is not None else MUTED
+            fill = priority_color(k.priority, f.num_priorities)
             if k.status != "picked":
                 pr = rect(*k.pickup).inflate(-cs // 3, -cs // 3)
-                pg.draw.rect(surf, BG, pr)
+                pg.draw.rect(surf, fill, pr)
                 pg.draw.rect(surf, col, pr, lw)
+                if cs >= 16:
+                    self._digit(surf, str(k.priority), pr.center, fill)
             cx, cy = centre(k.dropoff)
             d = max(2, cs * 3 // 8)
             pts = [(cx, cy - d), (cx + d, cy), (cx, cy + d), (cx - d, cy)]
-            pg.draw.polygon(surf, BG, pts)
+            pg.draw.polygon(surf, fill, pts)
             pg.draw.polygon(surf, col, pts, lw)
 
         if self.show_paths and f.paths_available:
@@ -113,6 +157,12 @@ class Renderer:
         for rid in f.supervisor:
             pg.draw.circle(surf, ORANGE, centre(f.robots[rid].pos), max(4, cs * 7 // 10),
                            max(2, cs // 8))  # fmt: skip
+        for rid in f.shielded:  # the shield replaced this robot's move by "stay"
+            pg.draw.rect(surf, SHIELD, rect(*f.robots[rid].pos).inflate(cs // 3, cs // 3),
+                         max(2, cs // 8))  # fmt: skip
+        for rid in f.deviated:  # T3: off the reference path after its own action
+            dashed_ring(pg, surf, DEVIATION, centre(f.robots[rid].pos), max(5, cs * 9 // 10),
+                        max(1, cs // 10))  # fmt: skip
         for r in f.robots:
             pg.draw.circle(surf, robot_color(r.id), centre(r.pos), max(2, cs * 2 // 5))
             if r.mode == "to_dropoff":
@@ -151,7 +201,7 @@ class Renderer:
         y += 6
         line(f"delivered / released   {hud.get('delivered')} / {hud.get('released')}")
         if "completion" in hud:
-            line(f"completion             {fmt(hud.get('completion'), True)}")
+            line(f"delivered so far       {fmt(hud.get('completion'), True)}")
         line(f"proposed conflicts     {fmt(hud.get('conflicts'))}", color=RED)
         if "collisions" in hud:
             line(f"physical collisions    {fmt(hud.get('collisions'))}", color=GREEN)
@@ -162,7 +212,8 @@ class Renderer:
         if hud.get("shield_interventions") is not None:
             line(f"shield interventions   {hud['shield_interventions']}", color=ORANGE)
         if not f.paths_available:
-            line("replay: paths not stored in traces", self.small, MUTED)
+            line("replay: reference paths are not", self.small, MUTED)
+            line("stored in traces", self.small, MUTED)
         y += 6
         for e in extra:
             line(e, self.small, MUTED)
@@ -171,7 +222,58 @@ class Renderer:
             for t in __doc__.split("\n\n")[1].replace("\n", " ").split(" · "):
                 line(t.strip(), self.small, MUTED)
         else:
-            line("H: keys", self.small, MUTED)
+            line("Legend  (H: keys)", self.small, TEXT)
+            for icon, text in LEGEND:
+                self._icon(surf, icon, (x0 + 24, y + 8), f.num_priorities)
+                img = self.small.render(text, True, MUTED)
+                surf.blit(img, (x0 + 40, y))
+                y += max(17, img.get_height() + 2)
+
+    def _digit(self, surf: Any, text: str, center: tuple[int, int],
+               fill: tuple[int, int, int]) -> None:  # fmt: skip
+        ink = BG if sum(fill) < 384 else TEXT
+        img = self.small.render(text, True, ink)
+        surf.blit(img, img.get_rect(center=center))
+
+    def _icon(self, surf: Any, kind: str, c: tuple[int, int], levels: int) -> None:
+        """A 14-pixel legend icon drawn exactly as on the map."""
+        pg, (cx, cy), r = self.pg, c, 6
+        box = pg.Rect(cx - r, cy - r, 2 * r, 2 * r)
+        if kind == "robot":
+            pg.draw.circle(surf, robot_color(0), c, r)
+        elif kind == "carrying":
+            pg.draw.circle(surf, robot_color(1), c, r)
+            pg.draw.circle(surf, BG, c, 2)
+        elif kind == "pickup":
+            pg.draw.rect(surf, priority_color(1, levels), box.inflate(-2, -2))
+            pg.draw.rect(surf, robot_color(0), box.inflate(-2, -2), 2)
+        elif kind == "dropoff":
+            pts = [(cx, cy - r), (cx + r, cy), (cx, cy + r), (cx - r, cy)]
+            pg.draw.polygon(surf, priority_color(1, levels), pts)
+            pg.draw.polygon(surf, MUTED, pts, 2)
+        elif kind == "priority":
+            for k in range(3):
+                p = 1 + round(k * (levels - 1) / 2) if levels > 1 else 1
+                pg.draw.rect(surf, priority_color(p, levels), (cx - r + 5 * k - 2, cy - 4, 5, 8))
+        elif kind == "goal":
+            pg.draw.circle(surf, robot_color(0), c, r, 2)
+        elif kind == "path":
+            pg.draw.line(surf, _blend(robot_color(0), 0.45), (cx - r, cy), (cx + r, cy), 3)
+        elif kind == "wall":
+            pg.draw.rect(surf, WALL, box)
+        elif kind == "event":
+            pg.draw.rect(surf, EVENT_WALL, box.move(-3, 0).inflate(-6, 0))
+            pg.draw.rect(surf, EVENT_OPEN, box.move(3, 0).inflate(-6, 0))
+        elif kind == "obstacle":
+            pg.draw.rect(surf, OBST, box.inflate(-2, -2), border_radius=3)
+        elif kind == "conflict":
+            pg.draw.circle(surf, RED, c, r, 2)
+        elif kind == "supervisor":
+            pg.draw.circle(surf, ORANGE, c, r, 2)
+        elif kind == "shield":
+            pg.draw.rect(surf, SHIELD, box, 2)
+        elif kind == "deviation":
+            dashed_ring(pg, surf, DEVIATION, c, r, 1)
 
 
 def _blend(c: tuple[int, int, int], a: float) -> tuple[int, int, int]:
@@ -188,6 +290,19 @@ class Viewer:
     def __init__(self, cfg: ViewConfig | None = None, replay: str | Path | None = None,
                  speed: float = 10.0, size: tuple[int, int] = (1200, 820),
                  headless: bool = False, trace: str | Path | None = None) -> None:  # fmt: skip
+        self.cfg, self.trace, self.speed = cfg, trace, speed
+        self.index = 0
+        self.running = False
+        self.message = ""
+        self.session: LiveSession | None = None
+        self.steps_done, self.t_busy = 0, 0.0
+        # Startup errors (unreadable trace, scenario, refused test seed, checkpoint, configuration)
+        # propagate to the caller before any window opens; only interactive restarts keep the
+        # previous session and show the error in the panel (``_restart``).
+        self.replay = ReplaySession(replay) if replay else None
+        if self.replay is None:
+            self.cfg = cfg or ViewConfig()
+            self.session = LiveSession(self.cfg, trace=self.trace)
         if headless:
             os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
         import pygame as pg
@@ -200,15 +315,6 @@ class Viewer:
         if not headless:
             pg.display.set_caption("robocoord viewer")
         self.renderer = Renderer(pg)
-        self.cfg, self.trace, self.speed = cfg, trace, speed
-        self.replay = ReplaySession(replay) if replay else None
-        self.index = 0
-        self.running = False
-        self.message = ""
-        self.session: LiveSession | None = None
-        self.steps_done, self.t_busy = 0, 0.0
-        if self.replay is None:
-            self._restart(cfg or ViewConfig())
 
     # -------------------------------------------------------------- state
     def _restart(self, cfg: ViewConfig) -> None:

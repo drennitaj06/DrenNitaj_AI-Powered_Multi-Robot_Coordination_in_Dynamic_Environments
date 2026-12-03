@@ -9,6 +9,15 @@ optional predictive shield. Every frame is read from the engine; nothing is simu
 **Replay** (:class:`ReplaySession`) reconstructs frames from a trace JSONL written by
 :class:`robocoord.sim.trace.TraceWriter` (header + step records). Reference paths are not part of
 traces, so a replayed frame has none (``paths_available = False``).
+
+**Overlays** are derived from the same data in both modes, so a replayed frame equals the live one:
+deviations are the robots with a T3 planner call in the step (model §9.3: off the reference path
+after their own action; live from the coordinator's ``trace_fields()``, replay from the step
+record's ``plans``); shield interventions name the stopped robots (``StepOutcome.shield_events`` /
+the record's ``shield``); map-event cells are the cells whose state differs from the initial map.
+
+**Test seeds:** every viewer scenario refuses the held-out E5/E6/E7 test seeds, with the same rule
+as the data-scenario loader (``final_eval.TEST_BLOCKS``).
 """
 
 from __future__ import annotations
@@ -23,7 +32,7 @@ from robocoord.marl import evaluation
 from robocoord.marl.evaluation import EvalTask
 from robocoord.marl.scenarios import LEVELS
 from robocoord.scenario.loader import load_scenario
-from robocoord.scenario.spec import ScenarioSpec
+from robocoord.scenario.spec import ScenarioError, ScenarioSpec
 from robocoord.sim.engine import Engine
 from robocoord.sim.trace import TraceWriter
 
@@ -70,6 +79,11 @@ class Frame:
     done: bool = False
     hud: dict[str, Any] = field(default_factory=dict)
     paths_available: bool = True
+    deviated: list[int] = field(default_factory=list)  # robots with a T3 call this step
+    shielded: list[int] = field(default_factory=list)  # robots whose move the shield stopped
+    # cells whose state differs from the initial map: ((x, y), blocked now)
+    event_cells: list[tuple[tuple[int, int], bool]] = field(default_factory=list)
+    num_priorities: int = 3
 
     @property
     def width(self) -> int:
@@ -78,6 +92,25 @@ class Frame:
     @property
     def height(self) -> int:
         return len(self.rows)
+
+
+def changed_cells(
+    initial: Sequence[str], rows: Sequence[str]
+) -> list[tuple[tuple[int, int], bool]]:
+    """Cells whose state differs from the initial map (``rows`` top row first, y upwards)."""
+    h = len(rows)
+    return [
+        ((x, h - 1 - ri), ch == "@")
+        for ri, (a, b) in enumerate(zip(initial, rows, strict=True))
+        if a != b
+        for x, ch in enumerate(b)
+        if ch != a[x]
+    ]
+
+
+def deviated_robots(plans: Sequence[Sequence[Any]]) -> list[int]:
+    """Robots with a T3 planner call (off the reference path after their own action)."""
+    return sorted({int(p[0]) for p in plans if p[1] == "T3"})
 
 
 # ------------------------------------------------------------------ configuration
@@ -112,9 +145,77 @@ def checkpoint_for(controller: str, seed: int, root: Path = Path()) -> str:
     return path
 
 
+def missing_checkpoint(controller: str, seed: int) -> str | None:
+    """``None`` when the policy can be loaded; otherwise why not (local, git-ignored files)."""
+    try:
+        checkpoint_for(controller, seed)
+    except (OSError, KeyError, ValueError) as exc:
+        return f"{type(exc).__name__}: {exc}"
+    return None
+
+
+# ------------------------------------------------------------------ demo set
+DEMO_SET = Path("configs/demo/demo_set.toml")
+
+
+@dataclass(frozen=True)
+class DemoEntry:
+    name: str
+    case: str
+    scenario: str  # "level:<name>" or a scenario TOML path
+    seed: int
+    requires: str = ""  # "local-data": needs the git-ignored processed Kaggle data
+
+    def config(self, **kw: Any) -> ViewConfig:
+        return ViewConfig(self.scenario, self.seed, **kw)
+
+
+def load_demo_set(path: str | Path = DEMO_SET) -> list[DemoEntry]:
+    import tomllib
+
+    data = tomllib.loads(Path(path).read_text("utf-8"))
+    entries = [DemoEntry(**d) for d in data["demo"]]
+    for e in entries:
+        refuse_test_seed(e.seed)
+        if e.requires not in ("", "local-data"):
+            raise ValueError(f"demo {e.name}: unknown requirement {e.requires!r}")
+    return entries
+
+
+def missing_local_data(entry: DemoEntry) -> str | None:
+    """``None`` when the entry's scenario can be built; otherwise why not. Only entries marked
+    ``requires = "local-data"`` can be missing data; any other failure is a real error."""
+    if entry.requires != "local-data":
+        return None
+    try:
+        scenario_spec(entry.config())
+    except ScenarioError as exc:
+        return f"local data not present: {exc}"
+    return None
+
+
+def refuse_test_seed(seed: int) -> None:
+    """The viewer never runs a held-out E5/E6/E7 test seed (the data-scenario loader's rule)."""
+    from robocoord.experiments.final_eval import TEST_BLOCKS
+
+    for block, seeds in TEST_BLOCKS.items():
+        if seed in seeds:
+            raise ScenarioError(
+                "seed",
+                f"seed {seed} lies in the held-out test block {block} "
+                f"({seeds.start}-{seeds.stop - 1}); the viewer refuses test seeds",
+            )
+
+
 def scenario_spec(cfg: ViewConfig) -> ScenarioSpec:
+    refuse_test_seed(cfg.seed)
     if cfg.scenario.startswith("level:"):
-        return LEVELS[cfg.scenario.split(":", 1)[1]].sample(cfg.seed)
+        level = cfg.scenario.split(":", 1)[1]
+        if level not in LEVELS:
+            raise ScenarioError(
+                "scenario", f"unknown level {level!r}; expected one of {list(LEVELS)}"
+            )
+        return LEVELS[level].sample(cfg.seed)
     return load_scenario(cfg.scenario, seed=cfg.seed)
 
 
@@ -144,10 +245,11 @@ class LiveSession:
             from robocoord.control.shield import Shield
 
             shield = Shield("predictive")
+        self.spec = scenario_spec(cfg)  # before the trace file: a refused scenario writes nothing
         self.trace = TraceWriter(trace) if trace is not None else None
-        self.spec = scenario_spec(cfg)
         self.engine = Engine(self.spec, self.coord, shield=shield, supervisor=supervisor,
                              view_extras=extras, path_limit=6, trace=self.trace)  # fmt: skip
+        self.initial_rows = self.engine.grid.to_rows()
         self.ctrl.reset(len(self.engine.robots))
         self.last: Any = None
         self.frame = self._frame()
@@ -176,10 +278,14 @@ class LiveSession:
         m = e.summary().to_dict()
         out = self.last
         conflicts = [(ev.kind_code, tuple(ev.entities)) for ev in out.events] if out else []
+        # the step's planner calls, exactly as the trace records them (read-only, no side effect)
+        fields = getattr(self.coord, "trace_fields", None)
+        plans = (fields() or {}).get("plans", []) if out and fields else []
+        rows = e.grid.to_rows()
         return Frame(
             t=e.t,
             max_steps=e.max_steps,
-            rows=e.grid.to_rows(),
+            rows=rows,
             robots=[
                 RobotState(
                     r.id,
@@ -200,6 +306,10 @@ class LiveSession:
             supervisor=[ev.robot for ev in out.supervisor_events] if out else [],
             shield=len(out.shield_events) if out else 0,
             done=e.done,
+            deviated=deviated_robots(plans),
+            shielded=sorted({ev.robot for ev in out.shield_events}) if out else [],
+            event_cells=changed_cells(self.initial_rows, rows),
+            num_priorities=self.spec.num_priorities,
             hud={
                 "delivered": m["tasks_delivered"],
                 "released": m["tasks_released"],
@@ -224,11 +334,17 @@ class ReplaySession:
         if not lines or lines[0].get("type") != "header":
             raise ValueError(f"{path}: not a robocoord trace (no header record)")
         self.frames = self._build(lines[0], [x for x in lines[1:] if x.get("type") == "step"])
+        # The engine writes the summary record only when the episode ends; a trace closed
+        # earlier (viewer stopped mid-episode) replays as not completed.
+        self.complete = any(x.get("type") == "summary" for x in lines[1:])
+        self.frames[-1].done = self.complete
 
     @staticmethod
     def _build(head: dict[str, Any], steps: Sequence[dict[str, Any]]) -> list[Frame]:
-        rows = list(head["map"])
+        initial = list(head["map"])
+        rows = list(initial)
         h = len(rows)
+        num_priorities = int(head.get("num_priorities", 3))
         tasks = {
             int(t[0]): TaskState(int(t[0]), (t[1], t[2]), (t[3], t[4]), int(t[5]), int(t[6]),
                                  "unreleased")
@@ -242,7 +358,8 @@ class ReplaySession:
             return Frame(t, int(head["max_steps"]), list(rows),
                          [RobotState(r.id, r.pos, r.mode, r.task) for r in robots], list(obstacles),
                          [TaskState(**vars(k)) for k in tasks.values()], hud=dict(counts),
-                         paths_available=False, **extra)  # fmt: skip
+                         paths_available=False, event_cells=changed_cells(initial, rows),
+                         num_priorities=num_priorities, **extra)  # fmt: skip
 
         frames = [snap(0, {})]
         for rec in steps:
@@ -280,7 +397,10 @@ class ReplaySession:
             events = [(e[0], tuple(e[1])) for e in rec.get("events", [])]
             counts["conflicts"] += len(events)
             sup = [int(s[0]) for s in rec.get("supervisor", [])]
-            frames.append(snap(int(rec["t"]), {"conflicts": events, "supervisor": sup,
-                                               "shield": len(rec.get("shield", []))}))  # fmt: skip
-        frames[-1].done = True
+            shield = rec.get("shield", [])
+            frames.append(snap(int(rec["t"]), {
+                "conflicts": events, "supervisor": sup, "shield": len(shield),
+                "shielded": sorted({int(s[0]) for s in shield}),
+                "deviated": deviated_robots(rec.get("plans", [])),
+            }))  # fmt: skip
         return frames

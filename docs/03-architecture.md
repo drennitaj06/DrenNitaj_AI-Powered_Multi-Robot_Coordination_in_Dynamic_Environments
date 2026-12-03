@@ -265,6 +265,13 @@ Each ADR is written once. Later issues reference it rather than re-deciding.
 
 The engine emits a JSON-Lines trace per step (positions, events, conflict sets, assignments, paths, metrics). The Pygame viewer has a live mode and a replay mode.
 
+*Corrected in Issue #8 (as implemented, `sim/trace.py` and `Engine._header` / `_step_record`).* A trace has three record types, all written without wall-clock timings (byte-identical for the same scenario and seed, X-1):
+- **`header`** (once): format version, scenario name, seed, width, height, map rows, `max_steps`, `num_priorities`, robot starts, obstacles with their motion model, every scheduled task (id, pickup, drop-off, priority, release), the coordinator name and, when configured, the shield mode.
+- **`step`** (one per simulation step): `t`; the controller's actions; robot positions, modes and tasks; obstacle positions; the proposed conflicts reaching the arbiter (`events`) and the blocked robots; released, assigned, picked and delivered tasks; and when they occur: new arrival tasks, unassignments, map events, the planner's suggested actions with the reference conflict set (`suggested`, `reference_events`), supervisor changes with the supervised actions, shield interventions with the arbitrated actions, and the coordinator's fields (`plans`: planner calls as robot, trigger, status, degraded, path length; `alloc`, `deadlock`, `endpoint` events).
+- **`summary`** (once, only when the episode ends): the episode metrics.
+
+**Reference paths and per-step metrics are not stored.** A replay therefore shows no reference paths, and its counters are recomputed from the step records; a trace without a `summary` record (viewer stopped mid-episode) replays as not completed. Every other viewer overlay (deviations as T3 planner calls, shield interventions, supervisor changes, proposed conflicts, map-event cells, assignments, priorities) is rebuilt identically from the trace, which the X-9 tests check frame by frame.
+
 ### ADR-8: Determinism and seeding
 
 - One master seed per run. Named child streams come from `numpy.random.SeedSequence(master).spawn` in a fixed order: `map`, `obstacles`, `tasks`, `planner`, `policy`, `torch`.
@@ -513,6 +520,15 @@ class Shield: def apply(self, view, proposal) -> tuple[dict[int, Action], list[S
 
 The viewer highlights proposed conflicts, shield interventions and deviations from the reference path.
 
+*Issue #8 implementation* (`viz/frames.py`, pygame-free; `viz/app.py`, the window; needs the `viz` extra, §3.4):
+- `python -m robocoord view [--scenario level:static|obstacles|full | <scenario.toml>] [--seed N] [--planner astar|rrtstar] [--allocator auction|sequential] [--controller baseline|reference|madql|mappo|ippo] [--policy-seed 1|2|3] [--supervisor off|rsd] [--shield off|predictive] [--speed STEPS_PER_S] [--record TRACE] | --replay TRACE`, plus `--headless-steps N [--screenshot PNG]` (no window).
+- **Live** sessions build the system exactly as the evaluation does (`marl.evaluation._system`; supervisor `R+S` with the frozen parameters and the resolver for `--supervisor rsd`; optional predictive shield); every frame is read from the engine. **Replay** rebuilds frames from a trace (ADR-7).
+- **Overlays:** reference paths (live only), current goals, assignments (task-marker border in the robot's colour), task priority (marker fill, light → dark, with the level number on larger cells), proposed conflicts, supervisor changes, shield interventions, deviations (robots with a T3 planner call: off the reference path after their own action, model §9.3), map-event cells (blocked or reopened relative to the initial map). A legend in the side panel lists every symbol; H shows the keys.
+- **Controls:** pause, single step (back in replay), speed, restart on the same seed, next seed, planner, allocator, controller, policy seed, R+S+D, shield.
+- **Errors:** a startup failure (unknown or missing scenario, refused test seed, missing checkpoint, R+S+D on a rule-based controller, unreadable or non-trace replay file) is reported before any window opens as `viewer error: …` with exit code 2. After an interactive restart fails, the message is shown and the previous episode stays. Every viewer scenario refuses the E5/E6/E7 test seeds (the data-scenario loader's rule).
+- **Demo set:** `configs/demo/demo_set.toml` (static, dynamic obstacles, full dynamics, priority conflict, map events, occupied goals, maze, NYC); maze and NYC need the local processed data (`06` §5).
+- **NFR-PERF-2 benchmark:** `python -m robocoord.viz.bench --out results/viz_bench/<run>` (`viz/bench.py`): every demo scenario × 37 configurations, one simulation step plus one full render per measured step; results in `05` §B.6.
+
 ---
 
 ## 6. Algorithm selection mechanism
@@ -634,7 +650,7 @@ Directories are created **in the issue that first needs them**, never empty in a
 │   │                  nyc.py, fidelity.py                                               (#7)
 │   ├── experiments/   spec.py, runner.py, records.py, stats.py, plots.py                (#3+)
 │   │                  e1_maze_analysis.py, e7.py, e7_analysis.py (#7); final_eval.py, final_tasks.py (#7, #8)
-│   └── viz/           app.py, drawing.py, hud.py                                        (#8)
+│   └── viz/           frames.py, app.py, bench.py                                       (#8)
 ├── tests/  conftest.py · unit/ (mirrors src) · integration/ · e2e/ · fixtures/data/ (#7, synthetic)
 ├── data/   manifests/ (#7, committed) · raw/ and processed/ (git-ignored)
 ├── models/                       # #6/#8: committed inference-only checkpoints < 5 MB + JSON sidecars

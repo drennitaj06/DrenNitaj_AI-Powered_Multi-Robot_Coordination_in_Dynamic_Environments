@@ -570,8 +570,13 @@ def main(argv: Sequence[str] | None = None) -> int:
             cfg = ViewConfig(args.scenario, args.seed, args.planner, args.allocator,
                              args.controller, args.policy_seed, args.supervisor == "rsd",
                              args.shield == "predictive")  # fmt: skip
-            return view_run(None if args.replay else cfg, args.replay, args.speed, args.record,
-                            args.headless_steps, args.screenshot)  # fmt: skip
+            try:
+                return view_run(None if args.replay else cfg, args.replay, args.speed,
+                                args.record, args.headless_steps, args.screenshot)  # fmt: skip
+            except (ValueError, OSError, KeyError) as exc:  # incl. ScenarioError, JSON errors
+                # startup failure: reported before any window opens, never a traceback
+                print(f"viewer error: {type(exc).__name__}: {exc}", file=sys.stderr)
+                return 2
         if args.command == "data":
             if args.rest[:1] == ["gate"]:
                 from robocoord.data.gate import main as gate_main

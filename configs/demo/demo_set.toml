@@ -1,0 +1,60 @@
+# Viewer demo scenario set (Issue #8, docs/07: static, dynamic, priority conflict, map event,
+# occupied goal and data-driven cases). Read by robocoord.viz.frames.load_demo_set, the X-9 demo
+# tests (tests/unit/viz/test_demo_set.py) and the NFR-PERF-2 benchmark (robocoord.viz.bench).
+#
+# Every seed is outside the held-out test blocks (validation block B, 10 020-10 099); the viewer
+# refuses E5/E6/E7 test seeds. For the hand-made TOML maps the seed only feeds the random streams.
+# requires = "local-data": the scenario needs the git-ignored processed Kaggle data (docs/06 §5);
+# without it the entry is reported as skipped, never as run.
+#
+#   python -m robocoord view --scenario <scenario> --seed <seed>
+
+[[demo]]
+name = "static"
+case = "Static map: 8 robots, 32 x 32, 15 % walls, no obstacles or events (E5 static level)"
+scenario = "level:static"
+seed = 10020
+
+[[demo]]
+name = "dynamic-obstacles"
+case = "Dynamic obstacles: the static level plus 8 moving obstacles (E5 obstacles level)"
+scenario = "level:obstacles"
+seed = 10020
+
+[[demo]]
+name = "full-dynamics"
+case = "Full dynamics: moving obstacles, map events and task arrivals (E5 full level)"
+scenario = "level:full"
+seed = 10020
+
+[[demo]]
+name = "priority-conflict"
+case = "Priority conflict: an urgent level-3 task pre-empts a level-1 assignment"
+scenario = "configs/scenarios/preemption.toml"
+seed = 10020
+
+[[demo]]
+name = "map-events"
+case = "Map events: a corridor closure forces a detour; a drop-off is blocked and reopened"
+scenario = "configs/scenarios/planning_detour.toml"
+seed = 10020
+
+[[demo]]
+name = "occupied-goal"
+case = "Occupied goals: an idle robot parks off a held goal; an obstacle-held goal stays unresolved"
+scenario = "configs/scenarios/occupied_goal.toml"
+seed = 10020
+
+[[demo]]
+name = "maze"
+case = "Kaggle maze (K3): imperfect 43 x 43 maze with the full-level dynamics"
+scenario = "configs/scenarios/data_maze.toml"
+seed = 10020
+requires = "local-data"
+
+[[demo]]
+name = "nyc"
+case = "NYC taxi (K2): data-driven task locations and release times on the full level"
+scenario = "configs/scenarios/data_nyc.toml"
+seed = 10020
+requires = "local-data"
