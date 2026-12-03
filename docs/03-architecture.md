@@ -330,6 +330,7 @@ def load_movingai_map(path) -> OccupancyGrid; def save_movingai_map(grid, path) 
 - `MotionModel.propose(...)`; `ArrivalProcess.releases(t, rng)`.
 - Map events with the deferral rule.
 - `ScenarioSpec`: loaded from TOML, validated, plus synthetic generators.
+- Issue #7: a `[data]` section makes a scenario file take its instance from a data family (Appendix A).
 
 ### 5.3 `sim`: engine, conflicts, metrics, traces (Issue #2)
 
@@ -502,7 +503,7 @@ class Shield: def apply(self, view, proposal) -> tuple[dict[int, Action], list[S
   - Text output adds allocation, deadlock, controller and shield lines; `--json` includes them under `extra`.
 - `python -m robocoord train --config ... --seed 1`
 - `python -m robocoord experiment --config ...`
-- `python -m robocoord data prepare <dataset>`
+- `python -m robocoord data gate | prepare <mazes|nyc-taxi> | plan-mazes --listing <dir> | select-mazes --plan <file> | fidelity nyc-taxi` (Issue #7; `06` §5)
 - `python -m robocoord view --trace ...` or `view --scenario ...`
 
 The viewer highlights proposed conflicts, shield interventions and deviations from the reference path.
@@ -608,11 +609,12 @@ Directories are created **in the issue that first needs them**, never empty in a
 ├── docs/                         # README.md (index), 01–07, verification-log.md
 ├── configs/  scenarios/ (#2+) · experiments/ (#3+) · training/ (#5+: madql.toml, madql_smoke.toml;
 │             #6: mappo.toml, ippo.toml, ppo_smoke.toml, mappo_{zeta0,beta0,crr05,crr2}.toml)
+│             data/ (#7: fidelity.toml, frozen constants)
 ├── src/robocoord/
 │   ├── __init__.py, __main__.py, cli.py
 │   ├── core/          types.py, grid.py, distance.py, mapio.py, rng.py                 (#2)
 │   ├── world/         entities.py, motion.py, arrivals.py, events.py                    (#2)
-│   ├── scenario/      spec.py, loader.py, generators.py                                 (#2; samplers #7)
+│   ├── scenario/      spec.py, loader.py, generators.py                                 (#2; `[data]` section #7)
 │   ├── sim/           engine.py, conflicts.py, coordinator.py, metrics.py,
 │   │                  trace.py, text_render.py                                           (#2–#4)
 │   ├── planning/      base.py, constraints.py, procedure.py, astar.py, rrtstar.py,
@@ -623,8 +625,10 @@ Directories are created **in the issue that first needs them**, never empty in a
 │   │                  vector_env.py, replay.py, scenarios.py, evaluation.py, devcompare.py,
 │   │                  networks.py, madql.py, trainer.py, checkpoint.py, policy.py         (#5)
 │   │                  rollout.py, ppo.py, ppo_trainer.py, pilot.py, study.py             (#6)
-│   ├── data/          olist.py, nyc_taxi.py, mazes.py, trajectories.py, mapping.py      (#7)
+│   ├── data/          gate.py, manifest.py, mazes.py, prepare.py, geo.py, arrivals.py,
+│   │                  nyc.py, fidelity.py                                               (#7)
 │   ├── experiments/   spec.py, runner.py, records.py, stats.py, plots.py                (#3+)
+│   │                  e1_maze_analysis.py, e7.py, e7_analysis.py (#7); final_eval.py, final_tasks.py (#7, #8)
 │   └── viz/           app.py, drawing.py, hud.py                                        (#8)
 ├── tests/  conftest.py · unit/ (mirrors src) · integration/ · e2e/ · fixtures/data/ (#7, synthetic)
 ├── data/   manifests/ (#7, committed) · raw/ and processed/ (git-ignored)
@@ -650,7 +654,7 @@ Package name: **`robocoord`**.
 
 ## Appendix A — Scenario file format (implemented in Issue #2)
 
-Scenarios are TOML files loaded by `robocoord.scenario.load_scenario` and validated before use; every validation error names the offending field (e.g. `tasks[2].pickup: cell (3, 4) is a static obstacle`). Coordinates are `[x, y]` with `y` growing **upwards**; in `map.rows` the **first string is the top row**. Examples in `configs/scenarios/` (all are loaded, validated and run by the test suite):
+Scenarios are TOML files loaded by `robocoord.scenario.load_scenario` and validated before use; every validation error names the offending field (e.g. `tasks[2].pickup: cell (3, 4) is a static obstacle`). Coordinates are `[x, y]` with `y` growing **upwards**; in `map.rows` the **first string is the top row**. Examples in `configs/scenarios/` (all are loaded, validated and run by the test suite; the two `data_*.toml` files are skipped when the git-ignored processed data is absent):
 
 | File | Shows | Run with |
 |---|---|---|
@@ -659,6 +663,8 @@ Scenarios are TOML files loaded by `robocoord.scenario.load_scenario` and valida
 | `random_warehouse.toml` | generated warehouse, random placement, Bernoulli arrivals; no allocator yet, so 0 deliveries is expected | `--controller random` |
 | `rooms_dynamic.toml` | generated rooms map, random placement, Poisson arrivals, map events | `--controller random` |
 | `planning_detour.toml` | Issue #3: robots follow A\* or RRT\* reference paths; a corridor closure (T2 detour), a crossing obstacle (T2), a temporarily blocked drop-off (`unreachable`, hold, T5 retries) | `--planner astar` or `--planner rrtstar` |
+| `data_maze.toml` | Issue #7: the E7 maze family. One of 10 imperfect Kaggle mazes (43 × 43) with the synthetic `full` dynamics. Needs the local processed mazes | `--allocator auction --planner astar` |
+| `data_nyc.toml` | Issue #7: the E7 NYC family. NYC taxi task locations and times on a synthetic 32 × 32 map. Needs the local processed NYC data | `--allocator auction --planner astar` |
 
 
 | Section | Keys | Notes |
@@ -672,5 +678,6 @@ Scenarios are TOML files loaded by `robocoord.scenario.load_scenario` and valida
 | `[arrivals]` | `kind` ∈ {`none`, `bernoulli`, `poisson`}, `rate`, `priorities` (P probabilities), `until` | Tasks generated during the episode (from the `tasks` stream) |
 | `[[map_events]]` | `time`, `cell`, `action` ∈ {`block`, `unblock`} | A block on an occupied cell is deferred until it is vacated |
 | `[script]` | `actions` (one string of S/U/D/L/R per robot; spaces ignored), `assignments` (task-index list per robot) | Used only by the scripted demo controller/coordinator; a cancelled feasible move is retried on the next step |
+| `[data]` | `family` ∈ {`maze`, `nyc-taxi`}, `root` (the repository root, relative to the TOML file) | Issue #7. For the effective seed, the instance is the E7 family's own (`MazeFamily.sample` / `NycTaskSource.sample`); only `name` and `description` come from the file. Exclusive with `[map]`, `[[robots]]`, `[[obstacles]]`, `[[tasks]]`, `[arrivals]`, `[[map_events]]`, `[placement]`, `[script]`, `scenario.max_steps` and `scenario.num_priorities`. The effective seed (`scenario.seed` or `simulate --seed`) must not lie in a held-out test block (E5, E6, E7). Missing git-ignored processed data raises `DataUnavailableError`; a wrong `root` or an integrity failure is an ordinary validation error |
 
 **Time convention (implemented).** Step `t` maps state `t` to state `t+1`. Events with time `t` and tasks with release `t` take effect at the start of step `t`. Pickups and deliveries are registered at `t+1`, when the robot stands on the goal cell after the step's move. Task completion time `C_j` is that `t+1`. **Termination:** all tasks delivered and no arrivals can still occur; a scenario that never contains a task is a pure-motion sandbox and runs to `max_steps`. The trace `t` of a step record is the time *after* the step.

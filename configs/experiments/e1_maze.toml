@@ -1,0 +1,51 @@
+# E1-maze (Issue #7; protocol Revision 4, A12): A* vs RRT* on Kaggle mazes (mexwell/maze-dataset).
+# 5 sizes x 10 mazes (5 perfect + 5 imperfect) x 20 start–goal pairs = 1 000 queries;
+# planners A* and RRT* with n_max in {500, 2000, 5000} -> 4 000 runs, capped at 30 s per run.
+#
+# `size` is the REQUESTED grid side 2d + 1 for d in {10, 15, 31, 63, 100}. If the listing forced a
+# nearest-d substitution, the actual d and side of every map are in
+# data/processed/mazes/selection.json ("details", "substitutions") and must be used in the
+# analysis; the substitution is reported, never hidden.
+#
+# Prerequisites (in order): robocoord data plan-mazes -> student downloads the planned files ->
+# robocoord data prepare mazes -> robocoord data select-mazes --plan data/manifests/mazes_plan.json
+#
+#   python -m robocoord experiment --config configs/experiments/e1_maze.toml
+
+[experiment]
+name = "e1_maze"
+kind = "planner_queries"
+description = "A* and RRT* on 50 Kaggle mazes (5 requested sizes x 10), 20 start-goal pairs each"
+seed_base = 33000
+timeout_s = 30.0
+workers = 10
+
+[factors]
+family = ["maze"]
+size = [21, 31, 63, 127, 201]
+map = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+pair = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+planner = ["astar", "rrtstar-500", "rrtstar-2000", "rrtstar-5000"]
+
+[fixed]
+record_trace = false
+maze_selection = "data/processed/mazes/selection.json"
+
+[[planners]]
+label = "astar"
+name = "astar"
+
+[[planners]]
+label = "rrtstar-500"
+name = "rrtstar"
+options = { max_iterations = 500 }
+
+[[planners]]
+label = "rrtstar-2000"
+name = "rrtstar"
+options = { max_iterations = 2000 }
+
+[[planners]]
+label = "rrtstar-5000"
+name = "rrtstar"
+options = { max_iterations = 5000 }

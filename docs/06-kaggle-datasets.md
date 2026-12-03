@@ -3,8 +3,8 @@
 | Field | Value |
 |---|---|
 | Document role | **Source of truth for external data**: which Kaggle datasets are used, why, under which licence, and exactly how they enter scenarios and experiments. |
-| Status | **Provisional selection** (decision 7, revision 2). Research done during design (Issue #1, 2026-11-17). Integration and final verification in **Issue #7**. |
-| Verification status | **What was checked:** on 2026-11-17, an automated fetch read each dataset's *public metadata record* from Kaggle's API (title, licence label, total size, description text). The HTML pages did not render without JavaScript. **What was not checked:** no dataset files, data cards, column dictionaries or full terms of use have been downloaded or read. None are in the project files. File lists, exact schemas, row counts, column semantics (e.g. whether Olist's estimated delivery date is a usable urgency signal) and licence terms beyond the label are **unverified**. The selection below is therefore provisional. It becomes final only after the verification gate in §5.1 (first task of Issue #7). |
+| Status | **Issue 7 scope decided 2026-12-01 (protocol Revision 4, A10–A13); gate completed 2026-12-01.** K2 NYC Taxi: **verified and integrated**. Gate technical PASS and fidelity PASS. The student accepted the competition rules on 2026-12-01; this is recorded as the student's statement, not an independent legal review. K3 Maze Dataset: **verified and integrated, with conditions**. Gate technical PASS; licence review **PASS WITH CONDITIONS** on 2026-12-02 (§6.1). K1 Olist and K4 Stanford Drone: **dropped from the current scope**, kept as documented fallbacks. |
+| Verification status | **Checked (2026-12-01 to 2026-12-02):** the downloaded files passed the gate (§5.1; `results/data_gate/gate.md`; V-21 and V-23): K2, `train.zip` from the competition; K3, the 60 planned mazes, the sample file of 2026-11-30 and the full file listing. The student read and accepted the K2 competition rules. The K3 dataset page, its credited sources and the CC0 1.0 legal code were reviewed on 2026-12-02 (§6.1). **Not checked:** legal ownership of the underlying content (no independent legal review was made for either dataset); the K1 and K4 files (dropped, never downloaded). The 2026-11-17 metadata-only facts in §3 are kept as the original research record. |
 
 ---
 
@@ -15,10 +15,12 @@ No Kaggle dataset contains "multi-robot coordination" data with our grid semanti
 | Scenario dimension | Synthetic default | Data-driven replacement |
 |---|---|---|
 | *Where* tasks appear (pickup/drop-off spatial distribution) | Uniform over free cells | Empirical origin–destination (OD) samples from real delivery and trip data |
-| *When* tasks appear (arrival process) | Bernoulli/Poisson with constant rate | Non-homogeneous Poisson process with an empirical time-of-day intensity profile |
+| *When* tasks appear (arrival process) | Bernoulli/Poisson with constant rate | Bernoulli arrivals modulated by an empirical hour-of-week intensity profile (§4.3) |
 | *How urgent* tasks are (priority) | Fixed categorical distribution | Priority derived from a real urgency proxy (promised delivery slack) |
-| *What maps look like* | Random density, rooms, aisles | Externally generated maze maps (perfect and imperfect), sizes up to 150×150 cells |
+| *What maps look like* | Random density, rooms, aisles | Externally generated maze maps (perfect and imperfect), d up to 150 (grids up to 301 × 301 cells) |
 | *How dynamic obstacles move* | Random walk, patrol, bounce | (Conditional) correlated random walk calibrated on real pedestrian trajectories |
+
+**Current scope (A10):** only the *where* and *when* rows (K2 NYC) and the *maps* row (K3) are implemented. The *how urgent* row (K1) and the *dynamic obstacles* row (K4) were dropped. Priorities stay synthetic, and obstacles keep the synthetic motion models.
 
 Data enters through **distributions and maps**, not as training labels. This makes the integration genuine (real structure changes the difficulty and character of scenarios) without pretending the data is something it is not (assumption A-9 in `01-requirements.md`).
 
@@ -40,22 +42,22 @@ Each candidate was scored on:
 
 | # | Dataset (Kaggle) | Metadata facts (2026-11-17; labels as stated, not independently verified) | Decision |
 |---|---|---|---|
-| K1 | **Brazilian E-Commerce Public Dataset by Olist** — `kaggle.com/datasets/olistbr/brazilian-ecommerce` | Licence label **CC BY-NC-SA 4.0**. ~126 MB. Description: ~100 k real, anonymised orders 2016–2018, provided by Olist; multiple linked tables incl. orders with timestamps and a zip-code geolocation table. *Column names unverified.* | **Provisionally selected** |
-| K2 | **NYC Taxi Trip Duration** — `kaggle.com/datasets/yasserh/nyc-taxi-trip-duration` (mirror of the Kaggle competition `nyc-taxi-trip-duration` data) | Licence label **CC0: Public Domain** (uploader's label; the competition's own data rules are *not verified*). ~200 MB. Columns *as stated in the description*: `pickup_datetime`, `dropoff_datetime`, `pickup_/dropoff_longitude/latitude`, `trip_duration`, … Stated source: 2016 NYC Yellow Cab records (NYC TLC), sampled and cleaned for the competition. | **Provisionally selected** |
-| K3 | **🧩 Maze Dataset** — `kaggle.com/datasets/mexwell/maze-dataset` | Licence label **CC0: Public Domain**. ~197 MB. Description: 3 000 mazes (≈1 500 perfect, ≈1 500 imperfect), 10×10 to 150×150. *File format unverified.* | **Provisionally selected** |
-| K4 | **Stanford Drone Dataset** — `kaggle.com/datasets/brendanalvey/stanford-drone-dataset` | ~72 GB total (videos + annotations). Kaggle licence label CC BY-SA 3.0, **but** the description states the original **CC BY-NC-SA 3.0**. Re-upload of Robicquet et al., ECCV 2016. | **Conditional (optional)** |
+| K1 | **Brazilian E-Commerce Public Dataset by Olist** — `kaggle.com/datasets/olistbr/brazilian-ecommerce` | Licence label **CC BY-NC-SA 4.0**. ~126 MB. Description: ~100 k real, anonymised orders 2016–2018, provided by Olist; multiple linked tables incl. orders with timestamps and a zip-code geolocation table. *Column names unverified.* | **Dropped (2026-12-01, A10)**: not needed for AC-9 with K2 + K3; documented fallback if K2 is not usable |
+| K2 | **NYC Taxi Trip Duration**: source = Kaggle competition `kaggle.com/competitions/nyc-taxi-trip-duration`, file `train.zip` (`train.csv`, 1 458 644 trips; data page: 3 files, 89.91 MB zipped). The mirror `kaggle.com/datasets/yasserh/nyc-taxi-trip-duration` is **not** used | Data page licence: **"Subject to Competition Rules"**. Rules (read 2026-12-01) §7.A: after accepting the rules, the data may be used "for the purposes of the Competition", forum participation, "academic research and education, and other non-commercial purposes"; §7.B: no transmission, publication or redistribution to non-participants; no licence or ownership is granted. The mirror's CC0 label conflicts with §7.B and is not relied on. Original data: 2016 NYC TLC Yellow Cab records (NYC.gov terms; TLC disclaims accuracy) | **Selected and integrated (A11).** The student accepted the competition rules on 2026-12-01 (a statement, not an independent legal review). Raw and derived NYC data stay local and are never published |
+| K3 | **🧩 Maze Dataset** — `kaggle.com/datasets/mexwell/maze-dataset` | Licence label **CC0: Public Domain**. ~197 MB. Description: 3 000 mazes (≈1 500 perfect, ≈1 500 imperfect), 10×10 to 150×150. *File format unverified.* | **Selected and integrated (2026-12-01, A10, A12); licence review PASS WITH CONDITIONS (2026-12-02, §6.1)**: only the files needed for E1-maze (d ∈ {10, 15, 31, 63, 100}, 10 per size) and the E7 maze pool (imperfect, d = 21, up to 10) are downloaded; observed format (2026-11-30): (2d + 1)² text grid, 1 = wall; each maze has its own d (10–150) |
+| K4 | **Stanford Drone Dataset** — `kaggle.com/datasets/brendanalvey/stanford-drone-dataset` | ~72 GB total (videos + annotations). Kaggle licence label CC BY-SA 3.0, **but** the description states the original **CC BY-NC-SA 3.0**. Re-upload of Robicquet et al., ECCV 2016. | **Dropped (2026-12-01, A10)**: fallback documented — the synthetic dynamic-obstacle models (random walk, patrol) remain; no calibration against real pedestrian motion |
 | K5 | Swiggy-Warehouse-Level-Picklist-Optimization — `kaggle.com/datasets/abhaygupta619/swiggy-warehouse-level-picklist-optimization` | Uploader's licence label Apache 2.0. Anonymised hackathon data; columns include zone, bin rank, priority. | **Rejected** |
 | K6 | Logistics Warehouse Dataset — `kaggle.com/datasets/ziya07/logistics-warehouse-dataset` | Synthetic, ~3 200 records, no timestamps. | **Rejected** |
 | — | MovingAI grid benchmarks (Sturtevant, 2012) | Not found on Kaggle. Hosted by the Moving AI Lab. | **Not a Kaggle source**: optional external cross-check only |
 
 ### 3.1 Justification of decisions
 
-The justifications below rest on the dataset descriptions. Each is conditional on the verification gate (§5.1).
+The justifications below were written before the download, from the dataset descriptions. The gate results and the decisions of 2026-12-01 are in §3 and §5.1.
 
-- **K1 Olist (provisionally selected).** If the described fields exist as expected, it is the only candidate with a *real urgency signal*. Each order would have a purchase timestamp and a promised (estimated) delivery date, so *slack* = promised − purchase gives a priority proxy. It would also provide seller → customer OD pairs, mapping to pickup → drop-off, and purchase-time patterns for arrivals. The licence label (CC BY-NC-SA 4.0) indicates academic non-commercial use is permitted; full terms are reviewed at the gate. We do not redistribute derived data (§4.1).
-- **K2 NYC Taxi (provisionally selected).** As described, it has dense, timestamped pickup and drop-off events with coordinates within one city. That suits estimating a time-varying arrival intensity $\lambda(t)$ and an intra-city OD distribution with spatial hotspots. Hotspots create *contention*, where coordination and priority matter. The CC0 label is the mirror uploader's statement. The original competition's data rules and the TLC source terms are checked at the gate. If the mirror's status is doubtful, the competition data itself is used under its rules.
-- **K3 Maze Dataset (provisionally selected).** Independently generated maps with very different topology from our generators: long corridors, dead ends, and loops in the imperfect mazes. These are the conditions where A\* and RRT\* are expected to differ most (hypothesis H1). External maps reduce the risk that our own generator favours one planner.
-- **K4 Stanford Drone (conditional).** Real pedestrian motion would ground the dynamic-obstacle model. However, the dataset is 72 GB and only the small annotation files are needed. Its licence labelling is inconsistent, so we must assume the stricter NC-SA terms. It will be used **only if** annotation files can be downloaded individually (`kaggle datasets download -f <file>`), and only as aggregate statistics with attribution. Otherwise the synthetic motion models remain, and this fallback is documented.
+- **K1 Olist (dropped, A10; kept as the fallback rationale).** If the described fields exist as expected, it is the only candidate with a *real urgency signal*. Each order would have a purchase timestamp and a promised (estimated) delivery date, so *slack* = promised − purchase gives a priority proxy. It would also provide seller → customer OD pairs, mapping to pickup → drop-off, and purchase-time patterns for arrivals. The licence label (CC BY-NC-SA 4.0) indicates academic non-commercial use is permitted; full terms are reviewed at the gate. We do not redistribute derived data (§4.1).
+- **K2 NYC Taxi (selected and integrated).** As described, it has dense, timestamped pickup and drop-off events with coordinates within one city. That suits estimating a time-varying arrival intensity $\lambda(t)$ and an intra-city OD distribution with spatial hotspots. Hotspots create *contention*, where coordination and priority matter. The mirror's CC0 label conflicts with the competition rules (§7.B) and is not relied on. The source is the competition's `train.zip` (A11).
+- **K3 Maze Dataset (selected and integrated).** Independently generated maps with very different topology from our generators: long corridors, dead ends, and loops in the imperfect mazes. These are the conditions where A\* and RRT\* are expected to differ most (hypothesis H1). External maps reduce the risk that our own generator favours one planner.
+- **K4 Stanford Drone (dropped, A10).** Real pedestrian motion would ground the dynamic-obstacle model. However, the dataset is 72 GB and only the small annotation files are needed. Its licence labelling is inconsistent, so we must assume the stricter NC-SA terms. It will be used **only if** annotation files can be downloaded individually (`kaggle datasets download -f <file>`), and only as aggregate statistics with attribution. Otherwise the synthetic motion models remain, and this fallback is documented.
 - **K5 Swiggy (rejected).** No geometry (bins are ranks within zones, not coordinates), so it cannot inform spatial distributions. Redistribution rights of the original hackathon data are unclear.
 - **K6 (rejected).** Synthetic data adds no realism over our own generators.
 
@@ -86,33 +88,43 @@ scenario samplers (src/robocoord/scenario + data/)  →  ScenarioSpec  →  engi
 
 ### 4.2 Spatial mapping (K1, K2): coordinates → grid cells
 
-1. Restrict to a coherent region: São Paulo municipality for Olist; Manhattan bounding box for NYC. Drop rows with missing or out-of-range coordinates.
+1. Restrict to a coherent region. For NYC this is the study box R = {λ ∈ [−74.03, −73.90], φ ∈ [40.70, 40.88]} (protocol §7.2), a coarse rectangle around Manhattan. (Olist, dropped: São Paulo municipality.) Drop rows with missing or out-of-range coordinates.
 2. Project with a local equirectangular projection: $X = R\,\Delta\lambda \cos\varphi_0$, $Y = R\,\Delta\varphi$. Over a city-sized region the error is negligible for our purpose.
 3. Clip to the 1st–99th percentile box to remove outliers, then apply the affine map onto $[0, W) \times [0, H)$ and floor to cells.
 4. If the cell is an obstacle, snap to the nearest free cell by BFS. The snapping distance is recorded as a quality statistic.
 5. Pickup and drop-off may not coincide after discretisation; such samples are re-drawn.
 
-The map itself comes from the selected map family (open city-block layout, warehouse, or maze). Data provides *where* on that map demand concentrates.
+In E7 the NYC tasks are placed on the 32 × 32 maps of the synthetic `full` family (protocol §8.1). The data determines where and when demand appears, not the street layout.
 
 ### 4.3 Temporal mapping: arrivals
 
-- Estimate an hour-of-week intensity profile $\hat\lambda(h)$ from timestamps (purchase time for K1, pickup time for K2), smoothed and normalised to mean 1.
-- Simulation intensity: $\lambda(t) = \lambda_0 \cdot \hat\lambda(h(t))$, where $h(t)$ maps steps to hours through a configurable time compression (e.g. 1 simulated hour = 50 steps).
-- **Load calibration.** Real arrival magnitudes are unrelated to our fleet size, so $\lambda_0$ is set from a target utilisation $u$: $\lambda_0 = u \cdot N / \bar s$, where $\bar s$ is the mean task service time in steps, estimated from the OD distances. The *shape* comes from the data and the *magnitude* is an experimental factor. This is stated explicitly in all results.
+- **Profile:** an hour-of-week intensity $\hat\lambda(h)$, $h \in \{0, \dots, 167\}$, from the pickup timestamps of the filtered NYC rows. It is the count per hour-of-week divided by their mean, so mean $\hat\lambda = 1$, with **no smoothing**.
+- **Simulation (protocol Revision 4 §8.2–§8.3, frozen):**
+  - one Bernoulli arrival trial per step $t = 0, \dots, 200$, with $p_t = \min(1, r\,\hat\lambda(w(t)))$, $r = 0.05$ and $w(t) = (h_0 + \lfloor t/50 \rfloor) \bmod 168$;
+  - the start hour-of-week $h_0$ is uniform per scenario, and 50 steps equal 1 simulated hour;
+  - a mandatory cap guard refuses to generate unless $\max \hat\lambda \le 1/r = 20$. For NYC, $\max \hat\lambda = 1.7294$.
+- **Magnitude:** matched to the synthetic family's rate (10.05 expected arrivals per episode, averaged over $h_0$), so E7's families differ only in where and when tasks appear. The utilisation calibration $\lambda_0 = u \cdot N / \bar s$ of the original design was **not adopted**. The *shape* comes from the data; the *magnitude* is fixed by the synthetic family. Results state this.
 
-### 4.4 Priority mapping (K1)
+### 4.4 Priority mapping (K1; dropped, A10; fallback design only)
 
 - Slack $\sigma$ = `order_estimated_delivery_date − order_purchase_timestamp` (days). The exact column names are verified at download.
 - Priority levels by slack terciles: shortest third → $\pi = 3$, middle → 2, longest → 1. Tercile boundaries are stored in the manifest.
-- For K2 there is no urgency signal. Priority uses the configured synthetic distribution, and this is stated in K2 scenario descriptions rather than invented from unrelated fields.
+- For K2 there is no urgency signal. Priority uses the configured synthetic distribution, and this is stated in K2 scenario descriptions rather than invented from unrelated fields. NYC: initial tasks uniform over 1–3; arrivals with probabilities (0.5, 0.3, 0.2) (protocol §8.2).
 
 ### 4.5 Maps (K3)
 
-- Convert each maze to MovingAI `.map` format. Walls → `@`, open → `.`. The exact source encoding is verified at download; the generator described on the dataset page uses $(2d+1) \times (2d+1)$ arrays with 1 = wall.
-- Select stratified subsets by size and type (perfect/imperfect) for E1 and E7. The selection is defined by a seeded rule recorded in the manifest. The converted maps stay in `data/processed/` (git-ignored).
+- **Source encoding (verified):** space-separated 0/1 text, with 1 = wall and shape $(2d+1) \times (2d+1)$. Converted to MovingAI `.map` (walls `@`, open `.`) by `robocoord data prepare mazes` (`data/mazes.py`). The converted maps stay in `data/processed/` (git-ignored).
+- **Selection (protocol Revision 4 §9, A12; `data/prepare.py`, `_pick`):** for each requested d and kind, the files are chosen from the listing's maze indices of that d and kind, sorted ascending, by `np.random.default_rng([seed, d_act, k]).choice(len(pool), size=want, replace=False)`, with `seed = 33000` (`configs/data/fidelity.toml`, `[mazes] selection_seed`), `d_act` the actual d (equal to the requested d; 0 substitutions), `k = 0` for perfect and `k = 1` for imperfect, `want = 5` per kind for E1-maze (d ∈ {10, 15, 31, 63, 100}) and `want = 10` for the E7 pool (imperfect, d = 21). The plan (`data/manifests/mazes_plan.json`) records the rule; `data/processed/mazes/selection.json` records the selection, and the manifest stores both SHA-256 values. Per scenario σ, E7 takes the maze `np.random.default_rng([zlib.crc32(b"issue7-maze-map"), σ]).integers(10)`.
+- **Counts:**
+  - **Planned:** 60 files: E1-maze 50 (25 perfect + 25 imperfect) and the E7 pool of 10 imperfect.
+  - **Downloaded:** 61, the 60 planned plus `imperfect_maze/maze0_dim52.txt`, the single sample inspected on 2026-11-30 before the plan (protocol §7.7). That extra sample is converted but used by no experiment.
+  - **Converted:** 61, with 0 failures and every free space connected.
+  - **Used by experiments:** 60 (E1-maze 50, E7 pool 10, no overlap).
+  - **Gate:** 60/60 planned files present and valid.
 - Validation: the free space is connected (perfect mazes) or the largest component is used; the converted map round-trips through our loader.
+- **What the maze data is:** synthetic, procedurally generated evaluation maps, used as static environments for the path-planning and coordination experiments E1-maze and E7. It is not real-world robot navigation data and not reinforcement-learning training data; no policy is trained on it.
 
-### 4.6 Dynamic obstacle calibration (K4, conditional)
+### 4.6 Dynamic obstacle calibration (K4): dropped (A10), not implemented
 
 - From annotation tracks, compute per-agent speed and heading-change distributions, converted to grid units at the scenario's cell scale.
 - Fit a *correlated random walk*: per-step move probability $p_{\text{move}}$ and probability $p_{\text{turn}}$ of changing direction, by maximum likelihood on discretised tracks.
@@ -120,12 +132,18 @@ The map itself comes from the selected map family (open city-block layout, wareh
 
 ### 4.7 Fidelity validation (X-8 tests and E7)
 
-A data-driven generator is accepted only if generated scenarios reproduce the source distributions within tolerance:
-- arrivals: two-sample Kolmogorov–Smirnov test of hour-of-day of simulated vs source events;
-- spatial: correlation of 2-D histograms of pickup cells vs projected source points;
-- priority: level frequencies vs terciles.
+A data-driven generator is accepted only if generated scenarios reproduce the source distributions within tolerance. Frozen definitions are in protocol Revision 4 §7; the constants are in `configs/data/fidelity.toml` (SHA-256 `725382ad…`).
 
-The results of these checks are recorded in the verification log.
+| Check | Definition | Pass rule |
+|---|---|---|
+| Arrivals (K2) | D = max over the 24 hour-of-day bins of \|F_sim − F_src\|: the KS distance used as an effect size, with no p-value | D ≤ 0.05 |
+| Spatial (K2) | Pearson r between the 64 block shares (8 × 8 blocks of 4 × 4 cells) of sampled and source pickups | r ≥ 0.90 and split-half noise ceiling r_ceil ≥ 0.95 |
+| Priority (K1) | Not applicable (dropped) | — |
+| Maps (K3) | Conversion validity | No statistical threshold |
+
+**Results** (recorded in the verification log):
+- K2 PASS: D = 0.01174, r = 0.99994, r_ceil = 0.99997 (`robocoord data fidelity nyc-taxi`, V-21).
+- K3 conversion valid for all 61 downloaded files: the 60 planned plus the 2026-11-30 sample (V-23).
 
 ---
 
@@ -133,23 +151,49 @@ The results of these checks are recorded in the verification log.
 
 Kaggle downloads require the student's own Kaggle account. Claude never handles Kaggle credentials.
 
-**Option A — Browser.** Open each dataset page, accept any terms, click **Download**, and extract the archive into `data/raw/<dataset-slug>/`.
+**The procedure used (2026-11-30 to 2026-12-01).** Commands run from the repository root.
 
-**Option B — Kaggle CLI.** Create an API token on kaggle.com → *Settings* → *API*, and store it as described in Kaggle's documentation (never inside the repository). Then run, for example:
+**K2 NYC.** After personally accepting the competition rules, the student placed `train.zip` of the competition `nyc-taxi-trip-duration` in `data/raw/nyc-taxi/`. Its SHA-256 `e645f157…9456` is recorded in the manifest. The `yasserh/nyc-taxi-trip-duration` mirror is **not** used (A11).
+
+**K3 mazes: only the planned files, never the full dataset.**
+1. The 15 saved text pages of the dataset's Kaggle file listing are in `data/raw/mazes/listing/`. The metadata record `data/raw/mazes/dataset-metadata.json` is in the format written by `kaggle datasets metadata`.
+2. Write the plan and the download script:
+
+   ```bash
+   python -m robocoord data plan-mazes --listing data/raw/mazes/listing
+   ```
+
+3. The student runs the generated script. It downloads each planned file with the Kaggle CLI, validates it, and stops at the first failure:
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File data\raw\mazes\download_selected.ps1
+   ```
+
+**Preparation:**
 
 ```bash
-kaggle datasets download -d olistbr/brazilian-ecommerce -p data/raw/olist --unzip
+python -m robocoord data prepare mazes
 ```
 
 ```bash
-kaggle datasets download -d yasserh/nyc-taxi-trip-duration -p data/raw/nyc-taxi --unzip
+python -m robocoord data select-mazes --plan data/manifests/mazes_plan.json
 ```
 
 ```bash
-kaggle datasets download -d mexwell/maze-dataset -p data/raw/mazes --unzip
+python -m robocoord data prepare nyc-taxi
 ```
 
-The exact commands, expected file lists and checksums are finalised in Issue #7 after the first download.
+```bash
+python -m robocoord data fidelity nyc-taxi
+```
+
+**Verification gate** (read-only on the data). Re-runs write to a new folder so that the 2026-12-01 report in `results/data_gate/` is kept:
+
+```bash
+python -m robocoord data gate --raw data/raw --out results/data_gate/rerun
+```
+
+`configs/scenarios/data_maze.toml` and `data_nyc.toml` need the processed files. They refuse held-out test seeds.
 
 ### 5.1 Verification gate (first task of Issue #7)
 
@@ -164,22 +208,48 @@ For each provisionally selected dataset, before any integration code depends on 
 4. **Record** the findings in this document, replacing "provisional" with "verified" or "dropped", and in the verification log.
 5. If fewer than two datasets pass, select replacements from the §3 candidates or new research, with the student's approval, before continuing (acceptance criterion AC-9).
 
+**Result (2026-12-01):**
+- K2: technical PASS.
+- K3: technical PASS, with 60/60 planned files valid (`results/data_gate/gate.md`, kept as written that day).
+- K1: metadata only (dropped).
+
+Licence and terms:
+- K2: under the competition rules (§3).
+- K3: PASS WITH CONDITIONS (§6.1). From V-23 onward the gate reads K3's review status from the manifest (`licence.review`), separately from the technical result.
+
 ---
 
 ## 6. Attribution and licences (to be included in the final README)
 
 | Source | Licence (as labelled) | Attribution |
 |---|---|---|
-| Olist, *Brazilian E-Commerce Public Dataset by Olist*, Kaggle | CC BY-NC-SA 4.0 | Olist; Kaggle dataset `olistbr/brazilian-ecommerce` |
-| NYC Taxi Trip Duration (Kaggle mirror) | CC0 (mirror); original data NYC TLC 2016 via Kaggle competition *New York City Taxi Trip Duration* | NYC Taxi & Limousine Commission; Kaggle |
-| Maze Dataset | CC0 | Kaggle dataset `mexwell/maze-dataset` (perfect-maze generator credited by the uploader to M. Gold) |
-| Stanford Drone Dataset (if used) | Treated as CC BY-NC-SA 3.0 | A. Robicquet, A. Sadeghian, A. Alahi, S. Savarese, *Learning Social Etiquette*, ECCV 2016 |
+| Olist, *Brazilian E-Commerce Public Dataset by Olist*, Kaggle (dropped from the current scope; listed only if reinstated) | CC BY-NC-SA 4.0 | Olist; Kaggle dataset `olistbr/brazilian-ecommerce` |
+| NYC Taxi Trip Duration (Kaggle competition `nyc-taxi-trip-duration`) | Subject to the competition rules (academic, non-commercial use; no redistribution) | NYC Taxi & Limousine Commission (2016 Yellow Cab trip records); Kaggle competition *New York City Taxi Trip Duration* |
+| Maze Dataset | CC0 1.0 (declared by the uploader; review PASS WITH CONDITIONS, 2026-12-02, §6.1) | Kaggle dataset `mexwell/maze-dataset`, Version 2. Perfect-maze generator: M. Gold, *Python's Path Through Mazes: A Journey of Creation and Solution*, Medium, 2023. The uploader credits this source; no reuse licence was identified for the code, which the project does not use |
+| Stanford Drone Dataset (dropped; listed only if reinstated) | Treated as CC BY-NC-SA 3.0 | A. Robicquet, A. Sadeghian, A. Alahi, S. Savarese, *Learning Social Etiquette*, ECCV 2016 |
+
+### 6.1 K3 licence review (2026-12-02)
+
+**Verdict: PASS WITH CONDITIONS.** Evidence review prepared by Claude (AI assistant) on 2026-12-02; PASS WITH CONDITIONS conclusion accepted by the student on 2026-12-02; not an independent legal review. Recorded in the `licence` block of `data/manifests/mazes.json` (V-23).
+
+- **Licence:** CC0 1.0 is the uploader's declared licence for the downloadable maze files. The declaration is attributable to the uploader; ownership of all underlying content has not been independently established. CC0 waives only rights the affirmer holds, and disclaims responsibility for clearing other people's rights (CC0 1.0 legal code, Statement of Purpose and §4).
+- **Scope:** the 3 000 `.txt` files of Version 2 (1 500 perfect, 1 500 imperfect); the full listing contains no other file type. Not covered: the generator code shown in the description, and the cover image (credited to Mitchell Luo on Unsplash, Unsplash License), which is a page asset and not one of the downloadable files.
+- **Generator code:** the perfect-maze code is attributed by the uploader to M. Gold's Medium article (2023) and matches it almost line for line. The imperfect-maze code reuses it and adds a wall-removal step that the uploader states they wrote; this cannot be verified. No reuse licence was identified for this code, and its licensing is not resolved. The project uses only the maze layouts, as data, and does not copy or redistribute the code.
+- **Local inspection:**
+  - All 25 downloaded perfect mazes (all E1-maze) are spanning trees.
+  - 31 of the 36 inspected imperfect mazes provably exceed the documented default wall-removal share of 5%; the remaining 5 are undetermined by the bound used. Breakdown: E1-maze 23 of 25; E7 pool 7 of 10; unused 2026-11-30 sample (`maze0_dim52`) 1 of 1.
+  - The finding applies only to these 36 inspected files, not to the full dataset. The parameter actually used is undocumented. The manifest's licence block states the same finding conservatively as "at least 30"; the exact recount (V-23) establishes 31.
+- **Use:** synthetic, procedurally generated evaluation maps, serving as static environments for the E1-maze and E7 path-planning and coordination experiments. They are not real-world robot navigation data and not direct RL training data.
+- **Conditions:** raw and processed maps stay local and are not redistributed; cite the dataset and credit Gold's article; describe the data as above.
+- **Evidence:** the pre-review manifest is preserved byte-identically (`results/data_gate/evidence/mazes-manifest-original.json`, SHA-256 `b12ea762…`, V-22). The amended manifest is `168c0d81…`. Earlier experiment records cite `b12ea762…` and are not rewritten.
 
 ---
 
 ## 7. Sources consulted during research
 
 - Kaggle dataset pages and metadata for K1–K6 (URLs in §3), accessed 2026-11-17.
+- The Kaggle competition rules of `nyc-taxi-trip-duration`, read 2026-12-01.
+- The Kaggle page of `mexwell/maze-dataset` (Data Card, metadata, version history, Code tab), M. Gold's Medium article and Medium's Terms of Service, the CC0 1.0 legal code and deed, and the Unsplash photo page and Unsplash License, all accessed 2026-12-02.
 - R. Stern et al., *Multi-Agent Pathfinding: Definitions, Variants, and Benchmarks*, SoCS 2019 (arXiv:1906.08291), for the MovingAI MAPF benchmark context.
 - N. Sturtevant, *Benchmarks for Grid-Based Pathfinding*, IEEE TCIAIG 2012.
 - A. Robicquet et al., *Learning Social Etiquette: Human Trajectory Prediction in Crowded Scenes*, ECCV 2016.

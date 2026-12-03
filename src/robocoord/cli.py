@@ -138,6 +138,13 @@ def build_parser() -> argparse.ArgumentParser:
     exp.add_argument("--workers", type=int, default=None, help="parallel worker processes")
     exp.add_argument("--limit", type=int, default=None, help="run at most N new runs (smoke)")
 
+    dat = sub.add_parser(
+        "data",
+        help="Kaggle data (Issue #7): 'gate', 'prepare <dataset>', 'select-mazes', "
+        "'plan-mazes' or 'fidelity nyc-taxi'",
+    )
+    dat.add_argument("rest", nargs=argparse.REMAINDER, help="sub-command and its options")
+
     tr = sub.add_parser(
         "train",
         help="train a MADQL (Issue #5) or PPO (Issue #6, a config with a [ppo] table) policy; "
@@ -527,6 +534,14 @@ def main(argv: Sequence[str] | None = None) -> int:
             return run_experiment_cli(args.config, args.out, args.workers, args.limit)
         if args.command == "train":
             return cmd_train(args)
+        if args.command == "data":
+            if args.rest[:1] == ["gate"]:
+                from robocoord.data.gate import main as gate_main
+
+                return gate_main(args.rest[1:])
+            from robocoord.data.prepare import main as prepare_main
+
+            return prepare_main(args.rest)
         return cmd_validate(args)
     except ScenarioError as exc:
         print(f"scenario error: {exc}", file=sys.stderr)
