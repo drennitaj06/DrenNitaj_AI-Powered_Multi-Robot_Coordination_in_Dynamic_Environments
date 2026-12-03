@@ -112,13 +112,13 @@ Design notes:
 
 | Concern | Choice | Why this fits *this* project |
 |---|---|---|
-| Language | **Python 3.12–3.14** | Binding decision D-1. 3.12+ provides `tomllib`, modern typing and faster CPython. Supported versions are those passing the CI matrix (§3.3). Python 3.14-compatible releases of torch, numpy and pygame-ce were seen on PyPI on 2026-11-17. Installation is verified for NumPy and SciPy (Issues #2–#4) and for torch 2.15.0+cpu on Windows 11 / Python 3.14.3 (`verification-log.md` V-12); pygame-ce is not yet verified (Issue #8). |
+| Language | **Python 3.12–3.14** | Binding decision D-1. 3.12+ provides `tomllib`, modern typing and faster CPython. Supported versions are those passing the CI matrix (§3.3). Python 3.14-compatible releases of torch, numpy and pygame-ce were seen on PyPI on 2026-11-17. Installation is verified for NumPy and SciPy (Issues #2–#4) and for torch 2.15.0+cpu on Windows 11 / Python 3.14.3 (`verification-log.md` V-12); pygame-ce 2.5.8 is installed and exercised on Windows 11 / Python 3.14.3 (`verification-log.md` V-24; Linux and Python 3.12/3.13 only through the CI matrix). |
 | Numerics | **NumPy** | Occupancy grids, distance fields, observation tensors, vectorised geometry, the brute-force neighbour index and the k-d tree build (`argpartition`). Seeded `numpy.random.Generator` streams. |
 | Deep learning | **PyTorch (CPU), optional extra `marl`** | Not a base dependency (§3.4). Small MLPs (~10⁵ parameters). Explicit training loops written by us, so the algorithms are not hidden in a library. CPU is sufficient (NFR-PERF-3). |
 | Scientific utilities | **SciPy** | `linear_sum_assignment` (Hungarian) as an **independent oracle** for the auction. Statistical tests (Wilcoxon) and bootstrap utilities. SciPy's `cKDTree` is **not** used inside RRT\*; see §3.2. |
 | Results handling | **pandas** | Aggregating per-run records in the experiment/analysis layer only. |
 | Plots | **Matplotlib** | Static figures for the report. |
-| Visualisation | **pygame-ce** | Real-time 2-D rendering, keyboard/mouse control, frame stepping, offline. The actively maintained community fork. |
+| Visualisation | **pygame-ce, optional extra `viz`** (Issue #8) | Real-time 2-D rendering, keyboard/mouse control, frame stepping, offline. The actively maintained community fork. Not a base dependency (§3.4): only the viewer window needs it. |
 | Configuration | **TOML via `tomllib`** + frozen `dataclasses` with explicit validation | Human-readable, no extra dependency. Errors name the offending field. |
 | Testing | **pytest**, **Hypothesis**, **pytest-cov** | Property-based tests against independent oracles. |
 | Quality | **ruff** (lint + format), **mypy** | NFR-MAINT-1. |
@@ -145,8 +145,8 @@ Design notes:
 
 | Job | Matrix | Steps |
 |---|---|---|
-| `quality` | ubuntu-latest × Python 3.14 | `ruff check .`, `ruff format --check .`, `mypy src/robocoord` |
-| `tests` | ubuntu-latest × Python {3.12, 3.13, 3.14}; windows-latest × Python 3.14 | `pip install -e ".[dev,marl]" --extra-index-url https://download.pytorch.org/whl/cpu`, a check that `torch.version.cuda is None`, `pytest` (fast suite only); see §3.4 |
+| `quality` | ubuntu-latest × Python 3.14 | `pip install -e ".[dev,marl,viz]"` (CPU index), `ruff check .`, `ruff format --check .`, `mypy` with the `viz` extra, then `pip uninstall -y pygame-ce` and `mypy` again (the package must type-check with and without the optional viewer dependency; Issue #8) |
+| `tests` | ubuntu-latest × Python {3.12, 3.13, 3.14}; windows-latest × Python 3.14 | `pip install -e ".[dev,marl,viz]" --extra-index-url https://download.pytorch.org/whl/cpu`, a check that `torch.version.cuda is None`, `pytest` (fast suite only, `SDL_VIDEODRIVER=dummy` so the headless viewer test X-9 runs); see §3.4 |
 
 Slow, training and e2e tests run locally before an issue is closed (`05` §A.5), not in CI. CI results are recorded in the verification log by the student's report or a screenshot. Claude cannot see GitHub-hosted runs unless the student shares them.
 
@@ -168,9 +168,12 @@ PyTorch is **not** a base dependency. `pyproject.toml` declares it as the option
 | Base | `pip install -e .` |
 | Development | `pip install -e ".[dev]"` |
 | MARL, CPU-only PyTorch | `pip install -e ".[marl]" --extra-index-url https://download.pytorch.org/whl/cpu` |
-| Development + MARL (what CI runs) | `pip install -e ".[dev,marl]" --extra-index-url https://download.pytorch.org/whl/cpu` |
+| Viewer (Issue #8) | `pip install -e ".[viz]"` |
+| Development + MARL + viewer (what CI runs, Issue #8) | `pip install -e ".[dev,marl,viz]" --extra-index-url https://download.pytorch.org/whl/cpu` |
 | Base lock (exact versions, no PyTorch) | `pip install -r requirements-lock.txt -e .` |
 | MARL lock (exact versions, CPU-only PyTorch) | `pip install -r requirements-lock-marl.txt -e ".[marl]"` |
+| Viewer lock (exact versions; add-on to the base lock) | `pip install -r requirements-lock-viz.txt -e ".[viz]"` |
+| MARL + viewer locks | `pip install -r requirements-lock-marl.txt -r requirements-lock-viz.txt -e ".[marl,viz]"` |
 
 `pip install -e ".[marl]"` **without** the CPU index is not supported (next paragraph).
 
@@ -178,7 +181,9 @@ PyTorch is **not** a base dependency. `pyproject.toml` declares it as the option
 
 **`requirements-lock-marl.txt`.** It is an add-on to `requirements-lock.txt`, not a copy. It starts with the CPU index line and `-r requirements-lock.txt`, then pins `torch==2.15.0+cpu` and torch's eight dependencies (`filelock`, `fsspec`, `Jinja2`, `MarkupSafe`, `mpmath`, `networkx`, `setuptools`, `sympy`). The base lock stays free of PyTorch, and NumPy, SciPy and Hypothesis keep one source of truth. Because the index line applies to the whole pip invocation, `-e ".[marl]"` resolves to the pinned `2.15.0+cpu` and never to a second torch build.
 
-**CI.** The `tests` job installs `.[dev,marl]` with the CPU index and then runs `python -c "import torch; assert torch.version.cuda is None"`, which fails if a CUDA build was installed. The `quality` job keeps `.[dev]` until `src/robocoord/marl` imports torch. It then also needs `marl`, so that mypy resolves the torch types.
+**CI.** The `tests` job installs `.[dev,marl]` with the CPU index and then runs `python -c "import torch; assert torch.version.cuda is None"`, which fails if a CUDA build was installed. The `quality` job keeps `.[dev]` until `src/robocoord/marl` imports torch. It then also needs `marl`, so that mypy resolves the torch types. *Issue #8:* both jobs also install the `viz` extra (§3.3).
+
+**The `viz` extra (Issue #8).** `pygame-ce==2.5.8`, needed only by the viewer window (`robocoord.viz.app`, which imports pygame lazily). `robocoord.viz.frames` (live sessions and trace replay as data) and every other module run without it. Without the extra, `robocoord view` reports a configuration error naming the install command (exit code 2). A mypy override scoped to the modules `pygame` and `pygame.*` (`pyproject.toml`) keeps the package type-clean without the extra; with it installed, mypy checks the viewer against pygame-ce's own type hints. `requirements-lock-viz.txt` is an add-on to the base lock, like the MARL lock; pygame-ce has no further dependencies.
 
 **Verification status** (`verification-log.md` V-12). torch 2.15.0+cpu was installed and exercised on Windows 11 / Python 3.14.3 only. Linux and Python 3.12/3.13 were checked by dry-run resolution and wheel metadata, not by installation. The CI workflow with the new steps has not been run yet.
 
