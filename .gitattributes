@@ -36,3 +36,7 @@ results/final/e5/*.md -text
 results/final/e6/*.md -text
 results/final/e5/records.sha256 -text
 results/final/e6/records.sha256 -text
+
+# Committed policies (Issue #8, Phase D; ADR-9): stored byte-exact. Each sidecar records the
+# SHA-256 of its .pt file, and models/manifest.json records both files' SHA-256 values.
+models/* -text

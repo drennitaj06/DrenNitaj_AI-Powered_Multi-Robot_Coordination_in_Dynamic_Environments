@@ -1,0 +1,167 @@
+{
+  "algorithm": "madql",
+  "code_version": "0.1.0",
+  "config": {
+    "deterministic": true,
+    "env": {
+      "allocator": "auction",
+      "deadlock": false,
+      "endpoint": true,
+      "global_blocks": 8,
+      "obs": {
+        "max_priority": 3,
+        "path_cells": 6,
+        "radius": 3
+      },
+      "planner": "astar",
+      "reward": {
+        "beta": 0.3,
+        "c_ro": 1.0,
+        "c_rr": 1.0,
+        "c_sh": 0.5,
+        "c_step": 0.01,
+        "gamma": 0.99,
+        "r_del": 1.0,
+        "r_pick": 0.5,
+        "zeta": 1.0
+      },
+      "rrt_iterations": null,
+      "shield": "off"
+    },
+    "log_interval": 10000,
+    "madql": {
+      "batch_size": 256,
+      "buffer_size": 200000,
+      "eps_end": 0.05,
+      "eps_fraction": 0.3,
+      "eps_start": 1.0,
+      "gamma": 0.99,
+      "grad_clip": 10.0,
+      "hidden": [
+        256,
+        256
+      ],
+      "lr": 0.0005,
+      "target_period": 2000,
+      "train_freq": 4,
+      "warmup": 10000
+    },
+    "n_envs": 4,
+    "name": "madql",
+    "run_seed": 2,
+    "sampler_seed": 0,
+    "threads": 1,
+    "total_steps": 1000000,
+    "validation": {
+      "interval": 50000,
+      "rrt": true,
+      "rrt_interval": 250000,
+      "seeds_per_level": 20,
+      "workers": 3
+    }
+  },
+  "config_hash": "59fee33cc03bf89a",
+  "env_steps": 1000000,
+  "environment": {
+    "numpy": "2.4.6",
+    "python": "3.14.3",
+    "torch": "2.15.0+cpu"
+  },
+  "experiment_id": "madql-seed2",
+  "file_bytes": 636401,
+  "model": {
+    "activation": "relu",
+    "hidden": [
+      256,
+      256
+    ],
+    "input": 356,
+    "output": 5,
+    "parameters": 158469,
+    "version": "mlp-q-v1"
+  },
+  "observation": {
+    "dim": 356,
+    "max_priority": 3,
+    "path_cells": 6,
+    "radius": 3,
+    "version": "obs-v1"
+  },
+  "reward": {
+    "beta": 0.3,
+    "c_ro": 1.0,
+    "c_rr": 1.0,
+    "c_sh": 0.5,
+    "c_step": 0.01,
+    "gamma": 0.99,
+    "r_del": 1.0,
+    "r_pick": 0.5,
+    "version": "reward-v1",
+    "zeta": 1.0
+  },
+  "seeds": {
+    "run_seed": 2,
+    "sampler_seed": 0
+  },
+  "sha256": "c66bd8c2d606e70586e639027d5a15987b302e799bfe022e060034d9524f6856",
+  "validation": {
+    "block_a_astar": {
+      "full": {
+        "base_return": 2.09611152167772,
+        "completion": 0.7201492537313433,
+        "conflicts_per_100": 0.0640625,
+        "episodes": 20,
+        "physical_collisions": 0,
+        "terminated": 0
+      },
+      "obstacles": {
+        "base_return": 1.8200217374097292,
+        "completion": 0.734375,
+        "conflicts_per_100": 0.0296875,
+        "episodes": 20,
+        "physical_collisions": 0,
+        "terminated": 1
+      },
+      "overall": {
+        "base_return": 1.5661685305682445,
+        "completion": 0.6352040816326531,
+        "conflicts_per_100": 0.04895833333333333,
+        "episodes": 60,
+        "physical_collisions": 0,
+        "terminated": 1
+      },
+      "static": {
+        "base_return": 0.782372332617284,
+        "completion": 0.39375,
+        "conflicts_per_100": 0.053125,
+        "episodes": 20,
+        "physical_collisions": 0,
+        "terminated": 0
+      }
+    },
+    "block_a_rrtstar_full": {
+      "full": {
+        "base_return": 2.1706925503794907,
+        "completion": 0.7279411764705882,
+        "conflicts_per_100": 0.0375,
+        "episodes": 10,
+        "physical_collisions": 0,
+        "terminated": 0
+      },
+      "overall": {
+        "base_return": 2.1706925503794907,
+        "completion": 0.7279411764705882,
+        "conflicts_per_100": 0.0375,
+        "episodes": 10,
+        "physical_collisions": 0,
+        "terminated": 0
+      }
+    },
+    "key": [
+      0.6352040816326531,
+      1.5661685305682445
+    ],
+    "selection": "completion, then base return"
+  },
+  "variant": "parameter-shared independent Double DQN, team-mixed rewards, action masking"
+}

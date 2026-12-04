@@ -87,10 +87,11 @@ def test_demo_runs_live_with_rendering_and_replays(
 @pytest.mark.parametrize(("controller", "seed"), [("madql", 2), ("mappo", 3), ("ippo", 3)])
 def test_learned_controllers_run_on_a_demo(controller: str, seed: int,
                                            monkeypatch: pytest.MonkeyPatch) -> None:  # fmt: skip
+    pytest.importorskip("torch")
     monkeypatch.chdir(ROOT)
-    reason = missing_checkpoint(controller, seed)
+    reason = missing_checkpoint(controller, seed)  # the median policies resolve to models/
     if reason:
-        pytest.skip(f"local checkpoints not present ({reason})")
+        pytest.skip(f"checkpoint not present ({reason})")
     entry = next(e for e in DEMOS if e.name == "full-dynamics")
     s = LiveSession(entry.config(controller=controller, policy_seed=seed, supervisor=True))
     for _ in range(10):

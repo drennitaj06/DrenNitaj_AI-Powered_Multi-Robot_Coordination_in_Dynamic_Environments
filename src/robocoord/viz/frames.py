@@ -135,8 +135,31 @@ class ViewConfig:
         return self.controller in ("madql", "mappo", "ippo")
 
 
+MODELS = Path("models/manifest.json")
+
+
+def committed_model(controller: str, seed: int, root: Path = Path()) -> str | None:
+    """The committed copy (``models/``, ADR-9) of a family's median policy, or ``None`` when the
+    manifest lists no model for this controller and training seed (or the file is absent)."""
+    manifest = root / MODELS
+    if not manifest.is_file():
+        return None
+    for m in json.loads(manifest.read_text("utf-8"))["models"]:
+        if m["family"] == controller and int(m["training_seed"]) == seed:
+            return str(m["file"]) if (root / m["file"]).is_file() else None
+    return None
+
+
 def checkpoint_for(controller: str, seed: int, root: Path = Path()) -> str:
-    """Forward-configuration policies: historical MADQL, SCB-C v5 MAPPO / IPPO picks."""
+    """Forward-configuration policies: historical MADQL, SCB-C v5 MAPPO / IPPO picks.
+
+    The median policies (MADQL seed 2, MAPPO seed 3, IPPO seed 3) come from the committed byte-exact
+    copies in ``models/``; every other seed only from the local training results
+    (``final_tasks.policies``, unchanged). A missing checkpoint raises; no other model is used in
+    its place."""
+    committed = committed_model(controller, seed, root)
+    if committed is not None:
+        return committed
     from robocoord.experiments.final_tasks import policies
 
     label, _, path = policies(root)[controller][seed - 1]

@@ -1,0 +1,194 @@
+{
+  "algorithm": "ppo",
+  "checkpoint_kind": "inference",
+  "code_version": "0.1.0",
+  "config": {
+    "algorithm": "ppo",
+    "allow_rrtstar": false,
+    "deterministic": true,
+    "env": {
+      "allocator": "auction",
+      "deadlock": false,
+      "endpoint": true,
+      "global_blocks": 8,
+      "obs": {
+        "max_priority": 3,
+        "path_cells": 6,
+        "radius": 3
+      },
+      "planner": "astar",
+      "reward": {
+        "beta": 0.3,
+        "c_ro": 1.0,
+        "c_rr": 1.0,
+        "c_sh": 0.5,
+        "c_step": 0.01,
+        "gamma": 0.99,
+        "r_del": 1.0,
+        "r_pick": 0.5,
+        "zeta": 1.0
+      },
+      "rrt_iterations": null,
+      "shield": "off"
+    },
+    "log_interval": 10000,
+    "name": "mappo",
+    "ppo": {
+      "actor_grad_clip": 0.5,
+      "adam_eps": 1e-05,
+      "clip": 0.2,
+      "critic_grad_clip": 0.5,
+      "critic_hidden": [
+        256,
+        256
+      ],
+      "ent_coef": 0.01,
+      "epochs": 4,
+      "gamma": 0.99,
+      "global_blocks": 8,
+      "hidden": [
+        256,
+        256
+      ],
+      "lam": 0.95,
+      "lr": 0.0003,
+      "max_robots": 8,
+      "minibatches": 4,
+      "n_envs": 8,
+      "rollout": 125,
+      "target_kl": 0.02,
+      "variant": "mappo",
+      "vf_coef": 0.5
+    },
+    "run_seed": 3,
+    "sampler_seed": 0,
+    "threads": 1,
+    "total_steps": 1000000,
+    "validation": {
+      "interval": 50000,
+      "rrt": true,
+      "rrt_interval": 250000,
+      "seeds_per_level": 20,
+      "workers": 3
+    }
+  },
+  "config_hash": "811372818b356fe3",
+  "critic": {
+    "hidden": [
+      256,
+      256
+    ],
+    "included": false,
+    "input": 615,
+    "inputs": "[o_i, phi(s)]",
+    "parameters": 223745,
+    "version": "mlp-v-v1"
+  },
+  "env_steps": 500000,
+  "environment": {
+    "numpy": "2.4.6",
+    "python": "3.14.3",
+    "torch": "2.15.0+cpu"
+  },
+  "evaluation_mode": "greedy",
+  "experiment_id": "mappo-seed3",
+  "file_bytes": 636829,
+  "iteration": 500,
+  "model": {
+    "activation": "relu",
+    "hidden": [
+      256,
+      256
+    ],
+    "input": 356,
+    "output": 5,
+    "parameters": 158469,
+    "version": "mlp-pi-v1"
+  },
+  "observation": {
+    "dim": 356,
+    "max_priority": 3,
+    "path_cells": 6,
+    "radius": 3,
+    "version": "obs-v1"
+  },
+  "reward": {
+    "beta": 0.3,
+    "c_ro": 1.0,
+    "c_rr": 1.0,
+    "c_sh": 0.5,
+    "c_step": 0.01,
+    "gamma": 0.99,
+    "r_del": 1.0,
+    "r_pick": 0.5,
+    "version": "reward-v1",
+    "zeta": 1.0
+  },
+  "robot_steps": 1515757,
+  "seeds": {
+    "run_seed": 3,
+    "sampler_seed": 0
+  },
+  "sha256": "6b00a5a5cbcba78ffcf912e22e13a563a2e17f45d05dc5df537f188c1c73f6db",
+  "validation": {
+    "block_a_astar": {
+      "full": {
+        "base_return": 4.131685647379266,
+        "completion": 0.9906716417910447,
+        "conflicts_per_100": 0.0793271,
+        "episodes": 20,
+        "physical_collisions": 0,
+        "terminated": 15
+      },
+      "obstacles": {
+        "base_return": 3.4201379836309647,
+        "completion": 0.996875,
+        "conflicts_per_100": 0.10358764999999999,
+        "episodes": 20,
+        "physical_collisions": 0,
+        "terminated": 19
+      },
+      "overall": {
+        "base_return": 3.6750084837493704,
+        "completion": 0.9914965986394558,
+        "conflicts_per_100": 0.08452733333333334,
+        "episodes": 60,
+        "physical_collisions": 0,
+        "terminated": 51
+      },
+      "static": {
+        "base_return": 3.4732018202378803,
+        "completion": 0.9875,
+        "conflicts_per_100": 0.07066725,
+        "episodes": 20,
+        "physical_collisions": 0,
+        "terminated": 17
+      }
+    },
+    "block_a_rrtstar_full": {
+      "full": {
+        "base_return": 3.8615414618077657,
+        "completion": 1.0,
+        "conflicts_per_100": 0.068352,
+        "episodes": 10,
+        "physical_collisions": 0,
+        "terminated": 10
+      },
+      "overall": {
+        "base_return": 3.8615414618077657,
+        "completion": 1.0,
+        "conflicts_per_100": 0.068352,
+        "episodes": 10,
+        "physical_collisions": 0,
+        "terminated": 10
+      }
+    },
+    "key": [
+      0.9914965986394558,
+      3.6750084837493704
+    ],
+    "selection": "completion, then base return"
+  },
+  "variant": "mappo",
+  "variant_description": "MAPPO: shared masked-categorical actor, shared centralised critic [o_i, \u03c6(s)]"
+}

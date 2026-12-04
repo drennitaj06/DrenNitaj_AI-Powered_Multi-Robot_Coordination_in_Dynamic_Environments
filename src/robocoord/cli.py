@@ -13,7 +13,9 @@ Commands:
   ``--endpoint on|off`` endpoint recovery (idle-robot parking and retreat from a persistently held
   task goal; default on with an allocator, for every controller; ``off`` restores the earlier
   behaviour). The 2 × 2 × 2 × 2 planner × allocator × controller × shield matrix is selectable
-  here.
+  here. ``--supervisor off|rsd`` (Issue #8; default ``off``): ``rsd`` adds the Issue 6A forward
+  configuration R+S+D (Execution Supervisor R+S with its frozen parameters plus the deadlock
+  resolver) for a learned controller with an allocator; ``--deadlock off`` with it is an error.
 * ``validate`` — load and validate a scenario file.
 * ``experiment`` — run an experiment specification (Issue #3: E1, E2; Issue #4: E3, E5 prelim.).
 """
@@ -111,6 +113,14 @@ def build_parser() -> argparse.ArgumentParser:
         "goal (needs --allocator; default on with an allocator, for every controller)",
     )
     sim.add_argument(
+        "--supervisor",
+        choices=("off", "rsd"),
+        default="off",
+        help="rsd: the recommended forward configuration R+S+D (Issue 6A) = the Execution "
+        "Supervisor R+S with its frozen parameters plus the deadlock resolver; learned "
+        "controllers (madql|ppo) with --allocator only (default off)",
+    )
+    sim.add_argument(
         "--rrt-iterations", type=int, default=None, help="RRT* iteration budget per call"
     )
     sim.add_argument("--max-steps", type=int, default=None, help="override scenario.max_steps")
@@ -189,6 +199,24 @@ def resolve_deadlock(mode: str, controller: str, allocator: str | None) -> bool:
     if mode == "auto":
         return controller == "baseline" and allocator is not None
     return mode == "on"
+
+
+def resolve_supervisor(mode: str, controller: str, allocator: str | None, deadlock: str) -> bool:
+    """``rsd`` (R+S+D, Issue 6A forward configuration) is valid only for a learned controller with
+    an allocator, and it includes the deadlock resolver, so ``--deadlock off`` contradicts it."""
+    if mode == "off":
+        return False
+    if controller not in LEARNED_CONTROLLERS:
+        raise ConfigError(
+            "supervisor", f"--supervisor rsd applies to learned controllers {LEARNED_CONTROLLERS}"
+        )
+    if allocator is None:
+        raise ConfigError("supervisor", "--supervisor rsd needs --allocator")
+    if deadlock == "off":
+        raise ConfigError(
+            "supervisor", "--supervisor rsd includes the deadlock resolver; drop --deadlock off"
+        )
+    return True
 
 
 def resolve_endpoint(mode: str | None, allocator: str | None) -> bool:
@@ -372,8 +400,10 @@ def format_planning(p: dict[str, object], adherence: float | None) -> str:
     )
 
 
-def format_extra(extra: dict[str, object]) -> list[str]:
-    """Allocation, deadlock, controller and shield statistics (Issue #4), when present."""
+def format_extra(extra: dict[str, object], controller: str | None = None) -> list[str]:
+    """Allocation, deadlock, controller and shield statistics (Issue #4), when present.
+    ``controller``: the run's controller name, printed when the statistics do not carry one
+    (the learned controllers' statistics have no ``controller`` key)."""
     lines = []
     planning = extra.get("planning")
     if isinstance(planning, dict):
@@ -406,7 +436,8 @@ def format_extra(extra: dict[str, object]) -> list[str]:
             )
     ctrl = extra.get("controller")
     if isinstance(ctrl, dict):
-        lines.append(f"controller ({ctrl['controller']}): decisions {ctrl['decisions']}")
+        name = ctrl.get("controller", controller)
+        lines.append(f"controller ({name}): decisions {ctrl['decisions']}")
     shield = extra.get("shield")
     if isinstance(shield, dict):
         lines.append(
@@ -424,7 +455,8 @@ def cmd_simulate(args: argparse.Namespace) -> int:
         controller_name = args.controller or "follow"
     else:
         controller_name = args.controller or ("scripted" if spec.script is not None else "random")
-    deadlock = resolve_deadlock(args.deadlock, controller_name, args.allocator)
+    rsd = resolve_supervisor(args.supervisor, controller_name, args.allocator, args.deadlock)
+    deadlock = True if rsd else resolve_deadlock(args.deadlock, controller_name, args.allocator)
     endpoint = resolve_endpoint(args.endpoint, args.allocator)
     controller, coordinator = make_controller(
         controller_name,
@@ -442,6 +474,11 @@ def cmd_simulate(args: argparse.Namespace) -> int:
         from robocoord.control.shield import Shield
 
         shield = Shield(args.shield)
+    supervisor = None
+    if rsd:  # the existing Execution Supervisor with its frozen Stage 3a parameters, unchanged
+        from robocoord.control.supervisor import ExecutionSupervisor, frozen_params
+
+        supervisor = ExecutionSupervisor("R+S", frozen_params(args.planner))
     stats = getattr(controller, "episode_stats", None)
     extras: frozenset[str] = frozenset()
     path_limit = 16
@@ -462,6 +499,7 @@ def cmd_simulate(args: argparse.Namespace) -> int:
             stop_when_done=not args.run_to_max,
             max_steps=args.max_steps,
             shield=shield,
+            supervisor=supervisor,
             controller_stats=stats
             if controller_name in ("reference", "baseline", *LEARNED_CONTROLLERS)
             else None,
@@ -500,7 +538,7 @@ def cmd_simulate(args: argparse.Namespace) -> int:
         planning = metrics.extra.get("planning")
         if planning:
             print(format_planning(planning, metrics.plan_adherence))
-        for line in format_extra(metrics.extra):
+        for line in format_extra(metrics.extra, controller_name):
             print(line)
         if isinstance(coordinator, NullCoordinator) and metrics.tasks_released:
             print(

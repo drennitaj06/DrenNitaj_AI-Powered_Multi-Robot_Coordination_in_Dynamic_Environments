@@ -1,0 +1,101 @@
+{
+ "description": "Committed inference-only policies (Issue #8, ADR-9): the median-validation MADQL, MAPPO and IPPO checkpoints used by E6, E7 and the viewer, copied byte-for-byte from their training runs. Training checkpoints, optimiser state and data stay in results/.",
+ "format": 1,
+ "models": [
+  {
+   "name": "madql_seed2",
+   "family": "madql",
+   "algorithm": "madql",
+   "variant": "parameter-shared independent Double DQN, team-mixed rewards, action masking",
+   "training_seed": 2,
+   "controller": "madql",
+   "file": "models/madql_seed2.pt",
+   "bytes": 636401,
+   "sha256": "c66bd8c2d606e70586e639027d5a15987b302e799bfe022e060034d9524f6856",
+   "sidecar": "models/madql_seed2.json",
+   "sidecar_bytes": 3974,
+   "sidecar_sha256": "3802fa336ffe2a361b25716f6c678b5554e93dc55a90d67bb4bda8fa6871415e",
+   "source": "results/training/madql_seed2/best.pt",
+   "source_sidecar": "results/training/madql_seed2/best.json",
+   "env_steps": 1000000,
+   "selection": {
+    "rule": "median-validation policy over training seeds 1-3 (protocol Revision 4 \u00a72; ties -> lower seed)",
+    "score": "validation block A completion of each seed's best.pt (best.json validation.key[0])",
+    "scores_by_seed": {
+     "1": 0.7151360544217688,
+     "2": 0.6352040816326531,
+     "3": 0.6309523809523809
+    },
+    "selected_seed": 2,
+    "within_seed_checkpoint": "best.pt (Issue #5 rule: completion, then base return on validation block A)",
+    "records": {
+     "results/training/madql_seed1/best.json": "6cd6e003e4200096ceb1c78af4e31a21f0a26e52510c7a14f1a0f4554ec52f92",
+     "results/training/madql_seed2/best.json": "3802fa336ffe2a361b25716f6c678b5554e93dc55a90d67bb4bda8fa6871415e",
+     "results/training/madql_seed3/best.json": "5dd657a59213da5aab62a504567b899b0071097f67670e848eb7a3ab35e4365a"
+    }
+   }
+  },
+  {
+   "name": "mappo_seed3",
+   "family": "mappo",
+   "algorithm": "ppo",
+   "variant": "mappo",
+   "training_seed": 3,
+   "controller": "ppo",
+   "file": "models/mappo_seed3.pt",
+   "bytes": 636829,
+   "sha256": "6b00a5a5cbcba78ffcf912e22e13a563a2e17f45d05dc5df537f188c1c73f6db",
+   "sidecar": "models/mappo_seed3.json",
+   "sidecar_bytes": 4549,
+   "sidecar_sha256": "470703230bee6566e833a75aae121ce1f33b3a663f5c2e8b1467386315e10014",
+   "source": "results/training/mappo_seed3/checkpoints/step_00500000.pt",
+   "source_sidecar": "results/training/mappo_seed3/checkpoints/step_00500000.json",
+   "env_steps": 500000,
+   "selection": {
+    "rule": "median-validation policy over training seeds 1-3 (protocol Revision 4 \u00a72; ties -> lower seed)",
+    "score": "block S completion of each seed's selected SCB-C v5 checkpoint (selections.json)",
+    "scores_by_seed": {
+     "1": 0.9927735719201651,
+     "2": 0.9881280110116999,
+     "3": 0.9888162422573985
+    },
+    "selected_seed": 3,
+    "within_seed_checkpoint": "step_00500000.pt (SCB-C v5 selection, Issue 6A)",
+    "records": {
+     "results/dev6a/l1_selection/frozen/selections.json": "8eaa148a6165eb34d51ac8e2e23994ad931a84f759cbb0558d753d41ceeb93e8"
+    }
+   }
+  },
+  {
+   "name": "ippo_seed3",
+   "family": "ippo",
+   "algorithm": "ppo",
+   "variant": "ippo",
+   "training_seed": 3,
+   "controller": "ppo",
+   "file": "models/ippo_seed3.pt",
+   "bytes": 636829,
+   "sha256": "63214e5f676719010aba4190b942b7339332492497aefe8e388f19a6beebbb29",
+   "sidecar": "models/ippo_seed3.json",
+   "sidecar_bytes": 4551,
+   "sidecar_sha256": "09465edcbe0371ccff9e19fa809eac7b1496840cf07e114930e5fca5d9c770b6",
+   "source": "results/training/ippo_seed3/checkpoints/step_00500000.pt",
+   "source_sidecar": "results/training/ippo_seed3/checkpoints/step_00500000.json",
+   "env_steps": 500000,
+   "selection": {
+    "rule": "median-validation policy over training seeds 1-3 (protocol Revision 4 \u00a72; ties -> lower seed)",
+    "score": "block S completion of each seed's selected SCB-C v5 checkpoint (selections.json)",
+    "scores_by_seed": {
+     "1": 0.9877838953888507,
+     "2": 0.9893324156916724,
+     "3": 0.9881280110116999
+    },
+    "selected_seed": 3,
+    "within_seed_checkpoint": "step_00500000.pt (SCB-C v5 selection, Issue 6A)",
+    "records": {
+     "results/dev6a/l1_selection/frozen/selections.json": "8eaa148a6165eb34d51ac8e2e23994ad931a84f759cbb0558d753d41ceeb93e8"
+    }
+   }
+  }
+ ]
+}

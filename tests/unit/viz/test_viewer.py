@@ -8,11 +8,13 @@ from pathlib import Path
 
 import pytest
 
-from robocoord.viz.frames import LiveSession, ReplaySession, ViewConfig
+from robocoord.viz.frames import LiveSession, ReplaySession, ViewConfig, committed_model
 
 os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
 ROOT = Path(__file__).resolve().parents[3]
-HAVE_CKPT = (ROOT / "results/dev6a/l1_selection/frozen/selections.json").is_file()
+# The median policies are committed in models/ (Issue #8, ADR-9), so these tests also run on CI.
+HAVE_MAPPO3 = committed_model("mappo", 3, ROOT) is not None
+HAVE_IPPO3 = committed_model("ippo", 3, ROOT) is not None
 
 
 def _run_to_end(cfg: ViewConfig, trace: Path) -> list[object]:
@@ -84,8 +86,12 @@ def test_deviation_is_a_t3_planner_call() -> None:
     assert deviated_robots([]) == []
 
 
-@pytest.mark.skipif(not HAVE_CKPT, reason="local checkpoints not present")
-def test_learned_deviations_are_identical_live_and_in_replay(tmp_path: Path) -> None:
+@pytest.mark.skipif(not HAVE_MAPPO3, reason="committed model models/mappo_seed3.pt not present")
+def test_learned_deviations_are_identical_live_and_in_replay(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    pytest.importorskip("torch")
+    monkeypatch.chdir(ROOT)
     trace = tmp_path / "t.jsonl"
     live = _run_to_end(ViewConfig("level:full", 10_021, controller="mappo", policy_seed=3), trace)
     rep = ReplaySession(trace).frames
@@ -185,8 +191,10 @@ def test_toml_scenario_runs() -> None:
     assert s.step().t == 1
 
 
-@pytest.mark.skipif(not HAVE_CKPT, reason="local checkpoints not present")
-def test_learned_controller_with_supervisor_and_shield() -> None:
+@pytest.mark.skipif(not HAVE_IPPO3, reason="committed model models/ippo_seed3.pt not present")
+def test_learned_controller_with_supervisor_and_shield(monkeypatch: pytest.MonkeyPatch) -> None:
+    pytest.importorskip("torch")
+    monkeypatch.chdir(ROOT)
     s = LiveSession(ViewConfig(controller="ippo", policy_seed=3, supervisor=True, shield=True))
     for _ in range(5):
         f = s.step()

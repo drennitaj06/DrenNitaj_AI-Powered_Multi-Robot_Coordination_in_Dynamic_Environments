@@ -297,6 +297,8 @@ The engine emits a JSON-Lines trace per step (positions, events, conflict sets, 
 
   Training checkpoints with optimiser state stay in `results/`.
 
+  *Committed in Issue #8 (Phase D, 2026-12-04; Issue #6 AC 5 resolved):* `models/` holds byte-for-byte copies of the three **median-validation** policies of protocol Revision 4 §2 (`madql_seed2`, `mappo_seed3`, `ippo_seed3`; `.pt` weights of about 636 KB each plus their unchanged sidecars), a machine-readable `models/manifest.json` (file, size and SHA-256 of each weight file and sidecar, source path, the recorded selection scores of all three seeds and the SHA-256 of the selection records) and `models/README.md`. The weights are inference-only (one network's `state_dict`, no optimiser or critic); `checkpoint.load_inference` verifies each file's SHA-256 against its sidecar and loads with `torch.load(..., weights_only=True)`. `.gitattributes` marks `models/*` as `-text`. The policies were trained on synthetic scenarios only. The viewer and the NFR-PERF-2 benchmark resolve the median seeds to `models/`; every other seed only to the local training results (a missing one is reported, never replaced). `experiments/final_tasks.py`, and with it the E5/E6 task identities, still name the original `results/training/…` paths.
+
 ### ADR-10: Execution layers and safety semantics (new in revision 2)
 
 - **Decision.** Every controller's action passes through three layers:
@@ -514,6 +516,7 @@ class Shield: def apply(self, view, proposal) -> tuple[dict[int, Action], list[S
   - Validation (exit code 2): `--allocator` without `--planner`; `--controller` other than follow, reference or baseline with an allocator; `--deadlock on` without an allocator.
   - Without `--allocator` the Issue #3 fixture path is unchanged and also accepts `reference` and `baseline`.
   - Text output adds allocation, deadlock, controller and shield lines; `--json` includes them under `extra`.
+  *Issue #8:* `simulate --supervisor off|rsd` (default `off`). `rsd` adds the Issue 6A forward configuration R+S+D (the Execution Supervisor `R+S` with its frozen Stage 3a parameters plus the deadlock resolver) and is accepted only for a learned controller (`madql`, `ppo`) with an allocator; `--deadlock off` with it is a configuration error (exit 2). Without the option every run is unchanged. The text summary of a learned-controller run names the controller (previously it ended in `KeyError: 'controller'` after the episode; fixed in Issue #8).
 - `python -m robocoord train --config ... --seed 1`
 - `python -m robocoord experiment --config ...`
 - `python -m robocoord data gate | prepare <mazes|nyc-taxi> | plan-mazes --listing <dir> | select-mazes --plan <file> | fidelity nyc-taxi` (Issue #7; `06` §5)
@@ -528,6 +531,9 @@ The viewer highlights proposed conflicts, shield interventions and deviations fr
 - **Controls:** pause, single step (back in replay), speed, restart on the same seed, next seed, planner, allocator, controller, policy seed, R+S+D, shield.
 - **Errors:** a startup failure (unknown or missing scenario, refused test seed, missing checkpoint, R+S+D on a rule-based controller, unreadable or non-trace replay file) is reported before any window opens as `viewer error: …` with exit code 2. After an interactive restart fails, the message is shown and the previous episode stays. Every viewer scenario refuses the E5/E6/E7 test seeds (the data-scenario loader's rule).
 - **Demo set:** `configs/demo/demo_set.toml` (static, dynamic obstacles, full dynamics, priority conflict, map events, occupied goals, maze, NYC); maze and NYC need the local processed data (`06` §5).
+- **`simulate` and `view` build the same system** (verified in Issue #8 Phase D on 160 configurations: 5 scenarios × A\*/RRT\* × auction/sequential × 5 controllers, plus R+S+D). For equivalent settings the trace **header and every step record are identical**, and the episode summaries are identical **except two documented differences**, neither of which changes the simulation of A\* runs:
+  - **D1 (reporting only):** `simulate` passes the controller's statistics to the engine, so its trace summary contains `metrics.extra.controller` (decision counters); the viewer, like the evaluation runner (`marl.evaluation.run_episode`), does not record it. Equivalence is therefore defined as identical header and step records, and summaries identical apart from `metrics.extra.controller`.
+  - **D2 (RRT\* budget default):** without `--rrt-iterations`, `simulate` uses the RRT\* library default of **2 000** iterations per call (`RRTStarConfig.max_iterations`), whereas the viewer and the evaluation runner of E5/E6/E7 use **1 000** (`marl.evaluation.RRT_ITERATIONS`). **`simulate --rrt-iterations 1000` reproduces the evaluation and viewer setting** (all 80 RRT\* configurations identical under the definition above); with the default budget the RRT\* runs differ. The defaults are kept as they are.
 - **NFR-PERF-2 benchmark:** `python -m robocoord.viz.bench --out results/viz_bench/<run>` (`viz/bench.py`): every demo scenario × 37 configurations, one simulation step plus one full render per measured step; results in `05` §B.6.
 
 ---
