@@ -187,7 +187,9 @@ A*(start, goal, constraints):
 **Edge cases.** start = goal; start or goal out of bounds (`invalid_query`); goal in $S(t)$ after a map event (`unreachable`, model §5.3 step 4); enclosed goal; 1×1 and 1×N grids; obstacle-free grid; equal-cost alternatives (deterministic choice); proximity penalties (optimal for $\kappa_i$, not shortest in steps).
 
 **Tests.**
-1. **Optimality property test:** ≥ 1 000 random grids. With $\omega \equiv 1$, A\* cost = BFS distance. With penalties, A\* cost = cost from an independent $O(V^2)$ Dijkstra in the test.
+1. **Optimality property tests (two separate groups):**
+   - *Unit costs (acceptance criterion AC-2):* 1 000 random grids with $\omega \equiv 1$; A\* cost = BFS distance.
+   - *Weighted costs:* 600 random proximity-weighted instances; A\* cost = cost from an independent $O(V^2)$ Dijkstra in the test.
 2. Validity: 4-adjacency, freeness w.r.t. $S \cup B_i$, endpoints, cost = $\sum \kappa_i$.
 3. Statuses for unreachable and invalid queries.
 4. Determinism.
@@ -196,7 +198,13 @@ A*(start, goal, constraints):
 **Implementation notes (Issue #3).**
 - `planning/astar.py`. **Deviation from the table above:** the $g$, parent and closed arrays are Python lists and a `bytearray` instead of NumPy arrays. The hot loop indexes single elements, which is several times faster on lists, with the same O(1) access and O(V) initialisation. The asymptotic analysis is unchanged.
 - The canonical neighbour order (UP, DOWN, LEFT, RIGHT), the heap key `(f, −g, counter, node)` and lazy deletion are as specified. In open space the tie-breaking towards larger $g$ expands only the nodes on one optimal path (tested: 12 expansions for a 12-step query on an empty 7×7 grid).
-- **Oracle test result:** A\* matched an independent BFS on 600 unit-cost instances and an independent $O(V^2)$ array-scan Dijkstra on 600 proximity-weighted instances (1 200 random instances, grids up to 12×12, densities up to 45 %, random sensed obstacles, $\lambda \in \{0, 0.5, 2\}$). Every returned path was valid, its lattice cost equalled the reported cost, and expansions never exceeded the number of free cells.
+- **Oracle test configuration (`tests/unit/planning/test_astar.py`).** Two separate groups on random grids up to 12×12 with densities up to 45 %:
+  - *Unit costs, BFS oracle (AC-2):* 1 000 instances (`N_UNIT`, seeds 0–999), static obstacles only.
+  - *Weighted costs, independent $O(V^2)$ array-scan Dijkstra oracle:* 600 instances (`N_WEIGHTED`, seeds 10 000–10 599) with random sensed obstacles and $\lambda \in \{0, 0.5, 2\}$. This group checks weighted optimality, which goes beyond AC-2.
+  - In both groups every returned path must be valid, its lattice cost must equal the reported cost, and expansions must not exceed the number of free cells.
+- **Oracle test results.**
+  - *Issue #3 (V-4, historical):* in the original configuration of 600 unit-cost instances against BFS and 600 proximity-weighted instances against Dijkstra (1 200 in total), A\* matched both oracles on every instance.
+  - *Issue #8 (V-28):* the unit-cost group was raised from 600 to 1 000 instances to meet AC-2; the weighted group is unchanged. Of the 1 000 unit-cost instances, 820 were solvable: on each of them A\* returned a valid path whose cost equalled the optimal BFS distance. The other 180 were unreachable: on each of them A\* correctly returned the status `unreachable` with no path, and the independent reachability check confirmed that no path exists. The weighted test passed. This is a working-tree result, not yet verified in CI.
 - **Measured behaviour (E1a, `05` §B.6):** 2 800/2 800 static queries solved, median 0.2–3.2 ms per query. Expansions grow sub-linearly in $V$ (exponents 0.49–0.84 by family; bound: expansions ≤ $V$). Expansions per free cell rise super-linearly with obstacle density (128×128: 0.013 at 10 % to 0.111 at 35 %). The worst case (whole component explored) occurs only for unreachable goals, which E1a does not contain; the procedure tests cover it.
 
 ---
