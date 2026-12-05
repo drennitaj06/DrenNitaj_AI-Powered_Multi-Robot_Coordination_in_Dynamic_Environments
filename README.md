@@ -7,7 +7,16 @@ A Python simulator and algorithm study for coordinating a team of robots on a gr
 
 It also evaluates the combinations experimentally. This is a course project for *Design and Analysis of Algorithms*. The package is `robocoord`.
 
-> **Status (2026-12-05).** `docs/07-development-plan.md` records the outcomes of Issues #4–#7, including their open items; Issues #1–#3 are documented in the verification log (`docs/verification-log.md`, V-0 to V-6). Issue #8 (visualisation, final evaluation and documentation) has completed its documentation and final evidence work (V-29, V-30); its outcome is in `docs/07`. All 13 project acceptance criteria are **verified** (`docs/01-requirements.md` §9.1; `docs/verification-log.md` V-30). Issue #8 itself is still **partially complete**: its criterion 1 (viewer performance on mains power, and the manual check of the interactive window) is partially verified. The Issue #8 work has been merged into `develop` (pull request #20). The student reports that all 5 CI jobs passed on that merge; the run number and test counts were not recorded, and the CI results were not checked independently (`docs/verification-log.md` V-33). The merge to `main` is pending. The system is **not** claimed to meet every requirement; see [Limitations](#limitations).
+> **Status (2026-12-05).** `docs/07-development-plan.md` records the outcomes of Issues #4–#7, including their open items; Issues #1–#3 are documented in the verification log (`docs/verification-log.md`, V-0 to V-6). Issue #8 (visualisation, final evaluation and documentation) has completed its documentation and final evidence work (V-29, V-30); its outcome is in `docs/07`. All 13 project acceptance criteria are **verified** (`docs/01-requirements.md` §9.1; `docs/verification-log.md` V-30). Issue #8 (GitHub issue #22) is **closed by the student's decision** (`docs/verification-log.md` V-35).
+>
+> - **Criteria 2–4:** verified.
+> - **Criterion 1:** **partially verified**.
+>   - NFR-PERF-2 was met in 296/296 runs on battery power but in 294/296 on mains power (no rerun, by decision).
+>   - The manual check of the interactive viewer window was waived. The real window was tested by an automation script instead (V-33).
+> - **CI:** the Issue #8 work reached `develop` through pull requests #20 and #21, with CI passing as reported by the student. That includes run #92 on `develop` after the last merge (V-33, V-35).
+> - **Integration into `main`:** the pull request that closes GitHub issue #22.
+>
+> The system is **not** claimed to meet every requirement; see [Limitations](#limitations).
 
 ---
 
@@ -208,6 +217,9 @@ mypy
 - **Recorded results, CI (GitHub Actions; historical):**
   - CI run #80 (commit `4b28466`): 1 465 passed / 48 skipped on each Linux job and 1 463 / 49 on Windows, 0 failed;
   - the later changes (Phase F, the AC-8 and AC-13 work, and the browser dashboard; V-29 to V-32) were merged into `develop` through pull request #20. The student reports that all 5 CI jobs passed on that merge. The run number and test counts were not recorded, and the CI results were not checked independently (V-33).
+  - the dashboard campaign and the V-33/V-34 documentation were merged into `develop` through pull request #21.
+    - CI passed on the pull request, and on `develop` after the merge: run #92, commit `be68160`.
+    - Both results are reported by the student. The test counts were not recorded (V-35).
 - **Recorded results, local (Windows 11, Python 3.14.3; not CI):**
   - current working tree (`docs/verification-log.md` V-32): fast suite 1 531 passed, 1 skipped; long suite 62 passed;
   - historical: the long suite, 62 passed at commit `d2b0770` (V-28);
@@ -300,7 +312,7 @@ python -m robocoord.experiments.final_eval run E5 --out <new dir> --workers N --
 
 The authoritative checklist with evidence is `docs/01-requirements.md` §9.1:
 - **Verified (13):**
-  - AC-1 (algorithms selectable via CLI and UI; UI selection shown by headless key tests, the interactive window not yet checked by hand), AC-2 (A\* optimality, 1 000 BFS grids), AC-3 (RRT\* validity and invariants), AC-4 (auction optimality), AC-5 (no physical collision; conflicts recorded), AC-6 (dynamic replanning; baseline delivers in the designated demos);
+  - AC-1 (algorithms selectable via CLI and UI; UI selection shown by headless key tests and an automated drive of the real window, V-33; the manual check of the window was waived, V-35), AC-2 (A\* optimality, 1 000 BFS grids), AC-3 (RRT\* validity and invariants), AC-4 (auction optimality), AC-5 (no physical collision; conflicts recorded), AC-6 (dynamic replanning; baseline delivers in the designated demos);
   - AC-7 (learned policies: ≥ 3 seeds, learning curves, paired held-out evaluation against the baseline and the reference follower, MADQL's negative result reported; `docs/05` E4, E5 and §B.7);
   - AC-9 (two Kaggle datasets), AC-10 (test suites pass and are recorded);
   - AC-11 (documentation consistent with the implementation; final Phase F consistency audit, performed by the author, not an independent reviewer);
@@ -314,7 +326,7 @@ The authoritative checklist with evidence is `docs/01-requirements.md` §9.1:
 - **Performance:** NFR-PERF-2 is not unconditionally met (above); performance figures come from one machine.
 - **Browser dashboard:** added after the final evaluation as a visualisation front-end. It is not an acceptance criterion, and it changes no evidence. It is tested by unit tests and a local HTTP test, and was checked in a browser by the author (`docs/verification-log.md` V-31). The student manually confirmed that the Paths and Trails layers toggle independently and correctly (V-32); no other dashboard feature has been manually verified by the student. A trace replay cannot show reference paths, wall-clock times or which controller and supervisor were used, because traces do not store them.
 - **Viewer:**
-  - The interactive viewer window has not been manually validated. The evidence is headless viewer tests, off-screen rendering and the off-screen benchmark.
+  - The interactive viewer window has not been manually validated: the student waived that check (V-35). The evidence is headless viewer tests, off-screen rendering and the off-screen benchmark.
   - On 2026-12-05 the real window was also driven by an automation script, which sent key messages to the window and captured its client area (`docs/screenshots/SOURCES.md`). Play, pause, single step, the path toggle, restart, a full episode, the map-events detour, a learned controller with R+S+D and the shield, the shield demo, the maze demo and replay behaved as expected.
   - That run is automated evidence, not a manual check. It also found the `--record` restart defect (Usage → Viewer).
 - **Unmeasured metrics:** E5 did not record blocked moves, the counterfactual avoided / introduced / persisted conflict sets, plan adherence or replans by trigger; E6 did not record arbitration time. These are reported as missing, not estimated.
@@ -364,7 +376,7 @@ models/          committed median policies
 | [`docs/05-testing-and-evaluation.md`](docs/05-testing-and-evaluation.md) | Test strategy, experiment protocol, results and hypothesis outcomes |
 | [`docs/06-kaggle-datasets.md`](docs/06-kaggle-datasets.md) | Dataset selection, verification gate, licences, pipeline |
 | [`docs/07-development-plan.md`](docs/07-development-plan.md) | Issues #1–#8, their outcomes and open items |
-| [`docs/verification-log.md`](docs/verification-log.md) | Chronological verification record (V-0 to V-34) |
+| [`docs/verification-log.md`](docs/verification-log.md) | Chronological verification record (V-0 to V-35) |
 | [`docs/research/`](docs/research/) | Research notes and protocols (Issue 6A, the evaluation protocol, E1-maze and E7 results, the AC-8 complexity-scaling note, the browser-dashboard campaign) |
 | [`docs/screenshots/SOURCES.md`](docs/screenshots/SOURCES.md) | Screenshots of the Pygame viewer and the browser dashboard, with their commands and provenance; the campaign's curated screenshots are in `docs/screenshots/experiments/` (`MANIFEST.md`) |
 

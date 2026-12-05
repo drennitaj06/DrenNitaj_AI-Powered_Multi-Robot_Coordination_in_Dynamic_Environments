@@ -463,7 +463,9 @@ flowchart LR
   - `feat(viz): add interactive Pygame viewer with live and replay modes`
   - `exp: run final full-system and scalability evaluation`
   - `docs: write final README and consolidate results`
-- **Outcome (Issue #8, status 2026-12-05; Phase F documentation recorded in V-29; AC-8 measurements and AC-13 traceability review in V-30; browser dashboard in V-31; dashboard map-layer defaults, the student's manual check of the Paths and Trails layers, the final AC-8/AC-13 audit and the long-suite rerun in V-32).** *The plan above is unchanged.* The issue was executed in phases, each recorded in the verification log:
+- **Outcome (Issue #8, status 2026-12-05; Phase F documentation recorded in V-29; AC-8 measurements and AC-13 traceability review in V-30; browser dashboard in V-31; dashboard map-layer defaults, the student's manual check of the Paths and Trails layers, the final AC-8/AC-13 audit and the long-suite rerun in V-32; dashboard campaign in V-34; closure in V-35).** *The plan above is unchanged.*
+  - **Numbering:** this plan's Issue #8 is tracked on GitHub as **issue #22**, created on 2026-12-05 after the work had been done. GitHub issue #8 is the plan's Issue #4.
+  - The issue was executed in phases, each recorded in the verification log:
   - Phases A–D: viewer, CI and packaging, demo set, NFR-PERF-2 benchmark, E5/E6 deliverables, committed models, `simulate --supervisor` (V-24 to V-27).
   - Phase E: final verification (V-28, commit `4b28466`, CI run #80).
   - Phase F, documentation. Done:
@@ -473,7 +475,7 @@ flowchart LR
     - F-F, F-G: the acceptance-criteria checklist in `01` §9.1 and the README;
     - F-H: the final documentation consistency audit and its corrections.
 
-    V-29 in the verification log records the completed Phase F work and the final consistency audit (F-H), which was a self-audit by the author, not an independent review. CI for the Phase F changes has not been verified.
+    V-29 in the verification log records the completed Phase F work and the final consistency audit (F-H), which was a self-audit by the author, not an independent review. CI on the merge of these changes into `develop` (pull request #20) passed 5/5 jobs, as reported by the student (V-33).
   - After Phase F (2026-12-05, V-30), approved as Gates 1 and 2:
     - the AC-8 complexity-scaling measurements (`docs/research/2026-12-05-ac8-complexity-scaling.md`; `04` §9.1; `05` AC-8 section);
     - the AC-13 guarantee traceability review (`02` §12, G36 tests);
@@ -481,7 +483,7 @@ flowchart LR
 
   | Item | Delivered | Evidence |
   |---|---|---|
-  | Pygame viewer (live, replay, overlays, legend, controls), CLI `view` | yes; checked by headless tests only, the interactive window has not been manually validated | `03` §5.8; V-24, V-25 |
+  | Pygame viewer (live, replay, overlays, legend, controls), CLI `view` | yes; headless tests, and an automated drive of the real window (V-33); the manual check of the interactive window was waived by the student (V-35) | `03` §5.8; V-24, V-25, V-33 |
   | Demo set (static, dynamic, priority conflict, map events, occupied goal, maze, NYC) | yes; maze and NYC need local data | `configs/demo/demo_set.toml`; V-25 |
   | Final E5 (incl. shield ablation) and E6 | yes: 9 750 and 1 760 episodes per protocol Revision 4, 0 timeouts, 0 errors | `05` E5 and E6 sections; V-26 |
   | Results answering H1–H6 | yes; each part supported, not supported, partly supported or not measured | `05` §B.7 |
@@ -494,10 +496,11 @@ flowchart LR
   - *Issue #8 acceptance criteria:*
     1. **Partially verified.**
        - NFR-PERF-2: the mean-rate criterion was met in 296 of 296 runs on battery power and in 294 of 296 on mains power. MADQL + RRT\* on the full-dynamics level ran at 8.06 and 8.84 steps/s on mains power, and the cause of that run's slowdown is inconclusive.
-       - Trace replay is tested headlessly (X-9). The interactive window has not been manually validated.
+       - Trace replay is tested headlessly (X-9).
+       - The interactive window was not checked by hand: the student waived the manual check (V-35). The real window was driven by an automation script instead (V-33), which is automated evidence, not a manual check.
        - Evidence: `05` NFR-PERF-2; V-25, V-28.
     2. **Verified.** E5 and E6 are complete within their Revision 4 budgets, with timeouts reported (0). Evidence: V-26, V-28.
-    3. **Verified** (upgraded in V-30). Every criterion AC-1 to AC-13 is checked off with evidence links in `01` §9.1, after the AC-8 measurements and the AC-13 traceability review. AC-1's UI selection rests on headless key tests until the interactive window is checked by hand (criterion 1).
+    3. **Verified** (upgraded in V-30). Every criterion AC-1 to AC-13 is checked off with evidence links in `01` §9.1, after the AC-8 measurements and the AC-13 traceability review. AC-1's UI selection rests on headless key tests and the automated drive of the real window (V-33); the manual check was waived (V-35).
     4. **Verified.** The README and the detailed documentation are complete. They passed the final Phase F consistency audit (F-H) and were updated in V-30. The full test suite passes and is recorded:
        - the long suite at `d2b0770` (V-28) and again on the current working tree after the dashboard changed `src/`: 62 passed, 0 failed (V-32);
        - the fast suite in CI run #80 (V-28);
@@ -507,7 +510,7 @@ flowchart LR
 
     | AC | Status | Note |
     |---|---|---|
-    | AC-1 | Verified | UI selection evidenced by headless key tests; manual check of the interactive window outstanding (criterion 1) |
+    | AC-1 | Verified | UI selection evidenced by headless key tests and an automated drive of the real window (V-33); manual check of the interactive window waived by the student (V-35) |
     | AC-2 | Verified | 1 000 BFS cases; CI run #80 |
     | AC-3, AC-4, AC-5 | Verified | |
     | AC-6 | Verified | `occupied_goal` (Phase B) is **not** one of the designated AC-6 dynamic demos: it deliberately contains an obstacle-held task that is never delivered (G26) |
@@ -519,17 +522,19 @@ flowchart LR
     | AC-12 | Verified | |
     | AC-13 | Verified | Upgraded in V-30. `02` §12 now holds G1–G46: G38–G46 were added for properties stated in `04`, and G36 was tested and revised to Guaranteed with a defined scope. Every entry has a status (guaranteed, conditional, not claimed) and a basis. The review was a keyword-based self-review, not a formal proof of every property |
 
-  - *Overall:* Issue #8 remains **partially complete**.
-    - Criterion 1 is partially verified: NFR-PERF-2 is not unconditionally met, and the interactive window has not been manually validated.
-    - Criteria 2, 3 and 4 are verified; criterion 3 since V-30.
-    - Separately from these statuses, the work has been merged into `develop` (pull request #20); the merge to `main` (Phase G) is still pending.
-  - *Not completed or open:*
-    - the CI run of the `develop` merge is recorded only as reported by the student (5/5 jobs passed; run number and test counts not recorded; V-33);
-    - the manual check of the interactive viewer window (criterion 1);
-    - the final merge to `main` (Phase G).
+  - *Overall:* Issue #8 (GitHub issue #22) is **closed by the student's decision** (2026-12-05; V-35), with criterion 1 partially verified.
+    - **Criterion 1:** partially verified.
+      - NFR-PERF-2 is not unconditionally met (294/296 on mains power; no rerun, Gate 2 decision (c)).
+      - The manual check of the interactive window was waived; the real window was tested by an automation script (V-33).
+    - **Criteria 2, 3 and 4:** verified; criterion 3 since V-30.
+    - **Integration:** the work reached `develop` through pull requests #20 and #21. CI passed there, as reported by the student, including run #92 on `develop` (commit `be68160`).
+    - **Into `main` (Phase G):** by the pull request that closes GitHub issue #22.
+  - *Not completed (documented, accepted at closure):*
+    - NFR-PERF-2 on mains power (294/296);
+    - the manual check of the interactive viewer window (waived).
   - *Limitations recorded:*
     - NFR-PERF-2 is not unconditionally met.
-    - The interactive viewer window has not been manually validated. The evidence is headless viewer tests, off-screen rendering and the off-screen benchmark. On 2026-12-05 the real window was also driven by an automation script (`docs/screenshots/SOURCES.md`; V-33), which is automated evidence, not a manual check.
+    - The interactive viewer window has not been manually validated. The evidence is headless viewer tests, off-screen rendering and the off-screen benchmark. On 2026-12-05 the real window was also driven by an automation script (`docs/screenshots/SOURCES.md`; V-33), which is automated evidence, not a manual check. The student waived the manual check (V-35).
     - Viewer defect (not fixed; V-33): with `--record FILE`, any key that restarts the episode overwrites `FILE`, so the earlier episode's trace is lost.
     - Dashboard limitation (not fixed; V-33): recorded traces started in the same second with the same controller, planner and seed get the same file name, and the later one overwrites the earlier one.
     - Measurements not taken: the E5 blocked moves, counterfactual metrics and adherence; E6 arbitration time.
