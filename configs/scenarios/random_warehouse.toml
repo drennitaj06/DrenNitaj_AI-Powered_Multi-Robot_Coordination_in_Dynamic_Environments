@@ -1,6 +1,7 @@
 # Stress scenario: generated warehouse, randomly placed robots and obstacles, Bernoulli task
-# arrivals. Without an allocator (Issue #4) tasks are not assigned; run it with the random
-# controller to watch moving obstacles and the arbiter preventing conflicts.
+# arrivals. Without `--allocator` the tasks stay unassigned; run it with the random controller to
+# watch moving obstacles and the arbiter preventing conflicts. `simulate --planner astar|rrtstar
+# --allocator auction|sequential` (Issue #4) allocates the tasks.
 #
 #   python -m robocoord simulate --scenario configs/scenarios/random_warehouse.toml --controller random
 
