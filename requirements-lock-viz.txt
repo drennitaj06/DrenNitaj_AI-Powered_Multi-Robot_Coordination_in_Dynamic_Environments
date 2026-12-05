@@ -1,0 +1,8 @@
+# Viewer add-on lock (Issue #8). Layers on top of requirements-lock.txt, like the MARL lock, so the
+# base lock stays light. pygame-ce has no further dependencies.
+# Install: pip install -r requirements-lock-viz.txt -e ".[viz]"
+# With the learned controllers as well:
+#   pip install -r requirements-lock-marl.txt -r requirements-lock-viz.txt -e ".[marl,viz]"
+# Version verified on Windows 11 / Python 3.14.3 (pygame-ce 2.5.8, SDL 2.32.10).
+-r requirements-lock.txt
+pygame-ce==2.5.8

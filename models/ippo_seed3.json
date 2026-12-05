@@ -1,0 +1,194 @@
+{
+  "algorithm": "ppo",
+  "checkpoint_kind": "inference",
+  "code_version": "0.1.0",
+  "config": {
+    "algorithm": "ppo",
+    "allow_rrtstar": false,
+    "deterministic": true,
+    "env": {
+      "allocator": "auction",
+      "deadlock": false,
+      "endpoint": true,
+      "global_blocks": 8,
+      "obs": {
+        "max_priority": 3,
+        "path_cells": 6,
+        "radius": 3
+      },
+      "planner": "astar",
+      "reward": {
+        "beta": 0.3,
+        "c_ro": 1.0,
+        "c_rr": 1.0,
+        "c_sh": 0.5,
+        "c_step": 0.01,
+        "gamma": 0.99,
+        "r_del": 1.0,
+        "r_pick": 0.5,
+        "zeta": 1.0
+      },
+      "rrt_iterations": null,
+      "shield": "off"
+    },
+    "log_interval": 10000,
+    "name": "ippo",
+    "ppo": {
+      "actor_grad_clip": 0.5,
+      "adam_eps": 1e-05,
+      "clip": 0.2,
+      "critic_grad_clip": 0.5,
+      "critic_hidden": [
+        256,
+        256
+      ],
+      "ent_coef": 0.01,
+      "epochs": 4,
+      "gamma": 0.99,
+      "global_blocks": 8,
+      "hidden": [
+        256,
+        256
+      ],
+      "lam": 0.95,
+      "lr": 0.0003,
+      "max_robots": 8,
+      "minibatches": 4,
+      "n_envs": 8,
+      "rollout": 125,
+      "target_kl": 0.02,
+      "variant": "ippo",
+      "vf_coef": 0.5
+    },
+    "run_seed": 3,
+    "sampler_seed": 0,
+    "threads": 1,
+    "total_steps": 1000000,
+    "validation": {
+      "interval": 50000,
+      "rrt": true,
+      "rrt_interval": 250000,
+      "seeds_per_level": 20,
+      "workers": 3
+    }
+  },
+  "config_hash": "6df5586db1fc2a91",
+  "critic": {
+    "hidden": [
+      256,
+      256
+    ],
+    "included": false,
+    "input": 356,
+    "inputs": "o_i",
+    "parameters": 157441,
+    "version": "mlp-v-v1"
+  },
+  "env_steps": 500000,
+  "environment": {
+    "numpy": "2.4.6",
+    "python": "3.14.3",
+    "torch": "2.15.0+cpu"
+  },
+  "evaluation_mode": "greedy",
+  "experiment_id": "ippo-seed3",
+  "file_bytes": 636829,
+  "iteration": 500,
+  "model": {
+    "activation": "relu",
+    "hidden": [
+      256,
+      256
+    ],
+    "input": 356,
+    "output": 5,
+    "parameters": 158469,
+    "version": "mlp-pi-v1"
+  },
+  "observation": {
+    "dim": 356,
+    "max_priority": 3,
+    "path_cells": 6,
+    "radius": 3,
+    "version": "obs-v1"
+  },
+  "reward": {
+    "beta": 0.3,
+    "c_ro": 1.0,
+    "c_rr": 1.0,
+    "c_sh": 0.5,
+    "c_step": 0.01,
+    "gamma": 0.99,
+    "r_del": 1.0,
+    "r_pick": 0.5,
+    "version": "reward-v1",
+    "zeta": 1.0
+  },
+  "robot_steps": 1518497,
+  "seeds": {
+    "run_seed": 3,
+    "sampler_seed": 0
+  },
+  "sha256": "63214e5f676719010aba4190b942b7339332492497aefe8e388f19a6beebbb29",
+  "validation": {
+    "block_a_astar": {
+      "full": {
+        "base_return": 3.843925809250367,
+        "completion": 0.9944029850746269,
+        "conflicts_per_100": 0.1729282,
+        "episodes": 20,
+        "physical_collisions": 0,
+        "terminated": 17
+      },
+      "obstacles": {
+        "base_return": 3.362268545878289,
+        "completion": 0.996875,
+        "conflicts_per_100": 0.0908031,
+        "episodes": 20,
+        "physical_collisions": 0,
+        "terminated": 19
+      },
+      "overall": {
+        "base_return": 3.4815027450779894,
+        "completion": 0.9931972789115646,
+        "conflicts_per_100": 0.14175264999999998,
+        "episodes": 60,
+        "physical_collisions": 0,
+        "terminated": 53
+      },
+      "static": {
+        "base_return": 3.238313880105313,
+        "completion": 0.9875,
+        "conflicts_per_100": 0.16152665,
+        "episodes": 20,
+        "physical_collisions": 0,
+        "terminated": 17
+      }
+    },
+    "block_a_rrtstar_full": {
+      "full": {
+        "base_return": 2.8686659883626495,
+        "completion": 0.9889705882352942,
+        "conflicts_per_100": 1.2131408000000001,
+        "episodes": 10,
+        "physical_collisions": 0,
+        "terminated": 7
+      },
+      "overall": {
+        "base_return": 2.8686659883626495,
+        "completion": 0.9889705882352942,
+        "conflicts_per_100": 1.2131408000000001,
+        "episodes": 10,
+        "physical_collisions": 0,
+        "terminated": 7
+      }
+    },
+    "key": [
+      0.9931972789115646,
+      3.4815027450779894
+    ],
+    "selection": "completion, then base return"
+  },
+  "variant": "ippo",
+  "variant_description": "IPPO: shared masked-categorical actor, shared local critic o_i"
+}

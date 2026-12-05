@@ -1,0 +1,223 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 448" width="920" height="448" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" role="img" aria-label="E6: completion by robots and map size (A*, 15 % walls, 2 tasks per robot)">
+<title>E6: completion by robots and map size (A*, 15 % walls, 2 tasks per robot)</title>
+<rect width="920" height="448" fill="#fcfcfb"/>
+<text x="24" y="30" font-size="16" font-weight="650" fill="#0b0b0b">E6: completion by robots and map size (A*, 15 % walls, 2 tasks per robot)</text>
+<text x="24" y="50" font-size="11.5" fill="#52514e">Fixed K = 8 obstacles, so obstacle density per free cell falls about 16-fold from 16×16 to 64×64 (tables.md). Lines: 95 % bootstrap</text>
+<text x="24" y="65" font-size="11.5" fill="#52514e">intervals over 20 test seeds.</text>
+<line x1="24.0" x2="42.0" y1="83.0" y2="83.0" stroke="#eda100" stroke-width="2.5" stroke-linecap="round"/>
+<text x="48.0" y="87.0" font-size="11.5" fill="#0b0b0b">16×16</text>
+<line x1="106.0" x2="124.0" y1="83.0" y2="83.0" stroke="#6250d6" stroke-width="2.5" stroke-linecap="round"/>
+<text x="130.0" y="87.0" font-size="11.5" fill="#0b0b0b">32×32</text>
+<line x1="188.0" x2="206.0" y1="83.0" y2="83.0" stroke="#e87ba4" stroke-width="2.5" stroke-linecap="round"/>
+<text x="212.0" y="87.0" font-size="11.5" fill="#0b0b0b">64×64</text>
+<clipPath id="c2942526320272"><rect x="62" y="122" width="206" height="246"/></clipPath>
+<line x1="70" x2="260" y1="360.0" y2="360.0" stroke="#e6e5e1" stroke-width="1"/>
+<text x="63" y="363.8" text-anchor="end" font-size="10.5" fill="#52514e">0.8</text>
+<line x1="70" x2="260" y1="302.5" y2="302.5" stroke="#e6e5e1" stroke-width="1"/>
+<text x="63" y="306.3" text-anchor="end" font-size="10.5" fill="#52514e">0.85</text>
+<line x1="70" x2="260" y1="245.0" y2="245.0" stroke="#e6e5e1" stroke-width="1"/>
+<text x="63" y="248.8" text-anchor="end" font-size="10.5" fill="#52514e">0.9</text>
+<line x1="70" x2="260" y1="187.5" y2="187.5" stroke="#e6e5e1" stroke-width="1"/>
+<text x="63" y="191.3" text-anchor="end" font-size="10.5" fill="#52514e">0.95</text>
+<line x1="70" x2="260" y1="130.0" y2="130.0" stroke="#e6e5e1" stroke-width="1"/>
+<text x="63" y="133.8" text-anchor="end" font-size="10.5" fill="#52514e">1</text>
+<line x1="82.8" x2="82.8" y1="130" y2="360" stroke="#e6e5e1" stroke-width="1"/>
+<text x="82.8" y="375.0" text-anchor="middle" font-size="10.5" fill="#52514e">4</text>
+<line x1="137.4" x2="137.4" y1="130" y2="360" stroke="#e6e5e1" stroke-width="1"/>
+<text x="137.4" y="375.0" text-anchor="middle" font-size="10.5" fill="#52514e">8</text>
+<line x1="191.9" x2="191.9" y1="130" y2="360" stroke="#e6e5e1" stroke-width="1"/>
+<text x="191.9" y="375.0" text-anchor="middle" font-size="10.5" fill="#52514e">16</text>
+<line x1="246.5" x2="246.5" y1="130" y2="360" stroke="#e6e5e1" stroke-width="1"/>
+<text x="246.5" y="375.0" text-anchor="middle" font-size="10.5" fill="#52514e">32</text>
+<line x1="70" x2="260" y1="360" y2="360" stroke="#b9b8b2" stroke-width="1"/>
+<line x1="70" x2="70" y1="130" y2="360" stroke="#b9b8b2" stroke-width="1"/>
+<text x="70" y="118" font-size="12.5" font-weight="600" fill="#0b0b0b">Baseline</text>
+<text x="165.0" y="394.0" text-anchor="middle" font-size="11" fill="#52514e">robots N</text>
+<g clip-path="url(#c2942526320272)">
+<polyline points="82.8,137.2 137.4,140.8 191.9,164.1 246.5,245.9" fill="none" stroke="#eda100" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round"></polyline>
+<line x1="82.8" x2="82.8" y1="151.6" y2="130.0" stroke="#eda100" stroke-width="1.5" stroke-linecap="round"></line>
+<circle cx="82.8" cy="137.2" r="3.2" fill="#eda100" stroke="#fcfcfb" stroke-width="1.5"><title>Baseline, 16×16, N = 4: 0.994 [0.981, 1.000]; truncated 1/20</title></circle>
+<line x1="137.4" x2="137.4" y1="151.6" y2="130.0" stroke="#eda100" stroke-width="1.5" stroke-linecap="round"></line>
+<circle cx="137.4" cy="140.8" r="3.2" fill="#eda100" stroke="#fcfcfb" stroke-width="1.5"><title>Baseline, 16×16, N = 8: 0.991 [0.981, 1.000]; truncated 3/20</title></circle>
+<line x1="191.9" x2="191.9" y1="196.5" y2="140.8" stroke="#eda100" stroke-width="1.5" stroke-linecap="round"></line>
+<circle cx="191.9" cy="164.1" r="3.2" fill="#eda100" stroke="#fcfcfb" stroke-width="1.5"><title>Baseline, 16×16, N = 16: 0.970 [0.942, 0.991]; truncated 7/20</title></circle>
+<line x1="246.5" x2="246.5" y1="287.2" y2="209.1" stroke="#eda100" stroke-width="1.5" stroke-linecap="round"></line>
+<circle cx="246.5" cy="245.9" r="3.2" fill="#eda100" stroke="#fcfcfb" stroke-width="1.5"><title>Baseline, 16×16, N = 32: 0.899 [0.863, 0.931]; truncated 19/20</title></circle>
+<polyline points="82.8,130.0 137.4,133.6 191.9,133.6 246.5,141.7" fill="none" stroke="#6250d6" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round"></polyline>
+<line x1="82.8" x2="82.8" y1="130.0" y2="130.0" stroke="#6250d6" stroke-width="1.5" stroke-linecap="round"></line>
+<circle cx="82.8" cy="130.0" r="3.2" fill="#6250d6" stroke="#fcfcfb" stroke-width="1.5"><title>Baseline, 32×32, N = 4: 1.000 [1.000, 1.000]; truncated 0/20</title></circle>
+<line x1="137.4" x2="137.4" y1="140.8" y2="130.0" stroke="#6250d6" stroke-width="1.5" stroke-linecap="round"></line>
+<circle cx="137.4" cy="133.6" r="3.2" fill="#6250d6" stroke="#fcfcfb" stroke-width="1.5"><title>Baseline, 32×32, N = 8: 0.997 [0.991, 1.000]; truncated 1/20</title></circle>
+<line x1="191.9" x2="191.9" y1="139.0" y2="130.0" stroke="#6250d6" stroke-width="1.5" stroke-linecap="round"></line>
+<circle cx="191.9" cy="133.6" r="3.2" fill="#6250d6" stroke="#fcfcfb" stroke-width="1.5"><title>Baseline, 32×32, N = 16: 0.997 [0.992, 1.000]; truncated 2/20</title></circle>
+<line x1="246.5" x2="246.5" y1="152.5" y2="134.5" stroke="#6250d6" stroke-width="1.5" stroke-linecap="round"></line>
+<circle cx="246.5" cy="141.7" r="3.2" fill="#6250d6" stroke="#fcfcfb" stroke-width="1.5"><title>Baseline, 32×32, N = 32: 0.990 [0.980, 0.996]; truncated 8/20</title></circle>
+<polyline points="82.8,130.0 137.4,130.0 191.9,130.0 246.5,130.9" fill="none" stroke="#e87ba4" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round"></polyline>
+<line x1="82.8" x2="82.8" y1="130.0" y2="130.0" stroke="#e87ba4" stroke-width="1.5" stroke-linecap="round"></line>
+<circle cx="82.8" cy="130.0" r="3.2" fill="#e87ba4" stroke="#fcfcfb" stroke-width="1.5"><title>Baseline, 64×64, N = 4: 1.000 [1.000, 1.000]; truncated 0/20</title></circle>
+<line x1="137.4" x2="137.4" y1="130.0" y2="130.0" stroke="#e87ba4" stroke-width="1.5" stroke-linecap="round"></line>
+<circle cx="137.4" cy="130.0" r="3.2" fill="#e87ba4" stroke="#fcfcfb" stroke-width="1.5"><title>Baseline, 64×64, N = 8: 1.000 [1.000, 1.000]; truncated 0/20</title></circle>
+<line x1="191.9" x2="191.9" y1="130.0" y2="130.0" stroke="#e87ba4" stroke-width="1.5" stroke-linecap="round"></line>
+<circle cx="191.9" cy="130.0" r="3.2" fill="#e87ba4" stroke="#fcfcfb" stroke-width="1.5"><title>Baseline, 64×64, N = 16: 1.000 [1.000, 1.000]; truncated 0/20</title></circle>
+<line x1="246.5" x2="246.5" y1="132.7" y2="130.0" stroke="#e87ba4" stroke-width="1.5" stroke-linecap="round"></line>
+<circle cx="246.5" cy="130.9" r="3.2" fill="#e87ba4" stroke="#fcfcfb" stroke-width="1.5"><title>Baseline, 64×64, N = 32: 0.999 [0.998, 1.000]; truncated 1/20</title></circle>
+</g>
+<clipPath id="c2942139961888"><rect x="284" y="122" width="206" height="246"/></clipPath>
+<line x1="292" x2="482" y1="360.0" y2="360.0" stroke="#e6e5e1" stroke-width="1"/>
+<text x="285" y="363.8" text-anchor="end" font-size="10.5" fill="#52514e">0.8</text>
+<line x1="292" x2="482" y1="302.5" y2="302.5" stroke="#e6e5e1" stroke-width="1"/>
+<text x="285" y="306.3" text-anchor="end" font-size="10.5" fill="#52514e">0.85</text>
+<line x1="292" x2="482" y1="245.0" y2="245.0" stroke="#e6e5e1" stroke-width="1"/>
+<text x="285" y="248.8" text-anchor="end" font-size="10.5" fill="#52514e">0.9</text>
+<line x1="292" x2="482" y1="187.5" y2="187.5" stroke="#e6e5e1" stroke-width="1"/>
+<text x="285" y="191.3" text-anchor="end" font-size="10.5" fill="#52514e">0.95</text>
+<line x1="292" x2="482" y1="130.0" y2="130.0" stroke="#e6e5e1" stroke-width="1"/>
+<text x="285" y="133.8" text-anchor="end" font-size="10.5" fill="#52514e">1</text>
+<line x1="304.8" x2="304.8" y1="130" y2="360" stroke="#e6e5e1" stroke-width="1"/>
+<text x="304.8" y="375.0" text-anchor="middle" font-size="10.5" fill="#52514e">4</text>
+<line x1="359.4" x2="359.4" y1="130" y2="360" stroke="#e6e5e1" stroke-width="1"/>
+<text x="359.4" y="375.0" text-anchor="middle" font-size="10.5" fill="#52514e">8</text>
+<line x1="413.9" x2="413.9" y1="130" y2="360" stroke="#e6e5e1" stroke-width="1"/>
+<text x="413.9" y="375.0" text-anchor="middle" font-size="10.5" fill="#52514e">16</text>
+<line x1="468.5" x2="468.5" y1="130" y2="360" stroke="#e6e5e1" stroke-width="1"/>
+<text x="468.5" y="375.0" text-anchor="middle" font-size="10.5" fill="#52514e">32</text>
+<line x1="292" x2="482" y1="360" y2="360" stroke="#b9b8b2" stroke-width="1"/>
+<line x1="292" x2="292" y1="130" y2="360" stroke="#b9b8b2" stroke-width="1"/>
+<text x="292" y="118" font-size="12.5" font-weight="600" fill="#0b0b0b">MADQL</text>
+<text x="387.0" y="394.0" text-anchor="middle" font-size="11" fill="#52514e">robots N</text>
+<g clip-path="url(#c2942139961888)">
+<polyline points="304.8,151.6 359.4,140.8 413.9,155.2 468.5,231.5" fill="none" stroke="#eda100" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round"></polyline>
+<line x1="304.8" x2="304.8" y1="173.1" y2="130.0" stroke="#eda100" stroke-width="1.5" stroke-linecap="round"></line>
+<circle cx="304.8" cy="151.6" r="3.2" fill="#eda100" stroke="#fcfcfb" stroke-width="1.5"><title>MADQL, 16×16, N = 4: 0.981 [0.963, 1.000]; truncated 3/20</title></circle>
+<line x1="359.4" x2="359.4" y1="158.8" y2="130.0" stroke="#eda100" stroke-width="1.5" stroke-linecap="round"></line>
+<circle cx="359.4" cy="140.8" r="3.2" fill="#eda100" stroke="#fcfcfb" stroke-width="1.5"><title>MADQL, 16×16, N = 8: 0.991 [0.975, 1.000]; truncated 2/20</title></circle>
+<line x1="413.9" x2="413.9" y1="169.5" y2="142.6" stroke="#eda100" stroke-width="1.5" stroke-linecap="round"></line>
+<circle cx="413.9" cy="155.2" r="3.2" fill="#eda100" stroke="#fcfcfb" stroke-width="1.5"><title>MADQL, 16×16, N = 16: 0.978 [0.966, 0.989]; truncated 9/20</title></circle>
+<line x1="468.5" x2="468.5" y1="287.2" y2="190.2" stroke="#eda100" stroke-width="1.5" stroke-linecap="round"></line>
+<circle cx="468.5" cy="231.5" r="3.2" fill="#eda100" stroke="#fcfcfb" stroke-width="1.5"><title>MADQL, 16×16, N = 32: 0.912 [0.863, 0.948]; truncated 20/20</title></circle>
+<polyline points="304.8,130.0 359.4,130.0 413.9,135.4 468.5,136.3" fill="none" stroke="#6250d6" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round"></polyline>
+<line x1="304.8" x2="304.8" y1="130.0" y2="130.0" stroke="#6250d6" stroke-width="1.5" stroke-linecap="round"></line>
+<circle cx="304.8" cy="130.0" r="3.2" fill="#6250d6" stroke="#fcfcfb" stroke-width="1.5"><title>MADQL, 32×32, N = 4: 1.000 [1.000, 1.000]; truncated 0/20</title></circle>
+<line x1="359.4" x2="359.4" y1="130.0" y2="130.0" stroke="#6250d6" stroke-width="1.5" stroke-linecap="round"></line>
+<circle cx="359.4" cy="130.0" r="3.2" fill="#6250d6" stroke="#fcfcfb" stroke-width="1.5"><title>MADQL, 32×32, N = 8: 1.000 [1.000, 1.000]; truncated 0/20</title></circle>
+<line x1="413.9" x2="413.9" y1="140.8" y2="130.0" stroke="#6250d6" stroke-width="1.5" stroke-linecap="round"></line>
+<circle cx="413.9" cy="135.4" r="3.2" fill="#6250d6" stroke="#fcfcfb" stroke-width="1.5"><title>MADQL, 32×32, N = 16: 0.995 [0.991, 1.000]; truncated 3/20</title></circle>
+<line x1="468.5" x2="468.5" y1="140.8" y2="131.8" stroke="#6250d6" stroke-width="1.5" stroke-linecap="round"></line>
+<circle cx="468.5" cy="136.3" r="3.2" fill="#6250d6" stroke="#fcfcfb" stroke-width="1.5"><title>MADQL, 32×32, N = 32: 0.995 [0.991, 0.998]; truncated 6/20</title></circle>
+<polyline points="304.8,137.2 359.4,144.4 413.9,140.8 468.5,141.7" fill="none" stroke="#e87ba4" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round"></polyline>
+<line x1="304.8" x2="304.8" y1="151.6" y2="130.0" stroke="#e87ba4" stroke-width="1.5" stroke-linecap="round"></line>
+<circle cx="304.8" cy="137.2" r="3.2" fill="#e87ba4" stroke="#fcfcfb" stroke-width="1.5"><title>MADQL, 64×64, N = 4: 0.994 [0.981, 1.000]; truncated 1/20</title></circle>
+<line x1="359.4" x2="359.4" y1="158.8" y2="133.6" stroke="#e87ba4" stroke-width="1.5" stroke-linecap="round"></line>
+<circle cx="359.4" cy="144.4" r="3.2" fill="#e87ba4" stroke="#fcfcfb" stroke-width="1.5"><title>MADQL, 64×64, N = 8: 0.988 [0.975, 0.997]; truncated 4/20</title></circle>
+<line x1="413.9" x2="413.9" y1="149.8" y2="133.6" stroke="#e87ba4" stroke-width="1.5" stroke-linecap="round"></line>
+<circle cx="413.9" cy="140.8" r="3.2" fill="#e87ba4" stroke="#fcfcfb" stroke-width="1.5"><title>MADQL, 64×64, N = 16: 0.991 [0.983, 0.997]; truncated 5/20</title></circle>
+<line x1="468.5" x2="468.5" y1="147.1" y2="136.3" stroke="#e87ba4" stroke-width="1.5" stroke-linecap="round"></line>
+<circle cx="468.5" cy="141.7" r="3.2" fill="#e87ba4" stroke="#fcfcfb" stroke-width="1.5"><title>MADQL, 64×64, N = 32: 0.990 [0.985, 0.995]; truncated 11/20</title></circle>
+</g>
+<clipPath id="c2942525890656"><rect x="506" y="122" width="206" height="246"/></clipPath>
+<line x1="514" x2="704" y1="360.0" y2="360.0" stroke="#e6e5e1" stroke-width="1"/>
+<text x="507" y="363.8" text-anchor="end" font-size="10.5" fill="#52514e">0.8</text>
+<line x1="514" x2="704" y1="302.5" y2="302.5" stroke="#e6e5e1" stroke-width="1"/>
+<text x="507" y="306.3" text-anchor="end" font-size="10.5" fill="#52514e">0.85</text>
+<line x1="514" x2="704" y1="245.0" y2="245.0" stroke="#e6e5e1" stroke-width="1"/>
+<text x="507" y="248.8" text-anchor="end" font-size="10.5" fill="#52514e">0.9</text>
+<line x1="514" x2="704" y1="187.5" y2="187.5" stroke="#e6e5e1" stroke-width="1"/>
+<text x="507" y="191.3" text-anchor="end" font-size="10.5" fill="#52514e">0.95</text>
+<line x1="514" x2="704" y1="130.0" y2="130.0" stroke="#e6e5e1" stroke-width="1"/>
+<text x="507" y="133.8" text-anchor="end" font-size="10.5" fill="#52514e">1</text>
+<line x1="526.8" x2="526.8" y1="130" y2="360" stroke="#e6e5e1" stroke-width="1"/>
+<text x="526.8" y="375.0" text-anchor="middle" font-size="10.5" fill="#52514e">4</text>
+<line x1="581.4" x2="581.4" y1="130" y2="360" stroke="#e6e5e1" stroke-width="1"/>
+<text x="581.4" y="375.0" text-anchor="middle" font-size="10.5" fill="#52514e">8</text>
+<line x1="635.9" x2="635.9" y1="130" y2="360" stroke="#e6e5e1" stroke-width="1"/>
+<text x="635.9" y="375.0" text-anchor="middle" font-size="10.5" fill="#52514e">16</text>
+<line x1="690.5" x2="690.5" y1="130" y2="360" stroke="#e6e5e1" stroke-width="1"/>
+<text x="690.5" y="375.0" text-anchor="middle" font-size="10.5" fill="#52514e">32</text>
+<line x1="514" x2="704" y1="360" y2="360" stroke="#b9b8b2" stroke-width="1"/>
+<line x1="514" x2="514" y1="130" y2="360" stroke="#b9b8b2" stroke-width="1"/>
+<text x="514" y="118" font-size="12.5" font-weight="600" fill="#0b0b0b">MAPPO</text>
+<text x="609.0" y="394.0" text-anchor="middle" font-size="11" fill="#52514e">robots N</text>
+<g clip-path="url(#c2942525890656)">
+<polyline points="526.8,137.2 581.4,140.8 635.9,142.6 690.5,153.4" fill="none" stroke="#eda100" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round"></polyline>
+<line x1="526.8" x2="526.8" y1="151.6" y2="130.0" stroke="#eda100" stroke-width="1.5" stroke-linecap="round"></line>
+<circle cx="526.8" cy="137.2" r="3.2" fill="#eda100" stroke="#fcfcfb" stroke-width="1.5"><title>MAPPO, 16×16, N = 4: 0.994 [0.981, 1.000]; truncated 1/20</title></circle>
+<line x1="581.4" x2="581.4" y1="151.6" y2="130.0" stroke="#eda100" stroke-width="1.5" stroke-linecap="round"></line>
+<circle cx="581.4" cy="140.8" r="3.2" fill="#eda100" stroke="#fcfcfb" stroke-width="1.5"><title>MAPPO, 16×16, N = 8: 0.991 [0.981, 1.000]; truncated 3/20</title></circle>
+<line x1="635.9" x2="635.9" y1="153.4" y2="133.6" stroke="#eda100" stroke-width="1.5" stroke-linecap="round"></line>
+<circle cx="635.9" cy="142.6" r="3.2" fill="#eda100" stroke="#fcfcfb" stroke-width="1.5"><title>MAPPO, 16×16, N = 16: 0.989 [0.980, 0.997]; truncated 5/20</title></circle>
+<line x1="690.5" x2="690.5" y1="182.1" y2="135.4" stroke="#eda100" stroke-width="1.5" stroke-linecap="round"></line>
+<circle cx="690.5" cy="153.4" r="3.2" fill="#eda100" stroke="#fcfcfb" stroke-width="1.5"><title>MAPPO, 16×16, N = 32: 0.980 [0.955, 0.995]; truncated 9/20</title></circle>
+<polyline points="526.8,130.0 581.4,133.6 635.9,133.6 690.5,131.8" fill="none" stroke="#6250d6" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round"></polyline>
+<line x1="526.8" x2="526.8" y1="130.0" y2="130.0" stroke="#6250d6" stroke-width="1.5" stroke-linecap="round"></line>
+<circle cx="526.8" cy="130.0" r="3.2" fill="#6250d6" stroke="#fcfcfb" stroke-width="1.5"><title>MAPPO, 32×32, N = 4: 1.000 [1.000, 1.000]; truncated 0/20</title></circle>
+<line x1="581.4" x2="581.4" y1="140.8" y2="130.0" stroke="#6250d6" stroke-width="1.5" stroke-linecap="round"></line>
+<circle cx="581.4" cy="133.6" r="3.2" fill="#6250d6" stroke="#fcfcfb" stroke-width="1.5"><title>MAPPO, 32×32, N = 8: 0.997 [0.991, 1.000]; truncated 1/20</title></circle>
+<line x1="635.9" x2="635.9" y1="139.0" y2="130.0" stroke="#6250d6" stroke-width="1.5" stroke-linecap="round"></line>
+<circle cx="635.9" cy="133.6" r="3.2" fill="#6250d6" stroke="#fcfcfb" stroke-width="1.5"><title>MAPPO, 32×32, N = 16: 0.997 [0.992, 1.000]; truncated 2/20</title></circle>
+<line x1="690.5" x2="690.5" y1="135.4" y2="130.0" stroke="#6250d6" stroke-width="1.5" stroke-linecap="round"></line>
+<circle cx="690.5" cy="131.8" r="3.2" fill="#6250d6" stroke="#fcfcfb" stroke-width="1.5"><title>MAPPO, 32×32, N = 32: 0.998 [0.995, 1.000]; truncated 1/20</title></circle>
+<polyline points="526.8,130.0 581.4,130.0 635.9,130.0 690.5,131.8" fill="none" stroke="#e87ba4" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round"></polyline>
+<line x1="526.8" x2="526.8" y1="130.0" y2="130.0" stroke="#e87ba4" stroke-width="1.5" stroke-linecap="round"></line>
+<circle cx="526.8" cy="130.0" r="3.2" fill="#e87ba4" stroke="#fcfcfb" stroke-width="1.5"><title>MAPPO, 64×64, N = 4: 1.000 [1.000, 1.000]; truncated 0/20</title></circle>
+<line x1="581.4" x2="581.4" y1="130.0" y2="130.0" stroke="#e87ba4" stroke-width="1.5" stroke-linecap="round"></line>
+<circle cx="581.4" cy="130.0" r="3.2" fill="#e87ba4" stroke="#fcfcfb" stroke-width="1.5"><title>MAPPO, 64×64, N = 8: 1.000 [1.000, 1.000]; truncated 0/20</title></circle>
+<line x1="635.9" x2="635.9" y1="130.0" y2="130.0" stroke="#e87ba4" stroke-width="1.5" stroke-linecap="round"></line>
+<circle cx="635.9" cy="130.0" r="3.2" fill="#e87ba4" stroke="#fcfcfb" stroke-width="1.5"><title>MAPPO, 64×64, N = 16: 1.000 [1.000, 1.000]; truncated 0/20</title></circle>
+<line x1="690.5" x2="690.5" y1="135.4" y2="130.0" stroke="#e87ba4" stroke-width="1.5" stroke-linecap="round"></line>
+<circle cx="690.5" cy="131.8" r="3.2" fill="#e87ba4" stroke="#fcfcfb" stroke-width="1.5"><title>MAPPO, 64×64, N = 32: 0.998 [0.995, 1.000]; truncated 1/20</title></circle>
+</g>
+<clipPath id="c2942139770800"><rect x="728" y="122" width="206" height="246"/></clipPath>
+<line x1="736" x2="926" y1="360.0" y2="360.0" stroke="#e6e5e1" stroke-width="1"/>
+<text x="729" y="363.8" text-anchor="end" font-size="10.5" fill="#52514e">0.8</text>
+<line x1="736" x2="926" y1="302.5" y2="302.5" stroke="#e6e5e1" stroke-width="1"/>
+<text x="729" y="306.3" text-anchor="end" font-size="10.5" fill="#52514e">0.85</text>
+<line x1="736" x2="926" y1="245.0" y2="245.0" stroke="#e6e5e1" stroke-width="1"/>
+<text x="729" y="248.8" text-anchor="end" font-size="10.5" fill="#52514e">0.9</text>
+<line x1="736" x2="926" y1="187.5" y2="187.5" stroke="#e6e5e1" stroke-width="1"/>
+<text x="729" y="191.3" text-anchor="end" font-size="10.5" fill="#52514e">0.95</text>
+<line x1="736" x2="926" y1="130.0" y2="130.0" stroke="#e6e5e1" stroke-width="1"/>
+<text x="729" y="133.8" text-anchor="end" font-size="10.5" fill="#52514e">1</text>
+<line x1="748.8" x2="748.8" y1="130" y2="360" stroke="#e6e5e1" stroke-width="1"/>
+<text x="748.8" y="375.0" text-anchor="middle" font-size="10.5" fill="#52514e">4</text>
+<line x1="803.4" x2="803.4" y1="130" y2="360" stroke="#e6e5e1" stroke-width="1"/>
+<text x="803.4" y="375.0" text-anchor="middle" font-size="10.5" fill="#52514e">8</text>
+<line x1="857.9" x2="857.9" y1="130" y2="360" stroke="#e6e5e1" stroke-width="1"/>
+<text x="857.9" y="375.0" text-anchor="middle" font-size="10.5" fill="#52514e">16</text>
+<line x1="912.5" x2="912.5" y1="130" y2="360" stroke="#e6e5e1" stroke-width="1"/>
+<text x="912.5" y="375.0" text-anchor="middle" font-size="10.5" fill="#52514e">32</text>
+<line x1="736" x2="926" y1="360" y2="360" stroke="#b9b8b2" stroke-width="1"/>
+<line x1="736" x2="736" y1="130" y2="360" stroke="#b9b8b2" stroke-width="1"/>
+<text x="736" y="118" font-size="12.5" font-weight="600" fill="#0b0b0b">IPPO</text>
+<text x="831.0" y="394.0" text-anchor="middle" font-size="11" fill="#52514e">robots N</text>
+<g clip-path="url(#c2942139770800)">
+<polyline points="748.8,137.2 803.4,137.2 857.9,142.6 912.5,139.9" fill="none" stroke="#eda100" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round"></polyline>
+<line x1="748.8" x2="748.8" y1="151.6" y2="130.0" stroke="#eda100" stroke-width="1.5" stroke-linecap="round"></line>
+<circle cx="748.8" cy="137.2" r="3.2" fill="#eda100" stroke="#fcfcfb" stroke-width="1.5"><title>IPPO, 16×16, N = 4: 0.994 [0.981, 1.000]; truncated 1/20</title></circle>
+<line x1="803.4" x2="803.4" y1="151.6" y2="130.0" stroke="#eda100" stroke-width="1.5" stroke-linecap="round"></line>
+<circle cx="803.4" cy="137.2" r="3.2" fill="#eda100" stroke="#fcfcfb" stroke-width="1.5"><title>IPPO, 16×16, N = 8: 0.994 [0.981, 1.000]; truncated 1/20</title></circle>
+<line x1="857.9" x2="857.9" y1="153.4" y2="133.6" stroke="#eda100" stroke-width="1.5" stroke-linecap="round"></line>
+<circle cx="857.9" cy="142.6" r="3.2" fill="#eda100" stroke="#fcfcfb" stroke-width="1.5"><title>IPPO, 16×16, N = 16: 0.989 [0.980, 0.997]; truncated 5/20</title></circle>
+<line x1="912.5" x2="912.5" y1="145.3" y2="135.4" stroke="#eda100" stroke-width="1.5" stroke-linecap="round"></line>
+<circle cx="912.5" cy="139.9" r="3.2" fill="#eda100" stroke="#fcfcfb" stroke-width="1.5"><title>IPPO, 16×16, N = 32: 0.991 [0.987, 0.995]; truncated 9/20</title></circle>
+<polyline points="748.8,130.0 803.4,130.0 857.9,133.6 912.5,130.0" fill="none" stroke="#6250d6" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round"></polyline>
+<line x1="748.8" x2="748.8" y1="130.0" y2="130.0" stroke="#6250d6" stroke-width="1.5" stroke-linecap="round"></line>
+<circle cx="748.8" cy="130.0" r="3.2" fill="#6250d6" stroke="#fcfcfb" stroke-width="1.5"><title>IPPO, 32×32, N = 4: 1.000 [1.000, 1.000]; truncated 0/20</title></circle>
+<line x1="803.4" x2="803.4" y1="130.0" y2="130.0" stroke="#6250d6" stroke-width="1.5" stroke-linecap="round"></line>
+<circle cx="803.4" cy="130.0" r="3.2" fill="#6250d6" stroke="#fcfcfb" stroke-width="1.5"><title>IPPO, 32×32, N = 8: 1.000 [1.000, 1.000]; truncated 0/20</title></circle>
+<line x1="857.9" x2="857.9" y1="139.0" y2="130.0" stroke="#6250d6" stroke-width="1.5" stroke-linecap="round"></line>
+<circle cx="857.9" cy="133.6" r="3.2" fill="#6250d6" stroke="#fcfcfb" stroke-width="1.5"><title>IPPO, 32×32, N = 16: 0.997 [0.992, 1.000]; truncated 2/20</title></circle>
+<line x1="912.5" x2="912.5" y1="130.0" y2="130.0" stroke="#6250d6" stroke-width="1.5" stroke-linecap="round"></line>
+<circle cx="912.5" cy="130.0" r="3.2" fill="#6250d6" stroke="#fcfcfb" stroke-width="1.5"><title>IPPO, 32×32, N = 32: 1.000 [1.000, 1.000]; truncated 0/20</title></circle>
+<polyline points="748.8,130.0 803.4,130.0 857.9,130.0 912.5,130.0" fill="none" stroke="#e87ba4" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round"></polyline>
+<line x1="748.8" x2="748.8" y1="130.0" y2="130.0" stroke="#e87ba4" stroke-width="1.5" stroke-linecap="round"></line>
+<circle cx="748.8" cy="130.0" r="3.2" fill="#e87ba4" stroke="#fcfcfb" stroke-width="1.5"><title>IPPO, 64×64, N = 4: 1.000 [1.000, 1.000]; truncated 0/20</title></circle>
+<line x1="803.4" x2="803.4" y1="130.0" y2="130.0" stroke="#e87ba4" stroke-width="1.5" stroke-linecap="round"></line>
+<circle cx="803.4" cy="130.0" r="3.2" fill="#e87ba4" stroke="#fcfcfb" stroke-width="1.5"><title>IPPO, 64×64, N = 8: 1.000 [1.000, 1.000]; truncated 0/20</title></circle>
+<line x1="857.9" x2="857.9" y1="130.0" y2="130.0" stroke="#e87ba4" stroke-width="1.5" stroke-linecap="round"></line>
+<circle cx="857.9" cy="130.0" r="3.2" fill="#e87ba4" stroke="#fcfcfb" stroke-width="1.5"><title>IPPO, 64×64, N = 16: 1.000 [1.000, 1.000]; truncated 0/20</title></circle>
+<line x1="912.5" x2="912.5" y1="130.0" y2="130.0" stroke="#e87ba4" stroke-width="1.5" stroke-linecap="round"></line>
+<circle cx="912.5" cy="130.0" r="3.2" fill="#e87ba4" stroke="#fcfcfb" stroke-width="1.5"><title>IPPO, 64×64, N = 32: 1.000 [1.000, 1.000]; truncated 0/20</title></circle>
+</g>
+<text x="24" y="418.0" font-size="10.5" fill="#8a8984">N = 2 is measured on 32×32 only and is shown in the robots figure. Descriptive only: separate intervals are not paired tests, and an interval of [1, 1]</text>
+<text x="24" y="433.0" font-size="10.5" fill="#8a8984">(all 20 seeds complete) does not establish certainty.</text>
+</svg>

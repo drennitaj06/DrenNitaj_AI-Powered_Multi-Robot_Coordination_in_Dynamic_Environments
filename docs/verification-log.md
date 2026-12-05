@@ -824,3 +824,673 @@ Central, chronological record of **executed** verification: automated test runs,
 - **Full suite (final tree):** `pytest -q -p no:cacheprovider`: **1 444 passed, 1 skipped (POSIX-only), 62 deselected, 0 failed** (376 s). Issue 7 modules alone (`tests/unit/data`, `test_data_scenarios.py`, `test_e7.py`, `test_e7_analysis.py`, `test_e1_maze_analysis.py`, `tests/integration/test_review_findings.py`): 133 passed.
 - **Quality gates:** `ruff check .` ✔; `mypy` ✔ (103 source files); `ruff format --check .` ✘ on one file outside Issue 7 (`tools/kaggle/stage2_probe_smoke.ipynb`, Kaggle-extension notebook, quote style; not modified here).
 - **Documentation updated:** `06` (status rows, §1, §3, §3.1, §4.2–§4.7, §5 procedure and commands, §5.1 result, §6, new §6.1, §7); `03` (package tree, §5.2, §5.8, Appendix A `[data]` and `data_*.toml`); `05` (E1 and E7 design rows; E1-maze and E7 register rows; E5 and E6 marked as Issue #8); dated addenda in `docs/research/2026-12-01-e7-results.md` (§9) and `2026-12-01-e1-maze-results.md` (§7, plus a marked correction of the "5 %" sentence). Historical findings, records, run metadata, the protocol and the 2026-12-01 gate report are unchanged.
+
+### V-24 — Issue #8 Phase A: optional viewer dependency, CI, mypy with and without pygame, E6 analysis path, `view` CLI (2026-12-03)
+- **Scope (approved by the student 2026-12-03, Phase A only):** the `viz` optional extra `pygame-ce==2.5.8`; `requirements-lock-viz.txt` (add-on to the base lock); CI installs `.[dev,marl,viz]` in both jobs and the `quality` job runs mypy twice (with the extra, then after `pip uninstall -y pygame-ce`); a mypy override scoped to the modules `pygame` and `pygame.*` only (`ignore_missing_imports`; every other module keeps `strict`); `robocoord view` restored (the `view` parser and dispatch, identical to commit `f79a780`, restored in the working tree before this phase) with a guard that reports a missing `viz` extra as a configuration error (exit 2); `final_analysis_e6.analyse(recs, expected=None)`: the official CLI path still passes the E6 task list, while a call without it reports `missing_tasks` as "not checked" instead of reading the git-ignored checkpoint selections. `docs/03` §3.1, §3.3 and §3.4 updated. No experiment definition, record, result, Kaggle Stage 2 file or `docs/SESSION_HANDOFF.md` was modified; no Git operation was run by Claude.
+- **Environment:** Windows 11 (build 26300), CPython 3.14.3, NumPy 2.4.6, SciPy 1.18.1, torch 2.15.0+cpu, pygame-ce 2.5.8 (SDL 2.32.10), ruff 0.17.5, mypy 2.4.1, pytest 9.2.0. PyPI lists pygame-ce 2.5.8 wheels for CPython 3.12, 3.13 and 3.14 on manylinux x86_64 and win_amd64 (read 2026-12-03); installation on Linux and on 3.12/3.13 is not verified locally (CI only).
+- **Quality gates (working tree):** `ruff check .` ✔; `mypy` ✔ (103 source files, pygame-ce installed); `ruff format --check .` ✘ only on `tools/kaggle/stage2_probe_smoke.ipynb` (Kaggle Stage 2 extension, outside Issue #8, unchanged); with `--exclude tools/kaggle`: 308 files already formatted ✔.
+- **mypy without pygame:** a scratch environment whose site-packages link every package of the project `.venv` except `pygame` and `pygame_ce-2.5.8.dist-info` (Windows directory junctions; nothing downloaded; `find_spec("pygame")` is None, NumPy 2.4.6 and torch 2.15.0+cpu present). `mypy --python-executable <scratch env>`: **no issues in 103 source files** ✔. Control with the project configuration disabled (`--config-file` empty, `--strict`): `src\robocoord\viz\app.py:193: error: Cannot find implementation or library stub for module named "pygame" [import-not-found]`, the error CI would have reported without the override.
+- **Fast suite, clean copy** (every path of `develop` plus the Issue #8 files, working-tree bytes, so the `.gitattributes` CRLF rule for `tools/selection/block_c_analysis.py` is as checked out; no git-ignored `results/` content, no data, no checkpoints, no Kaggle Stage 2 files; `PYTHONPATH=<copy>/src`, `-p no:cacheprovider`):
+  - with pygame-ce (project `.venv`): **1 401 passed, 45 skipped, 0 failed** (516 s);
+  - without pygame (scratch environment above): **1 400 passed, 46 skipped, 0 failed** (476 s); the extra skip is `tests/unit/viz/test_viewer.py` (pygame not importable).
+  - Skips are local data or checkpoints absent from a clean copy (including `test_final_tasks.py` lines 44 and 65 and `test_viewer.py` line 65: "local checkpoints not present") and one POSIX-only test.
+- **Fast suite, working tree** (`pytest -q -p no:cacheprovider`, local data present): **1 445 passed, 1 skipped (POSIX-only), 0 failed** (451 s).
+- **Long suite, working tree** (`pytest -m "slow or training or e2e"`): **62 passed, 0 failed** (352 s).
+- **Fixed failure (audit F-02):** before this phase, `tests/unit/experiments/test_final_tasks.py::test_e6_analysis_runs_on_runner_records` failed without `results/` (`FileNotFoundError: results\dev6a\l1_selection\frozen\selections.json`, raised through `final_analysis_e6.analyse` → `final_tasks.e6_tasks` → `policies`). It now passes in the clean copy and additionally asserts `missing_tasks == "not checked"`.
+- **New test:** `tests/unit/viz/test_viewer.py::test_view_without_pygame_is_a_configuration_error` (with `find_spec("pygame")` patched to None: `robocoord view` returns 2 and names `pip install -e ".[viz]"`).
+- **Official E6 analysis unchanged:** `python -m robocoord.experiments.final_analysis_e6 results/final/e6/records.jsonl --out <scratch>` (exit 0; integrity: 1 760 ok, missing 0, duplicates 0, pairing errors 0, physical collisions 0) reproduces `results/final/e6/analysis/analysis.json` (`f2a9e4fc…`) and `tables.md` (`14cc1d02…`) **byte for byte**; the records (`c9809b47…`) and both stored files have the same SHA-256 before and after. Nothing under `results/final/` was written.
+- **CLI smoke tests** (`SDL_VIDEODRIVER=dummy`, outputs in a scratch directory): `robocoord view --headless-steps 50 --record <trace> --screenshot <png>` exit 0 (trace: header + 50 step records); `robocoord view --replay <trace> --headless-steps 30 --screenshot <png>` exit 0; `view --controller mappo --policy-seed 3 --supervisor rsd --shield predictive --headless-steps 20` exit 0; in the environment without pygame, `robocoord view --headless-steps 5` prints `configuration error: viz: pygame-ce is not installed; install the viz extra: pip install -e ".[viz]"` and exits 2, and `robocoord simulate --scenario configs/scenarios/preemption.toml --planner astar --allocator auction` runs normally. The step rates printed by these smoke runs are not NFR-PERF-2 evidence (Phase B benchmark).
+- **Not verified here:** the CI workflow changes have not run on GitHub yet. **The CI status of PR #19 is unconfirmed** until the student verifies it (audit Q10), so support for Python 3.12 and 3.13 rests on CI runs not seen by Claude. Coverage was not measured in this phase.
+- **Issue #6 items recorded as not completed (student decision 2026-12-03, audit Q11):** RRT\* in training (measured as borderline in V-17, never added) and a revision of the completion-first checkpoint selection rule are **not implemented / not completed**. `docs/07` is updated accordingly in the documentation phase.
+
+### V-25 — Issue #8 Phase B: viewer overlays and legend, startup errors, demo set, occupied-goal scenario, NFR-PERF-2 benchmark (2026-12-03)
+- **Scope (approved by the student 2026-12-03, Phase B only; Q1–Q5 as recommended):** `viz/frames.py`: overlay fields filled identically live and in replay (deviations = robots with a T3 planner call, model §9.3; shield interventions per robot; map-event cells relative to the initial map; number of priority levels), a viewer-wide refusal of the E5/E6/E7 test seeds (the loader's rule, `final_eval.TEST_BLOCKS`), unknown levels reported as scenario errors, the demo-set loader and the local-data / checkpoint availability checks; `viz/app.py`: map-event cells, priority-coded task markers (fill light → dark, level number on cells ≥ 16 px; border = assigned robot), shield squares, dashed deviation rings, a legend of every symbol, "delivered so far" instead of "completion", startup errors raised before any window opens; `cli.py`: `view` startup failures reported as `viewer error: …`, exit 2; new `viz/bench.py` (NFR-PERF-2 benchmark), `configs/demo/demo_set.toml`, `configs/scenarios/occupied_goal.toml`; docs `03` (ADR-7 corrected to the trace actually written, §5.8 viewer, §10 layout) and `05` (X-9 row, NFR-PERF-2 register row). The engine, planners, allocators, controllers, supervisor, shield, trace format, experiment definitions and every result under `results/final/` are unchanged; no algorithm was tuned. No Git operation was run by Claude.
+- **Environment:** Windows 11 (build 26300), Intel i7-1355U (12 logical CPUs), CPython 3.14.3, NumPy 2.4.6, torch 2.15.0+cpu (10 threads, the default), pygame-ce 2.5.8 (SDL 2.32.10), ruff 0.17.5, mypy 2.4.1, pytest 9.2.0.
+- **Defect found and fixed during the phase:** a trace closed before the end of its episode replayed as "completed" (the last replayed frame was marked done unconditionally). A replay is now complete only when the trace holds the engine's end-of-episode `summary` record (`ReplaySession.complete`); new test `test_a_trace_closed_mid_episode_replays_as_not_completed`.
+- **Startup errors (CLI, exit code and stderr checked):** `view --scenario configs/scenarios/data_maze.toml --seed 20300` and `view --seed 20500` → `viewer error: ScenarioError: seed: seed … lies in the held-out test block E7 / E5 …`; `--scenario level:nope` → unknown level; a missing scenario file; `--controller baseline --supervisor rsd` → `ValueError: R+S+D applies to learned controllers only`; `--replay` of a missing file → `FileNotFoundError`; `--replay` of a file that is not a trace → `ValueError: … not a robocoord trace`. Every case exits 2 with one line and no traceback; previously these ended in `AssertionError` (`app.py`).
+- **Live = replay, overlays included:** frame by frame identical deviations, shield interventions, map-event cells and priority levels on `level:full` (baseline; map-event cells in 81 of 202 frames), `shield_corridor.toml` (reference follower + predictive shield; shield interventions in 37 of 41 frames), `planning_detour.toml` (map events in 77 of 81 frames) and `level:full` seed 10 021 with MAPPO seed 3 (T3 deviations in 67 of 267 frames).
+- **Occupied-goal scenario (`configs/scenarios/occupied_goal.toml`, two disconnected lanes):** under all eight non-learned combinations (A\*/RRT\* × auction/sequential × baseline/reference) task 0 is delivered after endpoint recovery parks the idle robot off its drop-off (`parking_completed` 1), and task 1 is never delivered because a one-waypoint patrol obstacle holds its drop-off (`blockages_persistent_obstacle` 1, `unresolved_obstacle_at_end` 1), the documented G26 limitation. 0 physical collisions.
+- **Visual check:** headless screenshots (1 200 × 820) of every demo scenario, live and replayed, and of MAPPO deviations, shield interventions and the priority conflict, inspected by Claude: legend present; every overlay type drawn where it occurs; replay states that reference paths are not stored.
+- **Quality gates (working tree):** `ruff check .` ✔ and `ruff format --check .` ✔ with `--exclude tools/kaggle` (311 files; the only finding without the exclusion is the unchanged Kaggle Stage 2 notebook); `mypy` ✔ (104 source files); mypy against the pygame-free scratch environment (V-24 method) ✔ (104 source files).
+- **Fast suite:** clean copy (HEAD `aa7a049` tree plus the Phase B files, no git-ignored data or checkpoints): with pygame-ce **1 434 passed, 51 skipped, 0 failed** (359 s); without pygame **1 418 passed, 67 skipped, 0 failed** (327 s). Skips carry their reasons: maze and NYC demos ("local data not present", with the preparation command), learned controllers ("local checkpoints not present"), pygame-only tests without pygame, one POSIX-only test. Working tree (local data and checkpoints present): **1 484 passed, 1 skipped (POSIX-only), 0 failed** (646 s).
+- **Long suite (working tree):** **62 passed, 0 failed** (278 s).
+- **NFR-PERF-2 benchmark:** `python -m robocoord.viz.bench --out results/viz_bench/2026-12-03` (22:43:43–23:01:07; no other workload): 8 demo scenarios × 37 configurations = **296 runs: 296 ok, 0 skipped, 0 errors, 0 capped**, every episode to its end (53 825 measured steps; `records.jsonl` SHA-256 `89add14cb7124a0c…`). Each measured step is one simulation step plus one full render to an off-screen 1 200 × 820 surface (screen copy and window events excluded). **Criterion (episode-mean ≥ 10 steps/s) met in 296 of 296 runs.** Slowest: MADQL (seed 2) + RRT\* on the full-dynamics level, 10.3 steps/s (auction; median 95.9 ms, p95 176.2 ms, max 295.3 ms, 196 of 400 steps over 100 ms) and 10.4 (sequential); MADQL + RRT\* on NYC 11.2 (max 700.9 ms). Lowest per planner × controller: A\* 142.2–160.7; RRT\* baseline 27.7, reference 27.6, MAPPO 19.3, IPPO 18.8, MADQL 10.3. Over all runs 2 082 steps (3.9 %) in 117 runs took more than 100 ms. **Limitations:** measured **on battery power** (`env.json`: `ac_power` false), one machine, one seed per demo, off-screen rendering; MADQL + RRT\* meets the criterion only at the limit, and individual RRT\* steps can stall the display. These are reported, not tuned.
+- **Evidence unchanged:** `results/final/e5/records.jsonl` `ed80063a…`, `e6/records.jsonl` `c9809b47…`, E5 `analysis.json` `b84903f0…`, E6 `analysis.json` `f2a9e4fc…` and `tables.md` `14cc1d02…` hash as before.
+- **Not verified here:** the CI run of these changes (the student pushes); a windowed (on-screen) benchmark; Linux and Python 3.12/3.13 locally. PR #19's CI status remains unconfirmed (V-24).
+
+### V-26 — Issue #8 Phase C: E5/E6 results, analysis outputs and figures tracked as deliverables; deterministic SVG clip-path ids (2026-12-03)
+- **Scope (approved by the student 2026-12-03; Q1–Q5 as recommended, plus options A + B after the SVG mismatch below):** the existing E5/E6 deliverables are tracked unchanged in place (22 files: `results/final/{e5,e6}/figures/` SVG, CSV and `SOURCES.md`; `analysis/{analysis.json,tables.md}`; `ANALYSIS_VERSIONS.md`; `records.sha256`) through a narrow `.gitignore` exception and `-text` rules in `.gitattributes`; `tools/figures/svgplot.py` numbers clip paths per figure instead of using `id(self)`; new `tests/tools/test_final_figures.py`; `docs/03` ADR-9 and the `docs/05` E5/E6 register rows (facts only; interpretation and H1–H6 belong to the documentation phase). No record, analysis, figure, experiment definition or protocol was modified or regenerated in place; all regeneration ran in scratch directories. No Git operation was run by Claude.
+
+**Part 1 — Original experiment provenance (from the stored files only; nothing reconstructed).**
+- **E5:** started 2026-11-30 19:20:46+01:00, finished 23:08:38+01:00 (`results/final/e5_started.txt`); run log `{"skipped_existing": 0, "ok": 9750}`, `exit 0` (`e5_run.log`); 9 750 records, SHA-256 `ed80063a8294ec4e2ed1ec37fd3b14c49dd8124b16bd16465c82d970386afb8a` (`records.sha256`). Analysis versions (`ANALYSIS_VERSIONS.md`): v1 (episode-pair unit, 2026-11-30, superseded), the audit (2026-11-30), v2 (test-seed unit, 2026-12-01, current; documentation update C1/C2 with byte-identical numbers).
+- **E6:** started 2026-12-01 00:07:24+01:00, finished 00:33:39+01:00; run log `{"skipped_existing": 0, "ok": 1760}`, `exit 0`; 1 760 records, SHA-256 `c9809b47042bb39e2f5ca80a7dd58267720e45489be62847a1b589eec57187ae`; analysis v1 (2026-12-01 00:35, superseded) and v2 (2026-12-01, current).
+- **Not recorded at execution time:** unlike E7 (`run_metadata.json`), E5 and E6 have no run metadata or environment file; the exact command line, the Python and library versions and the code version are not stored, and the code was not committed when they ran. These gaps are stated, not filled.
+- **Figures as stored (v2):** written by `tools/figures/final_e5.py` and `final_e6.py` with the then `svgplot.py`, whose clip-path ids were `c` + `id(self)` (a CPython memory address of the axes object), i.e. process-dependent. The stored files are CRLF (written on Windows).
+
+**Part 2 — Verification on 2026-12-03 (Phase C, on `6ab2bd6`; Windows 11, CPython 3.14.3, NumPy 2.4.6, torch 2.15.0+cpu).**
+- **Inputs:** `records.jsonl` SHA-256 equals `records.sha256` and the value in `figures/SOURCES.md` (E5 and E6); `analysis/analysis.json` equals `SOURCES.md` (E5 `b84903f0…`, E6 `f2a9e4fc…`).
+- **Analyses:** `python -m robocoord.experiments.final_analysis results/final/e5/records.jsonl --out <scratch>` and `python -m robocoord.experiments.final_analysis_e6 results/final/e6/records.jsonl --out <scratch>`: `analysis.json` and `tables.md` **byte-identical** to the stored v2 files (E5 and E6).
+- **Figures, first regeneration (generator as committed in `6ab2bd6`):** `python tools/figures/final_e5.py --out <scratch>` and `final_e6.py --out <scratch>` produced the same 14 files; the 5 CSVs and both `SOURCES.md` were byte-identical, **all 7 SVGs differed**. Every differing line (2, 2, 2 and 4 lines in the E5 SVGs; 4, 4 and 8 in the E6 SVGs) is a `<clipPath id="c…">` element or its `clip-path="url(#c…)"` reference, e.g. stored `id="c2052990412064"` vs regenerated `id="c1689814198448"` in `e5_f1_completion.svg`. Phase C was stopped and the difference reported; the student approved options A (track the stored SVGs unchanged) and B (fix the generator).
+- **Generator fix (B):** `tools/figures/svgplot.py`: `Axes.render(clip_id="c0")` and `Figure.svg` passes `c0`, `c1`, … per axes in drawing order (3 changed code lines plus a docstring). Each SVG is a separate document (the overview page embeds them with `<img>`), so ids need only be unique within one file. No other plotting logic changed; no other tool was modified.
+- **Determinism after the fix:** the E5 and E6 figures generated twice into two scratch directories are **byte-identical** (all 14 files). In every SVG the clip ids are unique (`c0`; `c0`,`c1`; up to `c0`–`c3`) and every `url(#…)` resolves to one of them.
+- **New vs stored originals:** after renaming **only** the `<clipPath id="c<digits>">` values and their `url(#c<digits>)` references in order of appearance (any reference without a matching id would raise), all 7 SVGs are identical to the stored ones; every raw differing line is a clip-path line. The 5 CSVs and both `SOURCES.md` are byte-identical. **The stored SVGs keep their original (memory-address) ids and are tracked unchanged**; a future regeneration differs from them in those ids only.
+- **Independent cross-checks:** `e5_outcomes.csv` (13 rows; episodes, seeds, pooled completion Σ delivered / Σ released, flow episodes, delivered-only flow time, conflicts per episode) recomputed from the records by separate code: 0 mismatches; `e5_f1_completion.csv` (9 rows) and `e5_h6_ro.csv` (9) vs `analysis.json` `f1` / `h6`: 0 field mismatches; `e6_outcomes.csv` (88 rows) and `e6_scaling.csv` (8) vs the E6 `analysis.json`: 0. Every SVG parses as XML and every CSV has a constant column count.
+- **Episodes:** the 15 stratified episodes of the audit sample (11 E5: baseline, reference, MADQL, MAPPO, IPPO; OFF, R+S+D and shield; 4 E6) re-run with the current code: **15 of 15 identical** to the stored records in every field except timings.
+- **Tracking (`.gitignore`, `.gitattributes`):** with `pathspec` 1.1.1 (`GitIgnoreSpec`) and a Git-like walk that never enters an ignored directory, the committed and the new `.gitignore` were compared over the whole working tree: **exactly the 22 approved files** become trackable, none stops being trackable, and no other file under `results/` or `data/` becomes trackable (records, `analysis_v*`, `figures_v*`, the audit, smoke runs, logs, E7, E1-maze, `results/training`, `results/viz_bench`, `data/raw`, `data/processed` stay ignored). `.gitattributes`: the committed rules are kept verbatim; the 8 new `-text` patterns match exactly those 22 files and no committed file.
+- **Regression test:** `tests/tools/test_final_figures.py` (2 tests: an `svgplot` figure built twice is byte-identical with ids `c0`, `c1` that resolve; `final_e6.py` run twice on a tiny analysis of 4 runner episodes on validation seeds 10 020–10 021 gives byte-identical output and a `SOURCES.md` naming both inputs). 2 passed in the working tree and in a clean copy without `results/` (with and without pygame); **2 failed** with the generator as committed in `6ab2bd6` (control), so the test detects the defect.
+- **Quality gates:** `ruff check .` ✔, `ruff format --check .` ✔ (318 files, `--exclude tools/kaggle`), `mypy` ✔ (104 source files). **Fast suite (working tree): 1 486 passed, 1 skipped (POSIX-only), 0 failed** (414 s).
+- **Stored files unchanged:** SHA-256 of all 53 files under `results/final/e5` and `results/final/e6` taken before Phase C and after all checks: identical.
+- **Not verified here:** a checkout on Linux (the `-text` rules are checked by pattern, not by a Linux checkout); CI.
+
+### V-27 — Issue #8 Phase D: committed median policies, checkpoint resolution, `simulate --supervisor`, learned-controller text-output fix, end-to-end matrix (2026-12-04)
+- **Scope (approved by the student 2026-12-03/04; Q1–Q5 as recommended; the text-output fix and the D1/D2 handling approved separately):** `models/` (byte-exact copies of the three median-validation checkpoints and their sidecars, `manifest.json`, `README.md`) and the `.gitattributes` rule `models/* -text`; `viz/frames.py`: median seeds resolve to `models/`, other seeds only to the local training results, never substituted; `cli.py`: `simulate --supervisor off|rsd` (default `off`) and the text-summary fix; tests; `docs/03` (ADR-9 models, §5.8 CLI, D1/D2). Starting point: commit `2c277cc` (Phase C), verified present. `final_tasks.py`, experiment definitions, E5/E6 task identities, records, analyses, figures, protocol and trace format are unchanged; `.gitignore` is unchanged. No Git operation was run by Claude.
+- **Environment:** Windows 11 (build 26300), CPython 3.14.3, NumPy 2.4.6, torch 2.15.0+cpu, pygame-ce 2.5.8, ruff 0.17.5, mypy 2.4.1, pytest 9.2.0.
+- **Committed policies (sources only read; SHA-256 of each source `.pt` and sidecar identical before and after copying):**
+  - `models/madql_seed2.pt` 636 401 B `c66bd8c2d606e70586e639027d5a15987b302e799bfe022e060034d9524f6856` ← `results/training/madql_seed2/best.pt`; sidecar 3 974 B.
+  - `models/mappo_seed3.pt` 636 829 B `6b00a5a5cbcba78ffcf912e22e13a563a2e17f45d05dc5df537f188c1c73f6db` ← `results/training/mappo_seed3/checkpoints/step_00500000.pt`; sidecar 4 549 B.
+  - `models/ippo_seed3.pt` 636 829 B `63214e5f676719010aba4190b942b7339332492497aefe8e388f19a6beebbb29` ← `results/training/ippo_seed3/checkpoints/step_00500000.pt`; sidecar 4 551 B.
+  - Each sidecar's `sha256` and `file_bytes` equal its weights; every ADR-9 field is present. The weights are one network's `state_dict` (keys `0.weight` … `4.bias`; no optimiser, critic or replay state), each < 5 MB. Loading: `checkpoint.load_inference` checks the SHA-256 against the sidecar and uses `torch.load(..., weights_only=True)`; no unsafe deserialisation was added.
+  - **Selection (from the stored records, recorded in `manifest.json` with the records' SHA-256):** MADQL block-A completion 0.7151 / 0.6352 / 0.6310 → seed 2 (`best.json` `validation.key`); MAPPO block-S completion at the selected step 0.9928 / 0.9881 / 0.9888 → seed 3; IPPO 0.9878 / 0.9893 / 0.9881 → seed 3 (`results/dev6a/l1_selection/frozen/selections.json`, SHA-256 `8eaa148a…`). Identical to protocol Revision 4 §2 and `final_tasks.MEDIAN_SEED`.
+  - **Manifest verification:** every listed path exists; sizes and SHA-256 of all 6 files equal the manifest; each copy is byte-identical to its source.
+- **Pre-existing defect found and fixed (approved 2026-12-04):** `simulate` with `--controller madql|ppo` in text mode ended with `KeyError: 'controller'` (`cli.py` `format_extra`) after the episode, exit 1, because the learned controllers' statistics carry no `controller` key; reproduced with the `src/` tree of commit `2c277cc` (ppo: exit 1, trace complete with 14 lines; madql: exit 1, 122 lines). Fix: the summary line takes the controller name from the run when the statistics have none. Output comparison of `2c277cc` vs the fixed code (stdout and exit code byte-identical): 24 rule-based text runs (preemption, occupied_goal, planning_detour × A\*/RRT\* × auction/sequential × baseline/reference), 16 learned JSON runs (preemption, occupied_goal × A\*/RRT\* × auction/sequential × madql/ppo), 3 further text runs (scripted demo, corridor, random): **43 of 43 identical**.
+- **`simulate --supervisor`:** `rsd` runs with MADQL and MAPPO/IPPO (`--json` shows `extra.supervisor.mode = "R+S"` and the deadlock resolver in `extra.planning`; without the option neither is present); `--controller baseline|reference --supervisor rsd`, `--supervisor rsd --deadlock off` and `--supervisor rsd` without `--allocator` are configuration errors (exit 2). Traces with `--supervisor off` are byte-identical to traces without the option (baseline, reference, MAPPO).
+- **End-to-end matrix (separate processes, seed 10 020; learned policies from `models/`):** scenarios `preemption`, `planning_detour`, `occupied_goal`, and locally `data_maze` and `data_nyc` (their processed data present on this machine) × A\*/RRT\* × auction/sequential × baseline, reference, MADQL s2, MAPPO s3, IPPO s3 (20) + R+S+D for the 3 learned controllers (12) = **160 configurations**: `simulate --trace` and `view --record` (headless) all exit 0; every `simulate` trace replays completely in the viewer (frames = steps + 1, summary present). Not run: the `level:` demo scenarios through `simulate` (it takes scenario files only; they run in the viewer, V-25).
+- **`simulate` vs viewer traces (Q4: stopped, reported, documented without code change on the student's decision):** 0 of 160 byte-identical, for two reasons. **D1 (reporting only):** `simulate` records the controller's statistics (`metrics.extra.controller`) in the trace summary; the viewer, like the evaluation runner, does not. All 80 A\* configurations have identical header and step records and differ only in this field. **D2 (RRT\* budget default):** `simulate` without `--rrt-iterations` uses the library default of 2 000 iterations, the viewer and the evaluation runner 1 000; with `simulate --rrt-iterations 1000`, **80 of 80 RRT\* configurations** have identical header and step records and summaries identical apart from D1. Documented in `03` §5.8; defaults unchanged.
+- **Clean clone without `results/`:** a copy of HEAD plus the Phase D files with **no `results/` directory** (none was created by any run or test): the median seeds resolve to `models/madql_seed2.pt`, `models/mappo_seed3.pt`, `models/ippo_seed3.pt`; `simulate` with each policy, R+S+D off and on, exits 0 (6 runs) and names the controller; `view --supervisor rsd` with each policy runs and its recording replays; a non-median seed (`view --controller mappo --policy-seed 1`) exits 2 with `viewer error: FileNotFoundError: … selections.json` (reported, not replaced).
+- **Quality gates (working tree):** `ruff check .` ✔ and `ruff format --check .` ✔ (322 files, `--exclude tools/kaggle`); `mypy` ✔ (104 source files); mypy against the pygame-free environment (V-24 method) on the clean copy ✔ (104 source files).
+- **Fast suite:** no `results/` at all, with pygame **1 463 passed, 49 skipped, 0 failed** (458 s); without pygame **1 447 passed, 65 skipped, 0 failed** (812 s); clean clone with the tracked `results/` deliverables only, with pygame **1 463 passed, 49 skipped, 0 failed** (766 s). The learned-controller viewer and demo tests now **run** there from `models/`; the remaining skips state their reasons (stored training results, local Kaggle data, the full checkpoint set needed by the E5/E7 task lists, pygame absent, POSIX only). Working tree (local data and checkpoints present): **1 511 passed, 1 skipped (POSIX-only), 0 failed** (379 s).
+- **Long suite (working tree):** **62 passed, 0 failed** (222 s).
+- **New/changed tests:** `tests/unit/marl/test_models.py` (manifest, hashes, sizes, sidecars, inference-only keys, median rule, safe loading, resolution without substitution), `tests/integration/test_cli_supervisor.py`, `tests/integration/test_cli_learned_text.py` (MADQL and PPO in text mode: exit 0, controller named, trace complete with its summary); `tests/unit/viz/test_viewer.py` and `test_demo_set.py`: learned-controller tests skip on the committed models (with a torch check) instead of the local results; the E5/E7 task-list skips are unchanged.
+- **Earlier deliverables unchanged:** the 53 stored files under `results/final/e5` and `e6` hash as in the Phase C snapshot; no Phase A–C file other than the listed `cli.py`, `frames.py`, the two viewer tests, `docs/03` and `.gitattributes` (append-only) changed.
+- **Not verified here:** CI; a Linux checkout; Python 3.12/3.13 locally; the `simulate` path for the `level:` scenarios (not supported by `simulate`). PR #19's CI status remains unconfirmed (V-24).
+
+### V-28 — Issue #8 Phase E: final verification (complete 2026-12-04; commit `4b28466`, CI run #80)
+- **Status:** consolidated record of Phase E (verification only; no feature, algorithm, experiment or configuration change). **Phase E is complete:** the student reviewed this entry and committed the Phase E changes as `4b2846682a60baec74f05082b4cd7d44d1b38c59` ("chore(verification): finalize Issue #8 Phase E evidence"), and CI run #80 on that commit passed all 5 jobs (task E1). Phase F documentation work is listed separately at the end; it is not part of these results.
+- **Labels:** the Phase E tasks are numbered E1–E8 (verification tasks of Issue #8). The experiments use the same labels with other meanings (experiment E5 = full system, E6 = scalability, E7 = Kaggle data, Issue #7). In this entry "task E*n*" always means the Phase E task and "experiment E*n*" the experiment.
+- **Starting point:** branch `feature/visualisation-evaluation` at `d2b0770` (Phase D, V-27). Phase E changes, committed by the student in `4b28466` (parent `d2b0770`; the commit changes exactly these four files): `tests/unit/planning/test_astar.py` and `docs/04-algorithms.md` §2.3 (AC-2), `docs/05-testing-and-evaluation.md` (task E7) and this entry. No source code, configuration, result or benchmark record was changed. No Git operation was run by Claude (the commit was read from `.git` without the `git` executable). This final update of the entry, recording the commit and run #80, was made after `4b28466` and is not part of it.
+- **Phase E task summary:**
+
+| Task | Content | Result | Evidence |
+|---|---|---|---|
+| E1 | CI evidence for the Phase A–D commits and the Phase E commit | **Complete.** Runs #76–#79: 20 of 20 jobs succeeded; 16 test jobs, 0 failed, 0 errors. Run #80 on the Phase E commit `4b28466`: 5 of 5 jobs succeeded; fast tests 1 465 passed / 48 skipped on each Linux job and 1 463 / 49 on Windows, 0 failed, 0 errors | task E1 below |
+| E2 | Fresh-clone verification | **Complete.** 1 463 passed, 49 skipped, 62 deselected, 0 failed; 4 CLI checks exit 0; clone unchanged | task E2 below |
+| E3 | Local gates, suites and coverage | **Complete.** *Baseline at `d2b0770`* (600 BFS cases): gates clean (the format check flags only one untracked out-of-scope file); fast 1 511 passed, 1 skipped; long 62 passed; 0 failed; coverage targets met. *Separate working-tree run after the AC-2 increase to 1 000 BFS cases:* fast 1 511 passed, 1 skipped, 0 failed (no coverage, long suite or full gates). The committed state passed CI run #80 (gates and fast suite) | task E3 below |
+| E4 | Cross-cutting tests X-1…X-13 mapped | **Complete, with gaps:** X-1 incomplete; X-3 and X-8 not tagged | task E4 below |
+| E5 | Reproducibility on the final code | **Complete.** All analyses byte-identical; figures identical up to SVG clip ids; 15 of 15 sampled episodes identical | task E5 below |
+| E6 | AC-1…AC-13 evidence audit | **Complete.** 9 verified (AC-2 and AC-10 confirmed by CI run #80); 3 partially verified; 1 not verified | table below; AC-2 record |
+| E7 | NFR-PERF-2 on mains power | **Complete as an evidence-gathering task; outcome partially verified.** Battery 296/296 (V-25), mains 294/296; cause and repeatability of the mains-run slowdown inconclusive | task-7 record below; `05` |
+| E8 | Documentation consistency audit | **Complete.** 22 findings: 12 genuine, 2 historical/intentional, 5 planned Phase F work, 3 not documentation defects; nothing fixed | task-8 record below |
+
+- **Task E1 — CI evidence** (read-only: GitHub REST API, and the job logs read through the student's own signed-in browser session; no credential handled by Claude). Workflow `tests` (`.github/workflows/tests.yml`), event `push`, branch `feature/visualisation-evaluation`, attempt 1, conclusion success; each run's commit SHA equals the local commit. Run pages: `https://github.com/drennitaj06/DrenNitaj_AI-Powered_Multi-Robot_Coordination_in_Dynamic_Environments/actions/runs/<run id>`.
+
+| Run | Commit | Run id | Jobs | Fast tests, passed / skipped / failed + errors: each Linux job (3.12, 3.13, 3.14); Windows 3.14 |
+|---|---|---|---|---|
+| #76 | `aa7a049` (Phase A) | 47201948438 | 5 / 5 success | 1 403 / 44 / 0; 1 401 / 45 / 0 |
+| #77 | `6ab2bd6` (Phase B) | 47214456336 | 5 / 5 success | 1 436 / 50 / 0; 1 434 / 51 / 0 |
+| #78 | `2c277cc` (Phase C) | 47220642950 | 5 / 5 success | 1 438 / 50 / 0; 1 436 / 51 / 0 |
+| #79 | `d2b0770` (Phase D) | 47344930115 | 5 / 5 success | 1 465 / 48 / 0; 1 463 / 49 / 0 |
+| #80 | `4b28466` (Phase E) | 47380774512 | 5 / 5 success | 1 465 / 48 / 0; 1 463 / 49 / 0 |
+
+  - The `lint, format, types` job passed in all four runs, including both mypy steps (with and without the `viz` extra). Every test job: pytest 9.2.0, 62 tests deselected (long suite); Python 3.12.16, 3.13.18, 3.14.10. Windows runs one test fewer (a POSIX-only test).
+  - Warnings: run #79's Linux jobs report a `DeprecationWarning` from `multiprocessing` (fork in a multi-threaded process; 4 on 3.12 and 3.13, 2 on 3.14), raised by tests that start worker processes; not failures. Each job carries one annotation, GitHub's Node.js 20 deprecation notice for `actions/checkout@v4` and `actions/setup-python@v5`.
+  - **Run #80** (Phase E commit `4b2846682a60baec74f05082b4cd7d44d1b38c59`; push to `feature/visualisation-evaluation`, attempt 1; 2026-12-04 16:52:19–17:07:04 UTC, 14 min 45 s; conclusion success; read from the public REST API): all 5 jobs and every step succeeded — in `lint, format, types` (job 145207966374) `Ruff lint`, `Ruff format` and both mypy steps; in each test job the install, the CPU-only PyTorch check and `Fast test suite` (jobs: ubuntu 3.12 145207967124, 3.13 145207966976, 3.14 145207966991; windows 3.14 145207966882). This run includes the AC-2 1 000-case test. **Job logs** (read afterwards through the student's own signed-in browser session; only the summary, collection, warning and annotation lines were copied): Linux 3.12.16, 3.13.18 and 3.14.10 each collected 1 575 items, 62 deselected, 1 513 selected → **1 465 passed, 48 skipped** (383.63 s, 525.54 s, 370.35 s); Windows 3.14.10 collected 1 574, 62 deselected, 1 512 selected → **1 463 passed, 49 skipped** (758.83 s); **0 failed and 0 errors** in every job; pytest 9.2.0. The counts equal run #79's, as expected: the AC-2 change raises the number of instances inside an existing test and adds no test. `lint, format, types`: `All checks passed!`, `320 files already formatted`, and mypy `Success: no issues found in 104 source files` with and without the `viz` extra. Warnings: the Linux jobs report the `multiprocessing` fork `DeprecationWarning` (4 on 3.12 and 3.13, 2 on 3.14), as in run #79; the Windows job reports none. Each of the 5 jobs carries the Node.js 20 deprecation annotation for `actions/checkout@v4` and `actions/setup-python@v5`.
+  - **Not covered:** PR #19's CI status (V-24) was not checked.
+- **Task E2 — fresh clone** made by the student with GitHub Desktop (`…\Project\E2-Fresh-Clone\DrenNitaj_AI-Powered_Multi-Robot_Coordination_in_Dynamic_Environments`, branch at `d2b0770`, 422 files). Run without modification; the environment, outputs and Hypothesis store were outside the clone (`HYPOTHESIS_STORAGE_DIRECTORY`, shown by a control run to redirect the writes).
+  - **Checkout:** 422 committed files, 0 content differences, 0 missing, 0 extra; the byte-exact (`-text`) files, the LF-frozen files and `tools/selection/block_c_analysis.py` (CRLF; SHA-256 equal to `BLOCK_C_ANALYSIS_SHA256`) as required.
+  - **Install:** Python 3.14.3, pip 25.3; `pip install -r requirements-lock-marl.txt -r requirements-lock-viz.txt` (29 pinned packages); `pip check` clean; torch 2.15.0+cpu, pygame-ce 2.5.8.
+  - **Fast suite** (with pygame-ce): `pytest -p no:cacheprovider -q -rfs` → **1 463 passed, 49 skipped, 62 deselected, 0 failed** (645 s), equal to CI run #79's Windows job. Every skip states its reason (stored results, local checkpoints or Kaggle data absent; one POSIX-only test).
+  - **CLI:** `simulate` with the baseline (3/3 delivered, 0 collisions, trace written); `simulate --controller ppo --checkpoint models/mappo_seed3.pt --supervisor rsd` (3/3, 0 collisions); `load_inference` on the three committed models (checksums equal their sidecars); `view --controller madql --policy-seed 2 --headless-steps 30 --record … --screenshot …`. All exit 0.
+  - **Integrity:** hash snapshots before and after, 422 files: 0 added, removed or changed; HEAD and branch ref unchanged.
+  - **Not covered:** the AC-2 1 000-case test (the clone has the 600-case version; the committed test ran in CI run #80 instead); a run without pygame; Linux.
+- **Task E3 — gates, suites, coverage.** Two separate runs, kept apart. Both: Windows 11, CPython 3.14.3, ruff 0.17.5, mypy 2.4.1, pytest 9.2.0.
+  - **Baseline evidence at commit `d2b0770`** (no tracked file modified; `tests/unit/planning/test_astar.py` with `N_UNIT` = 600 BFS cases; coverage 7.17.3).
+    - `ruff check .` clean. `ruff format --check .` reports only the untracked Kaggle Stage 2 notebook `tools/kaggle/stage2_probe_smoke.ipynb` (outside the project; CI never sees it); with `--exclude tools/kaggle`, 322 files formatted. `mypy src/robocoord`: 0 issues in 104 files, with and without pygame.
+    - Fast suite with coverage: **1 511 passed, 1 skipped (POSIX-only), 0 failed** (604 s). Long suite (`-m "slow or training or e2e"`, coverage appended): **62 passed, 0 failed** (346 s).
+    - Coverage (fast + long, `--cov-branch`; the `05` §A.4 targets are line coverage): core 97.5 %, sim 97.5 %, planning 98.4 %, allocation 99.5 % (target ≥ 90 %: met); overall 92.0 % lines (target ≥ 80 %: met), 85.1 % branches. Lowest package: experiments, 79.8 % lines; its analysis modules are checked mainly by byte-identical reproduction (task E5). Tests run in subprocesses are not measured.
+  - **Later working-tree run after the AC-2 increase** (uncommitted change `N_UNIT` 600 → 1 000 BFS cases; 2026-12-04 16:25:29–16:43:08): `pytest -p no:cacheprovider -q -rfs` with `SDL_VIDEODRIVER=dummy` → **1 511 passed, 1 skipped (POSIX-only), 0 failed**, 62 deselected, 1 055.33 s, without coverage (AC-2 record below). The count equals the baseline's because the change raises the number of instances inside an existing test and adds no test. On the changed file only, `ruff check` and `ruff format --check` were clean. Not re-run on the working tree: the long suite, coverage, mypy and the repository-wide gates. The change was then committed (`4b28466`); CI run #80 passed lint, format, both mypy runs and the fast suite on Linux 3.12, 3.13, 3.14 and Windows 3.14 (task E1).
+- **Task E4 — cross-cutting tests** (`05` §A.3; all passing in task E3): X-2, X-4 to X-7 and X-9 to X-13 are covered by named tests. X-3 (`tests/unit/scenario/test_scenario.py` and others) and X-8 (`tests/unit/data/*`) are covered but not tagged by ID. **X-1 is incomplete:** determinism is covered piece by piece (engine, baseline, allocation, resolver, endpoint recovery, shield, CLI matrix, MADQL learned-controller traces, two-process end-to-end test), but there is no single full-matrix test, no trace-determinism test for the PPO controller and no trace-level determinism test with R+S+D enabled. A record-level repeat with `R+S` and the resolver exists (`tests/integration/test_madql_nstep_training.py`), and the task-E5 episode re-runs include R+S+D episodes. Gaps reported, not fixed.
+- **Task E5 — reproducibility** (outputs to a scratch directory only): the experiment E5, E6, E7 and E1-maze analyses (`analysis.json`, `tables.md`) are **byte-identical** to the stored ones. E5/E6 figures: 5 CSVs and both `SOURCES.md` byte-identical; all 7 SVGs identical after normalising only the clip-path ids (V-26). **15 of 15** sampled E5/E6 episodes identical apart from timings. Records: E5 `ed80063a…`, E6 `c9809b47…` and E7 `8d049e5b…` equal their `records.sha256`; E1-maze `d195b0d2…` equals its run metadata. All 113 files under `results/final` and `results/experiments/e1_maze` unchanged; the 22 tracked `results/final` deliverables and the 8 `models/` files byte-identical to their committed versions. Observation: the 30 tracked `results/figures/overview/*` files equal their committed versions only after line-ending normalisation (no `-text` rule; task-8 item 17).
+- **Task E6 — project acceptance criteria** (`01` §9 wording, authoritative; read-only audit of the development repository):
+
+| AC | Criterion (short) | Status | Evidence | Gap |
+|---|---|---|---|---|
+| AC-1 | A\*, RRT\*, MADQL, PPO and the auction selectable via CLI and UI | **Verified** | `cli.py` (`simulate --planner/--allocator/--controller/--checkpoint`); `tests/integration/test_x4_matrix.py`; `view` options and keys, `tests/unit/viz/test_viewer.py`; Phase D 160-configuration matrix (V-27); task E2 CLI checks | A clean clone holds only the three median policies; other seeds need local training results (reported, never substituted) |
+| AC-2 | A\* optimal: equals BFS on ≥ 1 000 random grids | **Verified** | `tests/unit/planning/test_astar.py` with `N_UNIT` = 1 000: 820 solvable instances at the optimal BFS cost, 180 correctly reported unreachable (AC-2 record below); `04` §2.3; committed in `4b28466` and passed in CI run #80 on Linux 3.12, 3.13, 3.14 and Windows 3.14. Supporting: experiment E1a (2 800 queries) and E1-maze (1 000/1 000 BFS-optimal, V-23) | — (runs #76–#79, task E2 and V-4 ran the earlier 600-case version; V-4 stays the historical record) |
+| AC-3 | RRT\* paths valid, best cost non-increasing, tree invariant, k-d index = brute force | **Verified** | `tests/unit/planning/test_rrtstar.py::test_paths_valid_monotone_and_invariant`; `tests/unit/planning/test_neighbors.py::test_kdtree_equals_brute_force`; tasks E1–E3 | — |
+| AC-4 | Auction within kε of the Hungarian optimum, exact for integer benefits | **Verified** | `tests/unit/allocation/test_auction.py::test_scaling_auction_equals_hungarian`, `::test_fixed_epsilon_within_k_eps_and_bid_bound`; experiment E3a, 280/280 optimal (`05` §B.6) | — |
+| AC-5 | No physical collision; every proposed conflict recorded | **Verified** | `tests/unit/sim/test_conflicts.py` (naive oracle); X-2 `tests/integration/test_engine.py`; X-10 tests; trace fields `events` and `reference_events`; 0 physical collisions in experiments E5 (9 750), E6 (1 760) and E7 (900) and in the Phase D matrix (160) | Reference conflict sets are recorded where the controller has planner suggestions, as the model defines |
+| AC-6 | Dynamic changes trigger replanning and re-auctioning; baseline delivers in the designated demos; completion reported | **Verified** | X-5, X-12 (`test_planning_integration.py`, `test_allocation_integration.py`, `tests/unit/planning/test_monitor.py`); designated demos `demo_delivery`, `random_warehouse`, `preemption` (`07` Issue #4 outcome) in `tests/integration/test_cli_matrix.py`; completion in the experiment E5/E6/E7 analyses; G15 not claimed (`02` §12) | `occupied_goal` (Phase B) is not a designated AC-6 demo; it deliberately holds an undeliverable task (G26) |
+| AC-7 | ≥ 3 seeds, learning curves, paired held-out evaluation, honest reporting | **Partially verified** | MADQL, MAPPO, IPPO × seeds 1–3 (`05` §B.6 E4); curves (`05` E4 sections, `results/figures/overview/fig05_learning_curves.svg`); experiment E5 paired evaluation on test seeds 20 500–20 549 (`results/final/e5/analysis/tables.md`, reproduced in task E5) | Experiment E5 results not yet consolidated in `05` (H1–H6 answers pending) |
+| AC-8 | Complexity documented and compared with measured scaling | **Partially verified** | `04` per-algorithm sections and §9; measured exponents in experiments E1a/E1b and E3a (`05` §B.6) and E6 (`results/final/e6/analysis/tables.md`) | `04` §9's claim that every bound is paired with a measurement does not hold for every row (task-8 item 11); experiment E6 exponents not compared with theory in the documentation |
+| AC-9 | ≥ 2 Kaggle datasets integrated and used in evaluation | **Verified** | K2 NYC and K3 mazes: `src/robocoord/data/*`, `data/manifests/*.json`, `06`; V-21 to V-23; experiment E7 (900 episodes) and E1-maze (4 000 queries), analyses reproduced byte-for-byte (task E5) | Reproduction needs the student's local Kaggle data (NYC not redistributable); a clean clone skips those tests with the reason |
+| AC-10 | Full test suite passes; results recorded | **Verified** | Task E1 (runs #76–#79: 16/16 test jobs, 0 failed; run #80 on the final commit `4b28466`: 4/4 test jobs, 1 465 / 48 on each Linux job and 1 463 / 49 on Windows, 0 failed), task E2 (0 failed), task E3 baseline at `d2b0770` (fast 1 511 and long 62 passed, 0 failed); a separate working-tree fast run after the AC-2 increase (1 511 passed, 1 skipped, 0 failed); recorded in V-24 to V-28 | The long suite last ran at `d2b0770`; the Phase E commit changes no source code and only a fast test |
+| AC-11 | Documentation consistent; README describes the verified system | **Not verified** | Task E8: 12 genuine mismatches; `README.md` has 2 lines | — |
+| AC-12 | A\* and RRT\* return the same status and `degraded` flag | **Verified** | `tests/unit/planning/test_consistency.py::test_x11_astar_and_rrtstar_agree_on_status_and_degraded` (≥ 300 queries) | — |
+| AC-13 | Every guarantee in model §12 with status and backing | **Partially verified** | `02` §12 G1–G27, each with status and basis; weighted priority and aging validated by experiment E3b (`05` §B.6); G11 and G13 not claimed | The Execution Supervisor's properties are not in §12 (task-8 items 9 and 10) |
+
+  - **Summary:** 9 verified (AC-1, 2, 3, 4, 5, 6, 9, 10, 12); 3 partially verified (AC-7, 8, 13); 1 not verified (AC-11). Total 13.
+  - **Issue #8's own criteria (`07`):** (1) viewer at ≥ 10 steps/s for every demo × combination, and replay — **partially verified** (battery 296/296, mains 294/296, task E7; replay tested by X-9); (2) experiments E5 and E6 complete within budget, timeouts reported — **verified** (9 750 and 1 760 episodes per protocol Revision 4 §3; 0 timeouts, 0 errors; reproduced in V-26 and task E5); (3) AC-1…AC-13 checked off with evidence links — **partially verified** (this table; the checklist in `01` §9 is not written); (4) README accurate and full suite recorded — **not verified** (the suite is recorded here; the README is not written).
+- **AC-2 — A\* optimality against BFS on ≥ 1 000 random grids (working-tree result; CI-verified afterwards in run #80):**
+  - **Change (approved by the student 2026-12-04):** `tests/unit/planning/test_astar.py`: `N_UNIT` 600 → 1 000 (unit-cost instances against BFS, seeds 0–999). `N_WEIGHTED` = 600 is unchanged (proximity-weighted instances against the independent $O(V^2)$ Dijkstra, seeds 10 000–10 599). The test logic, oracles, generators and assertions are unchanged; only the two comments were reworded. Reason: the project criterion AC-2 (`docs/01` §9) requires ≥ 1 000 random grids, and the 600 unit-cost instances recorded in V-4 did not meet it. The wording of AC-2 in `docs/01` and of Issue #3 in `docs/07` is unchanged.
+  - **Environment:** Windows 11 (build 26300), CPython 3.14.3, the project's `.venv`; uncommitted working tree on top of commit `d2b0770` (Phase D).
+  - **Focused test:** `pytest -p no:cacheprovider -q --durations=0 tests/unit/planning/test_astar.py` → **4 passed** in 0.48 s (BFS test 0.21 s, Dijkstra test 0.13 s). Of the 1 000 unit-cost instances, 820 were solvable; on each, A\* returned a valid path whose cost equalled the optimal BFS distance. The other 180 were unreachable; on each, A\* correctly returned status `unreachable` with no path, and the independent reachability check confirmed that no path exists. `ruff check` and `ruff format --check` on the file: clean.
+  - **Fast suite:** `pytest -p no:cacheprovider -q -rfs` (with `SDL_VIDEODRIVER=dummy`) → **1 511 passed, 1 skipped, 0 failed**, 62 deselected, 1 055.33 s. The skip is `tests/unit/marl/test_peak_rss.py` (getrusage branch, POSIX only).
+  - **Historical record:** V-4 remains the record of the original Issue #3 run (600 unit-cost instances against BFS, 600 weighted instances against Dijkstra). It is not changed, and the 1 000-instance run is not part of V-4.
+  - **Not verified in the working-tree run:** CI, Linux, Python 3.12 and 3.13.
+  - **CI confirmation (added after the commit):** the change was committed in `4b28466`; CI run #80 passed the fast suite, which contains `test_astar_equals_bfs_on_unit_cost_instances` with `N_UNIT` = 1 000, on Linux 3.12, 3.13, 3.14 and Windows 3.14 (task E1). AC-2 is verified.
+- **Phase E task 7 — NFR-PERF-2 on mains power (closed 2026-12-04 by the student's decision, no further run; the label is the Phase E task, not experiment E7):**
+  - **Run:** `.venv/Scripts/python.exe -m robocoord.viz.bench --out results/viz_bench/2026-12-04-ac`, 16:58:06–17:17:37, exit code 0; code, matrix, criterion and configurations unchanged from the battery run of V-25. Before the start Windows reported AC power (battery 9 %, battery saver off); `env.json` records `ac_power` true; at the end the battery was charging at 24 %; power plan Balanced.
+  - **Result:** 296 runs, 0 skipped, 0 errors, 0 capped; **294 of 296 met the criterion**. Below 10 steps/s: MADQL (seed 2) + RRT\* on full-dynamics, **8.06** (auction) and **8.84** (sequential); on battery (V-25) the same two ran at 10.29 and 10.41. `records.jsonl` SHA-256 `189bf2c148de392818e0cbd2a47825dd7d9cdb139a174e902c6690a7114fc89a`. The battery directory `results/viz_bench/2026-12-03/` (`89add14c…`) is unchanged.
+  - **Read-only investigation:** `viz/bench.py` records the power state but no branch depends on it; there is no sleep, frame-rate limit or wall-clock planning budget in the benchmark path, and the 900 s cap was not reached; `rate` and `meets_target` are consistent in all 592 records. All 296 episodes have identical outcomes in both runs; only timings differ. In the mains-power run the first demo (static) was faster than on battery (median ratio 0.917), and the later demos slower (median 1.095, 202 of 259 runs); total 1 155 s against 1 028 s. MADQL + RRT\* on full-dynamics is at the threshold in both runs (best margin about 3 %).
+  - **Not collected:** CPU frequency, temperatures, background processes, a per-step timeline, and the battery state during the battery run. Charging, heat, background load and thread scheduling are untested hypotheses; AC power is not established as the cause.
+  - **Status:** NFR-PERF-2 **not unconditionally met** (296/296 on battery, 294/296 on mains power); Issue #8 criterion 1 **partially verified**; cause and repeatability of the slowdown **inconclusive**. Documented in `05` (results register and section "NFR-PERF-2 — Viewer step rate"). No benchmark code, configuration, threshold or record was changed.
+- **Phase E task 8 — documentation consistency audit (read-only, 2026-12-04; nothing fixed in Phase E):** `docs/01`–`07`, `README.md` and the scenario TOML comments checked against the code, the stored records and the authoritative documents. Classes: **genuine** (the text is wrong for the current repository), **historical/intentional** (correct as a dated record, a rejected alternative or a deliberate limitation), **Phase F** (planned documentation work not yet done). Each item names the recommended Phase F action.
+  1. `03` §3.1, lines 119–120: lists **pandas** (results handling) and **Matplotlib** (plots). No source, tool or test imports either; figures are written by `tools/figures/svgplot.py`, as `pyproject.toml` line 18 states. **Genuine.** Phase F: replace both rows with the stdlib/SVG approach. (Line 134, "Matplotlib animation" as a rejected UI option, is a rejected alternative and stays.)
+  2. `03` §3.1, line 126: "Preprocessing is pure Python/pandas". No pandas in `data/`. **Genuine.** Phase F: "pure Python (stdlib + NumPy)".
+  3. `03` §2 diagram line 40 ("plots"), §5.7 line 496 (`plots`) and §10 layout line 658 (`plots.py`): no such module exists. The layout also omits `core/errors.py`, `sim/view.py`, `planning/{coordinator,deadlock,endpoint}.py`, `allocation/policy.py`, `control/supervisor.py` and `experiments/{allocation_analysis,allocation_runs,analysis,e5_diagnostics,final_analysis,final_analysis_e6,perf,planning_runs}.py`. **Genuine.** Phase F: regenerate the layout from the source tree; drop `plots`.
+  4. `05` header, line 7: the status line lists results only up to Issue #5. The register also holds Issue #6, #7 and #8 results. **Genuine.** Phase F: update the status line.
+  5. `05` §B.6, E5 and E6 rows: facts only; "interpretation and the H4/H6 answers are consolidated in Issue #8's documentation phase". **Phase F** (as planned): consolidate E5/E6 and answer H1–H6.
+  6. `05` §B.4, E5 and E6 rows (lines 173–174): promise "avoided / introduced / persisted, adherence, … replans by trigger" (E5) and a step-time breakdown "planning / allocation / inference / arbitration" (E6). The stored E5/E6 records contain neither (fields include `deviation_rate_per_100`, `planner_calls`, `shield_interventions`, `prepare_s`, `act_s`, `wall_s`); `final_analysis.py` and `final_analysis_e6.py` state that the blocked-move part of H4 and arbitration time were not measured. **Genuine** (plan vs executed). Phase F: record these as unmeasured limitations next to the E5/E6 results; do not rewrite the catalogue.
+  7. `07` Issue #6 outcome, line 354 ("`models/` … **none committed**") and acceptance criterion 5 ("Pending the student's decision"), plus the open decisions (RRT\* in training, selection-rule revision). Correct when written (2026-11-20); `models/` was committed in Issue #8 Phase D (V-27). **Historical**, superseded. Phase F: add a dated follow-up note (models committed, V-27; RRT\* in training **not implemented**; selection-rule revision **not completed**) without rewriting the outcome.
+  8. `07` Issue #8: no outcome section. **Phase F** (as planned).
+  9. Execution Supervisor (Issue 6A): **implemented and tested, but documented only in part.** *Implemented:* `src/robocoord/control/supervisor.py` (mechanisms R, S, O and D; off by default), wired into the engine (`sim/engine.py`), the evaluation (`marl/evaluation.py`), experiments E5 and E7 (`final_tasks.py`, `e7.py`), the CLI (`simulate --supervisor off|rsd`) and the viewer. *Documented:* in `03` only for the trace fields, the CLI option and the viewer (lines 270, 273, 519, 528–530), and in the Issue 6A research notes (`docs/research/2026-11-21-issue-6a-phase3-execution-supervisor-design.md` and the calibration and evaluation notes); `05` reports R+S+D results. *Tested:* `tests/unit/control/test_supervisor.py` (including three Hypothesis property tests), `tests/integration/test_supervisor_integration.py`, `test_cli_supervisor.py` and `test_supervisor_regression.py`. *Missing documentation:* the component in `03`'s architecture and module layout, its model in `02`, its algorithm and complexity in `04`, the Issue 6A work in `07`, and `01` and the README (0 mentions). **Genuine gap: documentation of existing, tested code.** Phase F: document the existing implementation accurately in these documents; no new functionality.
+  10. `02` §12 (G1–G27) has no entry for the supervisor; AC-13 requires each stated guarantee there with its status. Evidence for the properties stated in the `supervisor.py` docstring:
+     - off mode is byte-identical to the engine without the supervisor — **tested** on three scenarios (`test_disabled_supervisor_is_byte_identical`) and through the CLI (`test_supervisor_off_equals_omitting_the_option`);
+     - each robot's output is the policy action, `STAY` or the planner suggestion, and masked-valid — **property-tested** (`test_property_supervised_output_alphabet_masks_and_arbiter_safety`, 200 examples);
+     - no physical collision after arbitration (the arbiter stays the final authority; G1, Lemma 3.1) — **property-tested** in the same test; 0 physical collisions in the experiment E5 and E7 records, which include R+S+D episodes;
+     - right-of-way leaves no shared free target, is idempotent and only turns moves into `STAY` — **property-tested** (300 examples);
+     - determinism — **property-tested** (100 examples), plus a record-level repeat in `tests/integration/test_madql_nstep_training.py`;
+     - a recovery ends as soon as the robot revisits a cell of that recovery (recovery-cycle guard) — **tested by one example** (`test_recovery_cycle_guard_ends_a_recovery_that_revisits_a_cell`), not by a property test;
+     - right-of-way fairness bounds consecutive losses — **tested by example** (`test_r_fairness_bounds_consecutive_losses`);
+     - "never participates in training, and never touches the policy, its network outputs, the reward, task states or goals" — **asserted in the docstring, not independently verified**: the training modules contain no reference to the supervisor (code inspection), and the policy's proposal is kept unchanged for the metrics (`test_policy_proposal_is_kept_for_metrics`), but no test checks the reward, task states or goals;
+     - progress or deadlock freedom — **not claimed** (the docstring states that right-of-way cannot resolve swaps).
+
+     **Genuine** (AC-13). Phase F: add to §12 only these properties, each with the status and basis above, and mark the asserted-only property as such.
+  11. `04` §9, line 1186: "Every bound in this table is paired with a measurement in `05` (E1–E7)." Not true for every row: arbitration time was not measured (`final_analysis_e6.py`: `not_measured` includes "arbitration time per step"), and no per-row pairing exists for, e.g., the observation build, the MADQL update or the PPO iteration. **Genuine.** Phase F: audit row by row and qualify the sentence (measured / not measured per row).
+  12. `01` §9: AC-1…AC-13 have no evidence checklist. **Phase F** (Issue #8 criterion 3), from the E6 table in this entry.
+  13. `README.md`: 2 lines (title and one sentence). **Phase F** (Issue #8 criterion 4).
+  14. `configs/scenarios/random_warehouse.toml` line 2 ("Without an allocator (Issue #4) tasks are not assigned") and `rooms_dynamic.toml` line 2 ("no allocator yet (auction: Issue #4)"). `simulate --allocator auction|sequential` exists (with `--planner`). The `--controller random` commands in both comments are still valid. **Genuine** (stale comments). Phase F: reword the two comment lines only.
+  15. `05` §A.4, line 87: `ruff format --check .` reports only the untracked Kaggle Stage 2 notebook `tools/kaggle/stage2_probe_smoke.ipynb` in this working tree; CI, which never sees it, is clean (E1). **Not a documentation defect** (local, out-of-scope file). No correction; the Kaggle Stage 2 files remain the student's decision.
+  16. `05` §A.3: the X-3 and X-8 tests carry no ID tags, and X-1 has gaps (no single full-matrix test, no PPO trace-determinism test, no determinism test with R+S+D enabled) (E4). **Test-evidence gap, not a text error.** Phase F decision: document the gaps, or approve tests separately.
+  17. `results/figures/overview/` (30 tracked files): no `-text` rule, so they are byte-identical across platforms only after line-ending normalisation (E5). **Not a documentation defect** (repository configuration). Optional: a `-text` rule, only if approved.
+  18. *New.* `03` §10 layout line 664: "`results/` # git-ignored: runs, traces, training checkpoints, figures, test reports". The tracked exceptions (`results/figures/overview/`, `results/final/{e5,e6}/` deliverables) are documented in `03` lines 287–288 but not in the layout. **Genuine** (minor). Phase F: mention the tracked exceptions in the layout.
+  19. *New.* `03` §3.1 line 188: "The CI workflow with the new steps has not been run yet" (V-12). CI has since run; runs #76–#79 passed all 5 jobs (task E1). **Genuine** (stale). Phase F: cite the CI evidence of V-28 (runs #76–#80).
+  20. *New.* `07` Issue #7: no outcome section (only Issues #5 and #6 have one). Its plan text (line 375) still lists Olist, which was dropped (A10; recorded in `06`). **Phase F** (outcome section; the plan text is historical and stays).
+  21. *New.* `05` §B.4 E5/E6 catalogue (line 173: 4 800 + 600 episodes, controllers {reference, baseline, MADQL, PPO}; line 174: ≈ 1 500 episodes, controllers {baseline, MADQL, PPO}) vs the executed protocol Revision 4 (E5: 9 750 episodes including R+S+D and the shield; E6: 1 760 episodes with R+S+D), which the register reports correctly. **Historical plan superseded** (the E7 row already cites Revision 4). Phase F: add a pointer to protocol Revision 4 for E5/E6, not a rewrite.
+  22. *New.* `05` §A.4 line 88 (types gate `mypy src/robocoord`): CI runs mypy twice, with and without pygame (`03` §3.3, `.github/workflows/tests.yml`). **Genuine** (minor, incomplete). Phase F: mention both runs.
+  - **Checked and consistent:** NFR-PORT-1 (`01` line 166), `03` §3.3 and `requires-python = ">=3.12,<3.15"` agree with the CI matrix (3.12/3.13/3.14 Linux, 3.14 Windows); NFR-PERF-2 in `01`, `03` and `05` agree after task 7; `06` marks Olist as dropped; the frozen protocol's "Executed so far" line and older log entries are historical and stay.
+  - **Summary:** 22 items (17 from the earlier read-only audit, 5 new): **12 genuine** (1, 2, 3, 4, 6, 9, 10, 11, 14, 18, 19, 22); **2 historical/intentional**, each with a Phase F note (7, 21); **5 planned Phase F work** (5, 8, 12, 13, 20); **3 not documentation defects** (15, 16, 17). No item requires a change to code, tests or results; the corrections are documentation work deferred to Phase F. Items 9–14 and 18–22 bear on AC-11, and items 9–11 on AC-8 and AC-13 (task E6 table).
+- **Outstanding limitations and deferred items** (verification results; not Phase F tasks):
+  - **NFR-PERF-2:** not unconditionally met (battery 296/296, mains 294/296); cause and repeatability of the mains-run slowdown inconclusive; no further run (decision 2026-12-04).
+  - **CI:** PR #19's status not checked (V-24); Python 3.12 and 3.13 verified in CI only (task E1), not locally.
+  - **Experiments E5/E6:** command line, environment and code version not recorded (V-26); the blocked-move part of H4, the counterfactual metrics and experiment E6's arbitration time not measured (task-8 item 6).
+  - **Earlier issues:** Issue #6: RRT\* in training not implemented, selection-rule revision not completed (`07` Issue #6 outcome). Issue 6A: checkpoint backups (D12) not satisfied, waived by the owner (`docs/research/2026-11-23-issue-6a-closure.md`).
+  - **Tests:** X-1 gaps and untagged X-3/X-8 (task E4); `experiments` package at 79.8 % line coverage; subprocess tests not in the coverage figures.
+  - **Functions:** `simulate` does not run the generated `level:` scenarios (V-27); the maze and NYC demos and data tests need the student's local Kaggle data.
+  - **Repository:** `results/figures/overview/` is not byte-exact across platforms (no `-text` rule).
+- **Phase F documentation tasks** (kept separate from the results above; none started): consolidate experiments E5/E6 and answer H1–H6 in `05`; record the unmeasured E5/E6 metrics as limitations; document the existing Execution Supervisor accurately in `02` (§12, per task-8 item 10), `03`, `04`, `07`, `01` and the README; audit `04` §9 row by row; write the AC-1…AC-13 checklist in `01` §9 from the table above; add the `07` outcomes for Issues #7 and #8 and a dated Issue #6 follow-up; add the AC-6 note on `occupied_goal`; correct the genuine task-8 mismatches; write the README.
+- **Closed:** Phase E is complete (commit `4b28466`, CI run #80). Remaining work: Phase F documentation (above) and Phase G delivery.
+
+### V-29 — Issue #8 Phase F: documentation consolidation and final consistency audit (F-H) (2026-12-04)
+- **Status:** record of Phase F, documentation only. No feature, algorithm, experiment, training, benchmark, configuration value or test changed. Tasks F-A to F-H are done and were approved by the student on 2026-12-04. That approval covers the F-H findings, corrections H-1 to H-5 and the final wording of the Issue #8 overall outcome in `docs/07`. This entry records the consistency audit. It is not a CI record: CI has not been run or retrieved for the Phase F changes (below). **V-28 is unchanged** and remains the historical record of the statuses at the end of Phase E: 9 verified, 3 partially verified, 1 not verified; Issue #8 criterion 4 not verified at that time. Where this entry differs from V-28, the difference comes from Phase F and is stated below.
+- **Labels:**
+  - F-A to F-H are the Phase F tasks.
+  - H-1 to H-11 are the findings of the F-H audit.
+  - "E8 item n" refers to the 22 findings of Phase E task 8 in V-28.
+  - D14 and D15 are decisions of the approved Phase F plan.
+  - These labels are distinct from the experiment labels E1–E7.
+- **Repository state audited** (read directly from `.git` with a read-only script; Claude ran no Git command):
+  - **HEAD:** `dff3741804124548eec6dc955f75abdd04b818f9` on `feature/visualisation-evaluation`; the remote-tracking ref points to the same commit.
+    - Its parent, `eb145a9`, is the V-28 record of Phase E completion and CI run #80.
+    - The parent of `eb145a9` is `4b28466`, the Phase E commit.
+  - **Committed in `dff3741` (F-A, F-B):**
+    - `docs/02-mathematical-model.md`, SHA-256 `a5421a12947c90f80bff55196e6c884bab724f272f4fcb1fc5313ca2fbb2806a`;
+    - `docs/04-algorithms.md`, SHA-256 `a8cbdd2d02526fc724346617be4da84f38c35dc5aa23fc0ca5064bf248317650`.
+  - **Uncommitted (F-C to F-H; working tree on top of `dff3741`; approved but not yet committed).** The hashes identify the audited state:
+
+    | File | Phase F tasks | SHA-256 (audited working-tree state) |
+    |---|---|---|
+    | `README.md` | F-G, F-H | `964f2d10cb91f42a6c2a407d37e4fa3c2e4c5bb1b4954730beff3ff98f1584f5` |
+    | `docs/01-requirements.md` | F-F, F-H | `422039844ef9072f8e9493e0bc2d7805c93067d93f8b2276cb892040bb6aea24` |
+    | `docs/03-architecture.md` | F-C, F-H | `924d3cde45b0de2a98ddce8303a940d56403bfa1853198f2584592606468299c` |
+    | `docs/05-testing-and-evaluation.md` | F-D | `076e06c08ab27692316a2cc74872995dc50dd2e7ad0cc5dbaeede23d14674956` |
+    | `docs/07-development-plan.md` | F-E, F-H | `a4800f0d97d6129d1a681bc43b9be233c05398577442bd036e420a5116589d0a` |
+    | `configs/scenarios/random_warehouse.toml` | F-C (comments only) | `7c611e2a68a669ed008e31891e231259353b5e3bcb7cf4d867111d502ba7517e` |
+    | `configs/scenarios/rooms_dynamic.toml` | F-C (comments only) | `98afa37b06f927b109875b61ead0ff1cf7c4a0803649f1344add0a44ed7565a4` |
+
+  - **`docs/verification-log.md`:** this entry is appended to it and is also uncommitted. V-0 to V-28 are unchanged.
+  - **Untracked and outside Phase F (preserved, not modified):**
+    - `docs/SESSION_HANDOFF.md`;
+    - `tools/figures/kaggle_stage2.py`;
+    - `tools/kaggle/compare.py`, `kaggle_run.py`, `package.py`, `README.md`, `smoke.py` and `stage2_probe_smoke.ipynb`.
+  - **Not changed in Phase F:**
+    - source code, tests, scenario data, other configurations, datasets and manifests;
+    - experiments, records, analyses and figures;
+    - models;
+    - `.gitignore` and `.gitattributes`.
+- **Phase F scope and files:**
+
+  | Task | Files | Content | State |
+  |---|---|---|---|
+  | F-A | `docs/02` | Four-layer list in §3; new §3.1 Execution Supervisor; supervisor row in the §5.5 execution-layers table; §12 G28–G37, each with a status and basis. G33 and G34: guaranteed by construction, with their preconditions. G35: conditional. G36: not independently verified. G37: not claimed | committed (`dff3741`) |
+  | F-B | `docs/04` | §5.7 supervisor algorithm and complexity, noting that the module docstring's O(N²) right-of-way "fixed point" is inaccurate: right-of-way is one pass, and the O(N²) comes from rebuilding the `filtered_suggestion` set. §9 rows for the supervisor, deadlock resolver and endpoint recovery; the incorrect §9 sentence replaced. New §9.1 pairing the 20 rows with measurements: 7 consistent, 1 partly consistent, 1 not testable, 6 with a single size or configuration only, 5 not measured. "Complexity as implemented" notes in §5.5 and §5.6 | committed (`dff3741`) |
+  | F-C | `docs/03`; the two scenario TOML files | Technology rows: SciPy as a dev extra; preprocessing in stdlib and NumPy; the project's own SVG writer; the lock files; the Kaggle CLI. CI section with the run history #76–#80. §3.4 verification status. The supervisor in §1, §2 (engine steps 5a and 5b, with a note), ADR-10 and §5.6. §5.7 module lists. §10 layout corrected. Dependency rule 2 clarified. The scenario comments in `random_warehouse.toml` and `rooms_dynamic.toml`; their data is byte-identical | uncommitted |
+  | F-D | `docs/05` | Header status; mypy gate row; superseded counts in §B.4; register rows for E5 and E6. New sections: an Issue 6A pointer, the E5 v2 results, the E6 v2 results, and §B.7 answering H1–H6. Targeted-audit corrections: the H4/H6 contrasts, E6 per-cell scope, Issue 6A A\*-only scope, re-verification wording | uncommitted |
+  | F-E | `docs/07` | Dated follow-up to the Issue #6 outcome; Issue #7 outcome; Issue #8 outcome; PR #19 CI recorded as unknown | uncommitted |
+  | F-F | `docs/01` | §9.1 acceptance-criteria evidence checklist (AC-1 to AC-13) and a supervisor note after §10. The §9 criteria text is unchanged | uncommitted |
+  | F-G | `README.md` | Full rewrite, followed by eight review corrections | uncommitted |
+  | F-H | `docs/07`, `docs/03`, `README.md`, `docs/01` | Final consistency audit (read-only), then corrections H-1 to H-5 and the final Issue #8 "Overall" wording in `docs/07` (below) | uncommitted |
+
+- **Evidence examined in F-H** (read-only):
+  - **Documents:** `README.md`, `docs/README.md`, `docs/01` to `docs/07`, and this log (V-0 to V-28).
+  - **Evidence:**
+    - the E5 and E6 v2 analyses (`analysis.json`, `tables.md`, `ANALYSIS_VERSIONS.md`);
+    - the Issue 6A closure report and the evaluation protocol;
+    - the CLI parser and its help;
+    - the supervisor, engine, viewer and trace-writer source;
+    - `.gitignore`.
+  - **Scripted checks:**
+    - a stale-phrase scan across all documents;
+    - the AC statuses compared across the README, `docs/01` §9.1, `docs/07` and V-28;
+    - key numbers compared across documents;
+    - every G and V reference (all defined);
+    - every backticked repository path and Markdown link (all exist);
+    - the README anchors (all resolve);
+    - the `docs/03` module tree compared with `src/` (complete).
+  - **File names:** two names in the audit assignment do not exist, `docs/04-algorithms-and-complexity.md` and `docs/06-experiment-specification.md`. The actual `docs/04-algorithms.md` and `docs/06-kaggle-datasets.md` were audited instead.
+  - **After the corrections:**
+    - the AC statuses agree across `docs/01` §9.1, the `docs/07` table and the README: 11 / 2 / 0;
+    - the Issue #8 criteria agree between `docs/07` and the README;
+    - the command in the corrected `docs/03` Appendix A row parses.
+- **Tests and commands:**
+  - No test suite was re-run in Phase F: Phase F changed only documentation and two TOML comments.
+  - During F-G, the README commands marked **Tested** were run headlessly on Windows 11 / CPython 3.14.3. Their outputs went to a scratch directory outside the repository, and all exited with code 0.
+  - `pytest tests/unit/planning/test_astar.py`: 4 passed.
+  - The latest full-suite evidence is unchanged from V-28:
+    - long suite: 62 passed at `d2b0770` (V-28, task E3);
+    - fast suite: CI run #80 on `4b28466`.
+  - Neither suite was re-run after Phase E or Phase F.
+- **CI (H-10):** no CI run was retrieved or verified for `eb145a9`, `dff3741` or the uncommitted Phase F changes. The latest recorded CI run is #80 on `4b28466` (V-28). This entry does **not** claim that the Phase F documentation changes have passed CI. That evidence is pending the student's commit and push, and the resulting run.
+- **E8 items 1–22 after Phase F:**
+
+  | Item | Finding (V-28, Phase E task 8) | Disposition after Phase F | Where |
+  |---|---|---|---|
+  | 1 | `03` §3.1 lists pandas and Matplotlib, which nothing imports | **Fixed** | F-C (technology rows) |
+  | 2 | `03` §3.1 "Preprocessing is pure Python/pandas" | **Fixed:** stdlib and NumPy | F-C |
+  | 3 | `03` refers to a nonexistent `plots` module; the §10 layout omits modules | **Fixed** | F-C (§2, §5.7, §10) |
+  | 4 | `05` header status lists results only up to Issue #5 | **Fixed** | F-D |
+  | 5 | `05` §B.6: E5/E6 interpretation and the H4/H6 answers to be consolidated | **Done as planned** | F-D (E5 v2 and E6 v2 sections, §B.7) |
+  | 6 | `05` §B.4 promises E5/E6 metrics that were not measured | **Fixed:** recorded as not measured; listed under limitations below | F-D |
+  | 7 | `07` Issue #6 outcome: `models/` "none committed"; criterion 5 pending | **Historical, kept with a note.** The dated record stays; a dated follow-up points to the committed models (V-27) | F-E |
+  | 8 | `07` Issue #8 has no outcome section | **Done as planned**, then corrected | F-E; F-H (H-1, H-3, final "Overall" wording) |
+  | 9 | Execution Supervisor implemented and tested but only partly documented | **Fixed** | F-A (`02` §3, §3.1, §5.5); F-B (`04` §5.7, §9); F-C (`03`); F-F (`01` supervisor note); F-G (README) |
+  | 10 | `02` §12 has no supervisor entry (AC-13) | **Fixed:** G28–G37, each with status and basis, including G36 "not independently verified" | F-A |
+  | 11 | `04` §9: "Every bound … is paired with a measurement" is untrue | **Fixed:** sentence replaced; §9.1 pairing added | F-B |
+  | 12 | `01` §9: no evidence checklist | **Done as planned**; updated in F-H (H-4, H-5) | F-F; F-H |
+  | 13 | `README.md` has 2 lines | **Done as planned**; corrected in F-H (H-3; totals after H-4 and H-5) | F-G; F-H |
+  | 14 | Scenario comments: "no allocator yet" | **Fixed:** the TOML comments in F-C; the same stale claim in `03` Appendix A in F-H | F-C; F-H (H-2) |
+  | 15 | `05` §A.4: `ruff format --check .` flags the untracked Kaggle notebook | **Not a documentation defect.** Local working-tree effect of an untracked file outside the project; CI does not see it | — |
+  | 16 | X-3 and X-8 tests not tagged; X-1 gaps | **Kept as a limitation** (D14: document as limitations, no new tests). The X-1 gaps are stated in the README and `docs/07`; the X-3/X-8 tags are recorded in V-28 and here | limitations below |
+  | 17 | `results/figures/overview/` has no `-text` rule | **Kept as a limitation** (D15: no `-text` rule; `.gitattributes` unchanged). Recorded in V-28 and here | limitations below |
+  | 18 | `03` §10: `results/` described as wholly git-ignored, despite its tracked exceptions | **Fixed** | F-C |
+  | 19 | `03` §3.1: "The CI workflow … has not been run yet" | **Fixed:** CI history #76–#80 | F-C |
+  | 20 | `07` Issue #7 has no outcome; its plan still lists Olist | **Done as planned** | F-E |
+  | 21 | `05` §B.4 E5/E6 catalogue counts and controllers | **Historical, kept with a note:** superseded counts, with a pointer to protocol Revision 4 | F-D |
+  | 22 | `05` §A.4 types gate shows one mypy run; CI runs two | **Fixed** | F-D |
+
+  - **Totals:**
+    - fixed: 12 (1, 2, 3, 4, 6, 9, 10, 11, 14, 18, 19, 22);
+    - done as planned: 5 (5, 8, 12, 13, 20);
+    - historical, kept with a note: 2 (7, 21);
+    - not documentation defects or kept as limitations: 3 (15, 16, 17).
+  - These are the same groups as V-28's classification. No item is left unaddressed.
+- **F-H findings H-1 to H-11:**
+
+  | ID | Severity | Finding | Disposition |
+  |---|---|---|---|
+  | H-1 | Major | `docs/07` Issue #8 outcome stale after F-F/F-G: README and checklist "not yet written", AC-11 note, incomplete phase list | **Applied.** Outcome rewritten; final "Overall" wording applied afterwards (below) |
+  | H-2 | Minor | `docs/03` Appendix A, `random_warehouse.toml` row: "no allocator yet" (same stale claim as E8 item 14) | **Applied.** Without `--allocator` the tasks stay unassigned; `--planner astar\|rrtstar --allocator auction\|sequential` allocates them |
+  | H-3 | Minor | No document states that the interactive viewer window was never validated by hand | **Applied.** Limitation added to the README and to `docs/07` |
+  | H-4 | Decision | AC-7's only recorded gap was closed by F-D | **Applied** (student's decision): AC-7 **Verified** in `docs/01` §9.1, `docs/07` and the README |
+  | H-5 | Decision | AC-11 and Issue #8 criteria 3 and 4 depended on this audit | **Applied** (student's decision): AC-11 **Verified**, noting a self-audit; criterion 4 **Verified**; criterion 3 kept **Partially verified** |
+  | H-6 | Informational | Several places describe the final audit, or the Phase F log record, as still to come | **Deferred** (student's instruction: no reference to V-29 before it exists). Remaining locations are listed under "Pending" below. The README wording was replaced by H-4 and H-5 |
+  | H-7 | Informational | Status header lines of `docs/01` to `04` and `07` still name their original revision | **Not implemented** (optional; the project's convention) |
+  | H-8 | Informational | `docs/03` Appendix A lists 7 of the 12 scenario files: `headon_*`, `preemption`, `shield_corridor` and `occupied_goal` are absent. The table does not claim completeness | **Not implemented** (optional) |
+  | H-9 | Informational | `docs/03` §5.8 planned `simulate … [--headless]` syntax | **Left** as a historical planned contract |
+  | H-10 | Informational | No CI recorded for `eb145a9`, `dff3741` or the Phase F changes | **Recorded** here as not retrieved (CI above) |
+  | H-11 | Informational (code, out of scope) | Supervisor docstring complexity claim; `UnicodeEncodeError` from `python -m robocoord.viz.bench --help` when piped through the Windows cp1252 console | **Recorded as known; no code change.** The complexity point is documented in `04` §5.7 |
+
+  - **Final Issue #8 "Overall" wording in `docs/07`** (approved after H-1 to H-5):
+    - Issue #8 remains partially complete.
+    - Criteria 2 and 4 are verified.
+    - Criterion 1 is partially verified: NFR-PERF-2 is not unconditionally met, and the interactive window has not been manually validated.
+    - Criterion 3 is partially verified because AC-8 and AC-13 remain partially verified.
+    - Separately from these statuses, the integration and merge to `main` (Phase G) is still pending.
+  - **Readiness:** after H-1 to H-5, the audit found no other factual inconsistency. H-6 to H-11 are informational or recorded limitations.
+- **Project acceptance criteria after Phase F** (`01` §9 wording, authoritative; evidence in `01` §9.1 and V-28, task E6):
+
+  | AC | Status | Basis | Change since V-28 |
+  |---|---|---|---|
+  | AC-1 | **Verified** | `simulate` options and the UI selection, which is shown only by headless key tests (see interactive GUI validation below) | — |
+  | AC-2 | **Verified** | 1 000 BFS cases; CI run #80 | — |
+  | AC-3, AC-4, AC-5 | **Verified** | V-28, task E6 | — |
+  | AC-6 | **Verified** | `occupied_goal` is not a designated AC-6 demo (G26) | — |
+  | AC-7 | **Verified** | ≥ 3 seeds per algorithm and learning curves (`05` E4). Paired evaluation on the held-out test seeds against the baseline and the reference follower; MADQL's negative result is reported (`05` E5 section, §B.7) | Partially verified → Verified (F-H, H-4) |
+  | AC-8 | **Partially verified** | `04` §9.1: 5 rows not measured, 6 with a single size or configuration only; the conditional RRT\* bounds are not testable. The comparison with measured scaling that AC-8 requires is therefore incomplete; not upgraded | — |
+  | AC-9 | **Verified** | K2 NYC and K3 mazes (V-21 to V-23) | — |
+  | AC-10 | **Verified** | Long suite: 62 passed at `d2b0770`; fast suite: CI run #80 on `4b28466` | — |
+  | AC-11 | **Verified** | Phase F corrections to `02`, `03`, `04`, `05`, `07`, `01` §9.1 and the README; F-H audit and its corrections. A self-audit by the author, not an independent review | Not verified → Verified (F-H, H-5) |
+  | AC-12 | **Verified** | V-28, task E6 | — |
+  | AC-13 | **Partially verified** | `02` §12 G1–G37, each with status and basis. G36 is not independently verified, which is not one of AC-13's allowed statuses. F-H confirmed that every G reference is defined. It recorded no separate check that every guarantee stated elsewhere in the documentation appears in §12 | — |
+
+  - **Totals:**
+    - **11 verified:** AC-1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12;
+    - **2 partially verified:** AC-8, AC-13;
+    - **0 not verified.**
+    - Total 13. V-28 recorded 9 / 3 / 1.
+- **Issue #8 acceptance criteria (`07`):**
+  1. **Partially verified.**
+     - NFR-PERF-2 met in 296 of 296 runs on battery power and in 294 of 296 on mains power. On mains power, MADQL + RRT\* on the full-dynamics level ran at 8.06 and 8.84 steps/s, and the cause is inconclusive.
+     - Replay is tested headlessly only.
+     - The interactive window has not been manually validated.
+  2. **Verified.** E5 (9 750 episodes) and E6 (1 760 episodes) are complete within their Revision 4 budgets, with 0 timeouts and 0 errors (V-26, V-28).
+  3. **Partially verified.** Every AC has a status and evidence in `01` §9.1. AC-8 and AC-13 remain partially verified, so not every criterion can be checked off.
+  4. **Verified.** The README and detailed documentation are complete and passed the F-H audit. The full test suite passes and is recorded: the long suite at `d2b0770` and the fast suite in CI run #80. CI for the Phase F changes is not part of this evidence (see CI above).
+  - **Overall:** Issue #8 is **partially complete**.
+  - **Phase G is separate:** the integration and merge to `main` is still pending. It is not an acceptance criterion and does not change any AC or criterion status above. Equally, completing it will not by itself change those statuses.
+- **Interactive GUI validation (outstanding):**
+  - The interactive Pygame window has not been validated by hand.
+  - The evidence is the headless viewer tests (X-9, `test_headless_viewer_keys_and_render`), off-screen rendering and the off-screen NFR-PERF-2 benchmark. These do not establish interactive GUI behaviour.
+  - The README and `docs/07` record this limitation (H-3).
+- **Remaining limitations** (verification results, unchanged by Phase F unless stated):
+  - **NFR-PERF-2:** not unconditionally met (296/296 on battery, 294/296 on mains). The cause and repeatability of the mains-run slowdown are inconclusive; no further run was made.
+  - **Experiments E5/E6:**
+    - Not measured:
+      - E5 blocked moves, counterfactual sets, adherence, replans by trigger, and the per-component compute breakdown;
+      - E6 arbitration time.
+    - Run provenance (command line, environment, code version) was not recorded (V-26).
+  - **AC-8:** 5 complexity rows not measured; 6 measured at a single size or configuration only.
+  - **AC-13:** G36 is not independently verified.
+  - **Tests:**
+    - the X-1 determinism tests have gaps;
+    - the X-3 and X-8 tests are not tagged;
+    - CI runs the fast suite only, and the long suite was last run at `d2b0770`;
+    - Python 3.12 and 3.13 are tested in CI only, not locally.
+  - **CI:** PR #19's CI status is unknown. No CI is recorded after run #80.
+  - **Earlier issues:**
+    - Issue #6: RRT\* in training is not implemented, and the selection-rule revision is not completed.
+    - Issue 6A: checkpoint backups (D12) waived.
+  - **Functions:**
+    - `simulate` cannot run the generated `level:` scenarios.
+    - The maze and NYC demos and data tests need the student's local Kaggle data. NYC data is not redistributed.
+  - **Repository:** `results/figures/overview/` is not byte-exact across platforms.
+  - **Code (H-11, out of scope):** the supervisor docstring's complexity claim; the `viz.bench --help` encoding error under a cp1252 pipe.
+  - **Review:** the F-H audit was a self-audit by the author, not an independent review.
+- **Deferred post-Issue-8 work** (not started; outside Issue #8):
+  - comparative benchmarking;
+  - CLI and GUI end-to-end validation, including a manual interactive-window check;
+  - the Issue #6 open items;
+  - a further NFR-PERF-2 investigation;
+  - the unmeasured E5/E6 metrics;
+  - the X-1, X-3 and X-8 test work.
+- **Not verified in Phase F:**
+  - CI for `eb145a9`, `dff3741` and the uncommitted Phase F changes;
+  - the full test suites after Phase E;
+  - the interactive GUI;
+  - Linux, Python 3.12 and 3.13 locally.
+- **Pending (after this record):**
+  - **Review:** the student reviews V-29.
+  - **H-6 follow-up:** update the remaining references once V-29 is accepted. They were not changed in writing this entry:
+    - `docs/01` §9.1 introduction: "The statuses are reassessed in the final Phase F consistency audit."
+    - The AC-13 rows of `docs/01` §9.1 and `docs/07`: "pending the final Phase F audit".
+    - `docs/07` Issue #8 outcome: the heading's "its verification-log record pending", "The verification-log record of Phase F has not been written yet", and "the verification-log record of Phase F" under "Not completed or open".
+  - **Commit:** the student commits F-C to F-H and this entry.
+  - **CI:** CI on that commit, then recorded.
+  - **Phase G:** integration and merge to `main`.
+- **Phase F state:** documentation tasks F-A to F-H are done. F-A and F-B are committed (`dff3741`); F-C to F-H and V-29 are uncommitted. Phase F is closed only after the student's review of this entry and the commit.
+
+### V-30 — Issue #8: AC-8 complexity-scaling measurements, AC-13 guarantee traceability, final acceptance statuses (2026-12-05)
+- **Status:** record of the work approved by the student on 2026-12-05 after V-29.
+  - **Gate 1, option A:** a bounded AC-8 measurement programme.
+  - **AC-13:** continue, with the review conditions set by the student.
+  - **Gate 2, decision (c):** Issue #8 criterion 1 stays partially verified; no NFR-PERF-2 rerun and no MADQL + RRT\* optimisation.
+  - **Phase G:** prepare only.
+  - **Not done:** no Git or GitHub operation, experiment of `05` B.4, training, NFR-PERF-2 run or conditional RRT\* run. Experiment records, models and historical verification entries are unchanged; V-28 and V-29 keep their statuses as dated records.
+  - **Not CI evidence:** CI has not run on any change recorded here.
+- **Repository state:** HEAD `dff3741804124548eec6dc955f75abdd04b818f9` on `feature/visualisation-evaluation`, the same as the remote-tracking ref (read from `.git` without Git). Uncommitted on top of it:
+  - the Phase F changes F-C to F-H, the H-6 follow-up and V-29 (V-29);
+  - the changes of this entry (below).
+  - The eight untracked files outside the project (V-29) are unchanged. `.gitignore` and `.gitattributes` are unchanged.
+  - **`src/` is byte-identical to `d2b0770`** after line-ending normalisation; only test files differ: `tests/unit/planning/test_astar.py` (Phase E), the two supervisor test files and the new `tests/tools/test_complexity_bench.py`.
+- **Files changed for this entry:**
+  - `docs/02-mathematical-model.md` §12: G3, G5, G19 and G36 revised; G38–G46 and a note added.
+  - `docs/04-algorithms.md`:
+    - §5.2 and §8: complexity as implemented, for the path monitor and the observation build;
+    - §9: the two corresponding rows;
+    - §9.1: 11 rows, the reading rule and the summary.
+  - `docs/05-testing-and-evaluation.md`: B.6 register row and the AC-8 section.
+  - `docs/03-architecture.md` §10: `tools/complexity/`.
+  - `docs/01-requirements.md` §9.1, the `docs/07` Issue #8 outcome and `README.md`: statuses.
+  - New: `docs/research/2026-12-05-ac8-complexity-scaling.md`, `tools/complexity/bench.py`, `tests/tools/test_complexity_bench.py`.
+  - Tests extended: `tests/integration/test_supervisor_integration.py`, `tests/unit/control/test_supervisor.py`.
+  - This entry.
+- **AC-13 — guarantee traceability (self-review):**
+  - **Method:**
+    - every sentence of `docs/02` and `docs/04` containing guarantee, never, always, cannot or ensure, and every lemma or proof reference, compared with `02` §12;
+    - the same wording in `docs/01`, `03`, `05`, `07` and the README.
+    - This is a keyword-based self-review by the author, not an independent review and not a formal proof of every property.
+  - **Missing entries found and added:**
+    - G38 BFS exactness;
+    - G39 k-d index equals brute force;
+    - G40 planning-procedure statuses (status agreement of A\* and RRT\* conditional on RRT\* success);
+    - G41 fixed-ε bid bound;
+    - G42 shield never intervenes for the baseline (conditional on the same sensing radius);
+    - G43 carried tasks never pre-empted;
+    - G44 parking never disconnects the free graph;
+    - G45 masking and advantage-recursion properties;
+    - G46 the complexity bounds of `04` §9 with their stated type.
+    - G5 gained the tree-cost invariant, which `04` §3.5 already attributed to it.
+  - **Labels aligned with AC-13's vocabulary** (guaranteed, conditional, not claimed):
+    - G19 and G42 from "Guaranteed under these assumptions" to **Conditional**;
+    - G3's evidence now says X-1 tests determinism piece by piece, with its known gaps (V-28, task E4).
+  - **No contradictory or duplicated claims found.** The other matches were model rules (obstacle motion, masks), process statements or measurements.
+  - **G36, revised.** The old wording "does not change … the reward" was broader than the code supports. The supervisor changes the executed actions, and the evaluation return of `marl/evaluation.py` is computed from that supervised outcome.
+    - **New statement:** an `apply` call writes no task state, task goal, robot, map, obstacle, policy proposal or view; the supervisor imports no learning code and is not installed in the training environment.
+    - **Out of scope:** the indirect effect of changed actions.
+    - **Status: Guaranteed** (by construction; code inspection).
+    - **Tests:**
+      - `test_g36_supervisor_writes_no_task_robot_goal_map_or_policy_state`: snapshots around every `apply` call in four runs in which S, O, R and R+S+D change actions;
+      - `test_g36_supervisor_is_not_wired_into_training`: import graph, the training `Engine` call, and the supervisor's own imports.
+    - **Probe (not part of the suite):** a scratch script with a deliberately faulty supervisor writing a task, a robot or the proposal; the spy caught all three.
+  - **Cited tests checked:** every test cited by G5 and G36–G46 exists. Their bodies were read and check the stated property on their cases. For G40, G43 and G44 the general statement rests on the construction; the tests cover examples or the articulation-point routine.
+  - **Runs:** the files containing the cited tests passed (289 tests), and the supervisor test files passed (55 tests).
+  - **AC-13: Verified.** Every guarantee found is in §12 with a status from AC-13's vocabulary and a basis (proof sketch, test or citation). Weighted priority and aging stay validated by E3b. Caveat as above: keyword-based self-review.
+- **AC-8 — complexity-scaling measurements:**
+  - **Harness:** `tools/complexity/bench.py`, tests in `tests/tools/test_complexity_bench.py` (4 passed).
+    - *Isolated micro-benchmarks:* sizes timed round-robin in a shuffled order, at least 0.3 s and 10 calls per size.
+    - *In-engine component timing* by wrapping, as in NFR-PERF-1: A\*, auction, `obstacles`, 64 × 64, $N$ = 4–128, seeds 30 500–30 502, 120 steps.
+    - *Fit:* log–log least squares with a 95 % CI, only with ≥ 4 sizes over ≥ 1 decade.
+  - **Runs:** all on 2026-12-05, Windows 11, CPython 3.14.3, torch 2.15.0+cpu with one thread, **on battery power**.
+
+    | Run | Time | Directory | Status |
+    |---|---|---|---|
+    | 1 | 13:02–13:03 | `results/complexity/2026-12-05-ac8/` | Preliminary: the map sweep keyed sizes per instance |
+    | 2 | 13:04–13:06 | `-r2/` | Preliminary: 1–2 calls at the largest PPO sizes |
+    | 3 | 13:06:35–13:07:57 | `-r3/` | **Final.** Battery 45 % → 43 % |
+
+    All three directories are local and git-ignored. Runs 2 and 3 agree within ±0.05 in every fitted exponent.
+  - **Results (run 3):** every fitted exponent is consistent with its bound. Values in `04` §9.1, `05` (AC-8 section) and the research note.
+  - **Bounds corrected to the implementation from reading the code:**
+    - the path monitor's T2 check rebuilds the constraint snapshot every step;
+    - the observation build is $O(N^2 + NK + N r^2)$ per step, with $O(V)$ once per map version;
+    - the measurements agree with both corrected bounds.
+  - **Statuses of the 20 rows of `04` §9:**
+    - 18 have measured scaling consistent with their bound;
+    - 1 is partly consistent and partly not testable (RRT\* + brute force under U);
+    - 1 is not testable at feasible budgets (RRT\* + k-d under U; long runs not made by decision).
+    - The deadlock resolver's $N\log N$ term is not isolated (congestion-dependent workload).
+  - **Correctness:** 48 engine episodes, 0 physical collisions.
+  - **Not measured:**
+    - space beyond `04` §9.1's existing citations;
+    - the auction's $\log(kC)$ and $C/\varepsilon$;
+    - radii and horizons;
+    - $K$ apart from $N$;
+    - a mains-power repeat.
+  - **AC-8: Verified**, under the approved Phase F rule D10: every row is paired with a measurement or marked not testable with a reason. The comparison is of **time** scaling for every major algorithm; space is compared only where measured. Fitted exponents describe the measured ranges and are not asymptotic bounds.
+- **Tests and gates (local, Windows 11, CPython 3.14.3, the project `.venv`):**
+  - `ruff check .`: clean.
+  - `ruff format --check .`: only the untracked Kaggle notebook (known, V-28 E8 item 15).
+  - `mypy src/robocoord`: no issues in 104 files.
+  - `mypy tools/complexity/bench.py`: clean.
+  - **Fast suite:** `pytest -p no:cacheprovider -q -rfs` with `SDL_VIDEODRIVER=dummy`:
+    - before the harness tests: 1 516 passed, 1 skipped (POSIX only), 62 deselected;
+    - on the final working tree: 1 520 passed, 1 skipped (POSIX only), 62 deselected, 0 failed (368 s, 2026-12-05 13:11:50–13:18:01).
+  - **Long suite:** not rerun. Its result of 62 passed at `d2b0770` (V-28, task E3) still applies to the source, because `src/` is unchanged and no long-suite test file changed.
+  - **Not run:** CI, Linux, Python 3.12 and 3.13, and mypy without the `viz` extra (CI runs it).
+- **Final statuses:**
+  - **Project acceptance criteria: 13 verified, 0 partially verified, 0 not verified.**
+    - AC-8 and AC-13 were upgraded here; AC-7 and AC-11 were upgraded in F-H (V-29).
+    - AC-1's UI selection rests on headless key tests until the interactive window is checked by hand.
+  - **Issue #8 criteria:**
+    1. **Partially verified**, unchanged. NFR-PERF-2: 296/296 on battery, 294/296 on mains (MADQL + RRT\* full dynamics at 8.06 and 8.84 steps/s; cause inconclusive). The interactive window has not been manually validated.
+    2. **Verified.**
+    3. **Verified** (upgraded here).
+    4. **Verified.**
+  - **Overall: Issue #8 is partially complete**, because criterion 1 is partially verified.
+  - **Phase G is separate.** The integration and merge to `main` is pending and does not change any status above.
+- **Not verified:**
+  - CI for `eb145a9`, `dff3741`, the Phase F changes and this entry;
+  - the interactive viewer window (manual check pending; the student will report it separately);
+  - a mains-power repeat of the AC-8 measurements.
+- **Pending:**
+  - the student's review of this entry;
+  - the manual GUI check;
+  - the commit and push of all uncommitted changes;
+  - CI on that commit, to be recorded;
+  - Phase G: pull request `develop` ← `feature/visualisation-evaluation`, then `main` ← `develop`.
+
+### V-31 — Browser dashboard: `python -m robocoord dashboard` (Issue #8 follow-up, 2026-12-05)
+- **Status:** a visualisation front-end added after V-30, at the student's request (2026-12-05).
+  - **Reference:** the experimental prototype `robocoord-dashboard-experimental` (outside the repository; read only, not modified or copied wholesale).
+  - **Not acceptance evidence:** no acceptance criterion or Issue #8 status changes, and no evidence is re-measured.
+  - **Not done:** no Git or GitHub operation, experiment, training or benchmark rerun.
+- **Design:**
+  - **Server:** standard library only (`http.server` on 127.0.0.1, JSON polling of deltas).
+  - **UI:** dependency-free HTML, CSS and canvas JavaScript.
+  - **Live sessions** use `viz.frames.LiveSession`, the evaluation's composition, and capture the engine's own trace records.
+  - **Replays** use `viz.frames.ReplaySession`.
+  - **One `Timeline`** turns records into the event log, series, trails and counters for both modes. Nothing is simulated in the browser. Architecture and API: `03` §5.9.
+- **Files:**
+  - New: `src/robocoord/dashboard/` (`__init__.py`, `model.py`, `server.py`, `static/index.html`, `static/css/dashboard.css`, `static/js/{api,charts,map,app}.js`); `tests/unit/dashboard/{__init__,test_model}.py`; `tests/integration/test_dashboard_server.py`.
+  - Changed:
+    - `src/robocoord/viz/frames.py`: `LiveSession` also accepts an existing `TraceWriter`; a path or `None` behave as before.
+    - `src/robocoord/cli.py`: the `dashboard` sub-command.
+    - `pyproject.toml`: package data for the static files.
+    - Documentation: `docs/03` (§3.1 row, §5.9, §10), `README.md` and `docs/07` (Issue #8 deliverables row).
+  - **Unchanged:** algorithms, engine, trace format, experiment records, models, `.gitignore`, `.gitattributes`.
+- **Recorded traces:** `results/dashboard/traces/` and `results/dashboard/runs_*.json`, under `results/` (git-ignored).
+- **Validation (local, Windows 11, CPython 3.14.3):**
+  - **Engine agreement:** record-derived counters equal the engine summary in 6 configurations: released, delivered, conflicts by type, planner calls, shield interventions and supervisor changes.
+    - MADQL seed 2 + R+S+D with RRT\*;
+    - IPPO seed 3 + R+S+D + shield, sequential auction;
+    - the Kaggle maze with the reference follower and shield;
+    - `occupied_goal` (10 endpoint-recovery events);
+    - `headon_single_lane` (2 deadlock-resolver events; 0 of 2 delivered, G22's counter-example);
+    - `preemption` with the sequential auction.
+    - Also tested: baseline with the shield on the full level, 80 steps.
+  - **Replay:** a recorded episode replays to identical series, event log, positions and per-robot counters (tested). Its end-of-trace counters equal the live run's and the trace summary.
+  - **Browser** (the in-app browser pane, the author's own check):
+    - live full-level baseline with the shield, to completion: 29 of 29 delivered at t = 201, 2 proposed conflicts, 0 collisions; identical in a backend run with the same seed;
+    - MAPPO seed 3 + R+S+D with RRT\* and the sequential auction, to completion: 29 of 29 at t = 226, 1 supervisor change;
+    - trace replay with seeking and robot selection;
+    - `--replay` start;
+    - the map-events demo: blocked corridor cell shown;
+    - the historical results tab (E5 9 750 and E6 1 760 episodes, read unchanged);
+    - a refused test seed (20 500) reported on the page;
+    - no console errors.
+  - **Overhead** (mains power, full level, seed 10 020, baseline, A\*, 200 steps, 3 interleaved rounds):
+
+    | Path | ms per step |
+    |---|---|
+    | Bare engine | 1.07 |
+    | `LiveSession` frame building (as in the Pygame viewer) | 1.58 |
+    | Dashboard session | 1.68 |
+    | Dashboard with a client polling every 120 ms | 1.67 |
+
+    Polling adds no measurable cost.
+  - **Gates:** `ruff check .` clean; `ruff format --check .` flags only the untracked Kaggle notebook (known); `mypy src/robocoord` no issues in 107 files
+  - **Fast suite:** `pytest -p no:cacheprovider -q -rfs` → **1 531 passed, 1 skipped (POSIX only), 62 deselected, 0 failed** (549 s, 2026-12-05 14:24:35–14:33:47): the 1 520 of V-30 plus the 11 dashboard tests.
+  - **Dashboard tests:** 11, all passing: `tests/unit/dashboard/test_model.py` (7) and `tests/integration/test_dashboard_server.py` (4).
+- **Not verified:**
+  - CI;
+  - Linux and Python 3.12/3.13;
+  - other browsers than the in-app pane;
+  - a manual check by the student (the Pygame window's manual check also remains outstanding).
+- **Limitations:**
+  - A trace replay cannot show reference paths, wall-clock times or the controller and supervisor used, because traces do not store them.
+  - Wall-clock rates measure the dashboard session (engine step plus frame building) on this machine.
+  - "Waiting" is derived: a busy robot that did not move in the step.
+
+### V-32 — Dashboard layer defaults and manual check; final AC-8 and AC-13 audit; Issue #8 reassessment (2026-12-05)
+- **Status:** record of the student's instructions of 2026-12-05 after V-31 (Stage 1: map layers; Stage 2: final audit).
+  - **Not done:** no Git or GitHub operation, benchmark rerun, experiment or training.
+  - **Unchanged:** V-0 to V-31, the raw AC-8 results of runs 1–3, algorithms and acceptance criteria.
+  - **Not CI evidence:** CI has not run on any change recorded here.
+- **Repository state** (read from `.git` without Git):
+  - HEAD `dff3741804124548eec6dc955f75abdd04b818f9` on `feature/visualisation-evaluation`, the same as the remote-tracking ref;
+  - nothing staged; 15 modified tracked files and 23 untracked files (15 new project files and the 8 unrelated untracked files of V-29).
+- **Dashboard map layers (Stage 1):**
+  - **Inspection:** `static/index.html`, `static/js/map.js` and `static/js/app.js`, and `Timeline.trails` in `dashboard/model.py`. Paths and Trails were already independent, purely visual (the server sends both regardless) and bounded (trails: the last 24 steps per robot, recomputed per frame; paths: the current reference path, at most 40 cells).
+  - **Defect:** none in behaviour. Every layer defaulted to on, which cluttered the map.
+  - **Change:**
+    - Paths and Trails now default to off; Tasks, Events and IDs stay on; robots and obstacles are always drawn.
+    - The buttons take their initial state from the renderer.
+    - A guard assertion was added to `tests/integration/test_dashboard_server.py::test_static_ui_and_options`.
+  - **Author's automated browser check** (in-app pane, canvas-hash comparison):
+    - defaults on page load are correct;
+    - each layer changes the map when switched on and restores the exact previous image when switched off;
+    - the layers are independent, and states persist across polls while running, when paused (t unchanged by toggling), after a restart, and in replay;
+    - in replay, Paths draws nothing because traces store no reference paths.
+  - **Student's manual check (2026-12-05):** the student confirmed in the browser that Paths and Trails toggle independently and work as expected. No other dashboard feature is recorded as manually verified by the student.
+  - The Pygame viewer's interactive window remains not manually validated (Issue #8 criterion 1).
+- **AC-8 final audit (no rerun):**
+  - **Raw evidence:** runs 1, 2 and 3 are present and unchanged (`results/complexity/2026-12-05-ac8{,-r2,-r3}/`: `samples.csv`, `summary.json`, `tables.md`). Run 3's summary has its full metadata (times, environment, power state, plan, timer, MADQL and PPO configuration, engine runs, phase durations, analysis).
+  - **Reproducible:** every fit was recomputed from the raw samples of runs 2 and 3 with `tools/complexity/bench.py`'s analysis. The exponents, intervals and per-size sample counts are identical to the stored ones (largest difference 0.0).
+  - **Samples:** run 3 has at least 10 timed calls per size for both PPO series and at least 17 for MADQL.
+  - **Run to run:** runs 2 and 3 differ by at most 0.045 per fitted exponent, within the ±0.05 the research note states.
+  - **Consistency:** the corrected path-monitor and observation-build bounds read the same in `04` §5.2, §8, §9 and §9.1, `05` (AC-8 section), the research note and V-30. One wording alignment in `04` §8: the path channel's constant $O(N L_o)$ term is now named separately, as §9 omits it.
+  - **Row statuses:** every row of `04` §9 is measured, or marked not testable with its reason (RRT\* under U).
+  - **AC-8 stays Verified**, with the V-30 caveats: time scaling only, secondary parameters not varied, battery power, fits are not bounds.
+- **AC-13 final audit:**
+  - **Statuses:** all 46 entries of `02` §12 start with an allowed status (Guaranteed, Conditional, Not claimed). The G3, G19 and G42 corrections of V-30 are in place.
+  - **Proof wording:** the only "proved" in §12 refers to a cited published result (G7).
+  - **Cited tests:** the tests cited by G5 and G36–G46 were read. Four evidence labels said more than their tests check, and now distinguish construction from testing:
+    - G40: *example tests* (the general statement rests on the construction; X-11 on 318 random queries);
+    - G43: *example tests*;
+    - G44: the articulation-point routine is property-tested against brute force, but the K3 exclusion itself is not tested and rests on the construction;
+    - G45: "`stay` is never masked" is an example test (`tests/integration/test_marl_env.py::test_dict_api_and_masks`); the masked-selection property tests set `stay` unmasked themselves and assume it.
+  - **`04` labels aligned with §12:** §4.2 (the $(k-1)/(k+1)$ ratio) and §5.3 (the collision property) say "Conditional (model §12 G17 / G19)" instead of "Guaranteed under the assumptions".
+  - **AC-13 stays Verified:** no missing guarantee and no wrong status was found. The caveat stands: a keyword-based self-review, not a formal proof.
+- **Correction of a stale statement:**
+  - **Stale claim:** V-30, `01` §9.1 (AC-10) and `07` (Issue #8 criterion 4) say that `src/` is unchanged since `d2b0770`, so the long suite there still applies. That was true at V-30, but the dashboard (V-31) changed `src/` (`viz/frames.py`, `cli.py`, the new `dashboard/` package).
+  - **Rerun:** the long suite was therefore run again on the current working tree (below), and `01` and `07` cite this run. V-30 is kept as written.
+- **Tests and gates (local, Windows 11, CPython 3.14.3, the project `.venv`):**
+  - `ruff check .`: clean.
+  - `ruff format --check .`: only the untracked Kaggle notebook (known).
+  - `mypy src/robocoord`: no issues in 107 files.
+  - `node --check` on the four dashboard scripts: clean.
+  - **Fast suite:** **1 531 passed, 1 skipped (POSIX only), 62 deselected, 0 failed** (2026-12-05 15:00:19–15:15:07; started before the documentation edits of this entry, which no test reads).
+  - **Long suite:** `pytest -m "slow or training or e2e"` → **62 passed, 1 532 deselected, 0 failed** (512 s, 2026-12-05 15:15:17–15:23:52; current working tree, including the dashboard).
+  - **Not run:** CI, Linux, Python 3.12/3.13, mypy without the `viz` extra.
+- **Statuses:**
+  - **Project acceptance criteria:** 13 verified, 0 partially verified, 0 not verified (unchanged).
+  - **Issue #8 criteria:**
+    1. **Partially verified**, unchanged: NFR-PERF-2 not unconditionally met on mains power (294/296), and the Pygame viewer's interactive window not manually validated.
+    2. **Verified.**
+    3. **Verified.**
+    4. **Verified:** documentation complete; fast and long suites pass on the current tree, recorded here. CI on the final commit is still to run.
+  - **Overall:** Issue #8 is **partially complete**.
+- **Remaining before Issue #8 can be marked complete:**
+  1. Criterion 1: NFR-PERF-2 on mains power (open by the student's Gate 2 decision (c)) and the manual check of the Pygame viewer window.
+  2. CI on the final commit, recorded.
+  3. Phase G: the merge to `main` (separate from the criteria).

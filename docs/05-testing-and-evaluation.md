@@ -4,7 +4,7 @@
 |---|---|
 | Document role | **Source of truth for how correctness is verified (tests) and how performance is measured (experiments)**, plus the results register. Per-algorithm test lists live in `04-algorithms.md` and are binding. This document defines the framework, cross-cutting tests, experiment protocol, budgets and statistics. |
 | Results of test runs | `verification-log.md` |
-| Status | Revision 2 (Issue #1). Results register updated with E1 and E2 (Issue #3), E3, the Issue #4 non-learned system comparison (stored as `e5_*`) and NFR-PERF-1 (Issue #4), and with E4 (MADQL part) and the Issue #5 development comparison on validation block B (Issue #5). |
+| Status | Revision 2 (Issue #1). Results register updated with E1 and E2 (Issue #3), E3, the Issue #4 non-learned system comparison (stored as `e5_*`) and NFR-PERF-1 (Issue #4), and with E4 (MADQL part) and the Issue #5 development comparison on validation block B (Issue #5). *Updated in Issue #8 Phase F:* the register also holds E4 (PPO part), the reward ablation and the Issue #6 development comparison (Issue #6); E1-maze and E7 (Issue #7); E5, E6 and NFR-PERF-2 (Issue #8). Issue 6A is summarised by pointer, and the hypothesis outcomes are consolidated in §B.7. |
 
 ---
 
@@ -74,7 +74,7 @@ pytest markers: `slow`, `training`, `e2e`.
 | X-6 | **Metric correctness** on hand-computed episodes: flow times (overall, per level, weighted), right-censored waiting tails, path efficiency, blocked moves, conflict counts per type, and **event-set counterfactual metrics** (avoided / introduced / persisted, matched on step, type and entity pair) | #2 (conflicts), #4 (tasks) |
 | X-7 | **Checkpoint round-trip**: save → load → identical actions on fixed observations. Committed checkpoints contain inference-only weights, and the sidecar metadata is complete (ADR-9) | #5, #6 |
 | X-8 | **Kaggle pipeline** on small *synthetic* fixtures in each dataset's real schema; manifest reproducibility; fidelity checks (`06` §4.7) | #7 |
-| X-9 | **Viewer smoke test** headless (`SDL_VIDEODRIVER=dummy`), live and replay | #8 |
+| X-9 | **Viewer smoke test** headless (`SDL_VIDEODRIVER=dummy`), live and replay. *Implemented in Issue #8 (`tests/unit/viz/`): live and replayed frames identical, overlays included; every demo-set scenario live with rendering and replayed (maze and NYC skipped without local data, learned controllers without local checkpoints); every startup error exits 2 without a traceback; test seeds refused; occupied-goal outcomes; benchmark plumbing* | #8 |
 | X-10 | **Reference-follower identities**: $N^{\text{avoided}} = N^{\text{introduced}} = 0$, and its conflict set equals $\mathcal{K}^{\text{ref}}$ at every step | #4 |
 | X-11 | **Planner policy consistency**: A\* and RRT\* (generous budget) return identical `status` and `degraded` on ≥ 300 random queries with obstacles on and near goals and chokepoints, and with empty sensed sets | #3 |
 | X-12 | **Path monitor**: triggers T1–T6 fire exactly when specified, rejoin advances without replanning, the goal is never added to the stall block list, trigger attribution is recorded; adherence metrics match hand computation | #3, #4 |
@@ -85,7 +85,7 @@ pytest markers: `slow`, `training`, `e2e`.
 | Gate | Command | Requirement | Where |
 |---|---|---|---|
 | Lint, format | `ruff check .`; `ruff format --check .` | No findings | Local + CI |
-| Types | `mypy src/robocoord` | No errors (strict on `core`, `planning`, `allocation`) | Local + CI |
+| Types | `mypy src/robocoord`; CI runs `mypy` twice, with the `viz` extra installed and again after uninstalling pygame-ce (`03` §3.3) | No errors (strict on `core`, `planning`, `allocation`) | Local + CI |
 | Fast tests | `pytest` | All pass on Python 3.12, 3.13, 3.14 (Linux) and 3.14 (Windows) | Local + CI matrix |
 | Long tests | `pytest -m "slow or training or e2e"` | All pass before an issue is closed | Local |
 | Coverage | `pytest --cov=robocoord --cov-report=term-missing` | Targets: ≥ 90 % lines in `core`, `sim`, `planning`, `allocation`; ≥ 80 % overall. Targets, not goals to be gamed. | Local |
@@ -170,8 +170,8 @@ pytest markers: `slow`, `training`, `e2e`.
 | **E2** Replanning | How costly and effective is reactive replanning? | Planner {A\*, RRT\*} × obstacles $K$ ∈ {0, 4, 8, 16} × map-event rate {0, low} × team {1 robot, 4 robots (reference follower)} × 20 seeds = 640 episodes | replans by trigger, status mix incl. `degraded`, planning latency, success, executed vs reference length | #3 |
 | **E3** Allocation | Is the auction optimal and how does it scale? What do weighted priority, aging and hysteresis change? | **E3a** (algorithmic): $k$ ∈ {5, 10, 20, 50, 100, 200, 400} × $C$ ∈ {10², 10⁴} × 20 matrices × {auction ε-scaling, auction fixed ε, sequential, Hungarian} = 1 120 solves. **E3b** (in simulation, paired): scarce-robot suite (N = 4, 3 priority levels, high arrival rate) × variants {default, κ = 0, α = 0, h = 0} × 30 seeds, A\* + baseline = 120 episodes. | E3a: optimality ratio, cardinality, bids, time, exponent. E3b: $F_w$, $\bar F^{(\pi)}$ per level, mean flow, travel per task, waiting-time tails per level (max, p95, censored count), reassignments | #4 |
 | **E4** Learning | How do MADQL and PPO (MAPPO / IPPO) compare in learning? What do the reward weights change? | MADQL × 3 seeds, MAPPO × 3 seeds (target 5 each), IPPO × ≥ 1 seed (target 3). Reward ablation $\beta$ ∈ {0, 0.3, 1} and $c_{\text{rr}}$ ∈ {0.5, 2} on MAPPO × 2 seeds (*Issue #6 ran Option C instead, approved D3: ζ = 0, β = 0, $c_{\text{rr}}$ = 0.5 and $c_{\text{rr}}$ = 2, one change at a time, MAPPO × 2 seeds; see the E4 reward-ablation section*). Same environment-step budget per run, fixed in Issue #5 from measured throughput. In Issues #5 and #6 each final policy is evaluated on validation block B (80 seeds); the official test-seed evaluation of the final policies belongs to E5/E6 in Issue #8. | curves (return, completion, conflicts per 100 robot-steps) vs steps and wall time; steps-to-threshold; seed variability; memory | #5, #6 |
-| **E5** Full system | Which planner × controller × allocator combination performs best in static vs dynamic settings? Do learned controllers avoid or introduce conflicts relative to the reference? | Planner {A\*, RRT\*} × controller {reference, baseline, MADQL, PPO} × allocator {auction, sequential} × dynamics {static, moving obstacles, full (+ map events + arrivals)} × 50 test seeds. Each of ≥ 3 trained policies evaluated separately: 1 200 non-learned + 3 600 learned = 4 800 episodes. Shield ablation: {off, predictive} × learned controllers × full dynamics × A\* × auction × 50 seeds × 3 policies = 600. *Terminology: the non-learned runs of Project Issue #4 (GitHub issue #8) are the Issue #4 system comparison, not E5 (see the Issue #4 system comparison section below). Issues #5 and #6 report development comparisons on validation block B. E5 is run only in Issue #8.* | all model §9 metrics: completion, flow times, conflicts per type, avoided / introduced / persisted, adherence, deviation rate, replans by trigger, shield interventions, compute per step | #8 — plan numbering |
-| **E6** Scalability | How do runtime and quality scale with team size, task load, map size and density? Do policies generalise to larger teams? | **One-factor-at-a-time around a centre point** (N = 8, tasks = 2N, 32×32, density 15 %, moving obstacles): N ∈ {2, 4, 8, 16, 32}; tasks/N ∈ {1, 2, 4}; size ∈ {16, 32, 64}; density ∈ {0, 15, 30} % → 11 distinct cells. Plus a **2-factor grid** N ∈ {4, 16, 32} × size ∈ {16, 32, 64} (9 cells; overlaps reused). Controllers {baseline, MADQL, PPO}, using for each learned algorithm the training seed with **median validation score** (fixed before testing). Planner A\* everywhere; RRT\* additionally on the N-sweep. 20 test seeds per cell. ≈ 1 500 episodes; cap 10 min/episode. Infeasible cells (too few free cells for N robots) are rejected by validation and listed. | step-time breakdown (planning / allocation / inference / arbitration), quality metrics vs each factor, empirical exponents | #8 |
+| **E5** Full system | Which planner × controller × allocator combination performs best in static vs dynamic settings? Do learned controllers avoid or introduce conflicts relative to the reference? | Planner {A\*, RRT\*} × controller {reference, baseline, MADQL, PPO} × allocator {auction, sequential} × dynamics {static, moving obstacles, full (+ map events + arrivals)} × 50 test seeds. Each of ≥ 3 trained policies evaluated separately: 1 200 non-learned + 3 600 learned = 4 800 episodes. Shield ablation: {off, predictive} × learned controllers × full dynamics × A\* × auction × 50 seeds × 3 policies = 600. *Superseded plan (historical): executed per protocol Revision 4 §3 as **9 750** episodes (1 200 rule-based + 5 400 learned OFF + 2 700 R+S+D + 450 predictive shield; the shield's off arm reuses E5-OFF episodes); see the E5 results section.* *Terminology: the non-learned runs of Project Issue #4 (GitHub issue #8) are the Issue #4 system comparison, not E5 (see the Issue #4 system comparison section below). Issues #5 and #6 report development comparisons on validation block B. E5 is run only in Issue #8.* | all model §9 metrics: completion, flow times, conflicts per type, avoided / introduced / persisted, adherence, deviation rate, replans by trigger, shield interventions, compute per step | #8 — plan numbering |
+| **E6** Scalability | How do runtime and quality scale with team size, task load, map size and density? Do policies generalise to larger teams? | **One-factor-at-a-time around a centre point** (N = 8, tasks = 2N, 32×32, density 15 %, moving obstacles): N ∈ {2, 4, 8, 16, 32}; tasks/N ∈ {1, 2, 4}; size ∈ {16, 32, 64}; density ∈ {0, 15, 30} % → 11 distinct cells. Plus a **2-factor grid** N ∈ {4, 16, 32} × size ∈ {16, 32, 64} (9 cells; overlaps reused). Controllers {baseline, MADQL, PPO}, using for each learned algorithm the training seed with **median validation score** (fixed before testing). Planner A\* everywhere; RRT\* additionally on the N-sweep. 20 test seeds per cell. ≈ 1 500 episodes; cap 10 min/episode. *Superseded plan (historical): executed per protocol Revision 4 §3 as **1 760** episodes in 17 cells, with the learned controllers in R+S+D (A4); see the E6 results section.* Infeasible cells (too few free cells for N robots) are rejected by validation and listed. | step-time breakdown (planning / allocation / inference / arbitration), quality metrics vs each factor, empirical exponents | #8 |
 | **E7** Data-driven | Do conclusions hold on Kaggle-derived scenarios, out of distribution for training? | Scenario family {synthetic, NYC-derived (K2), maze maps (K3)} × {reference follower, baseline, MADQL seed 2 OFF and R+S+D, MAPPO seed 3 OFF and R+S+D} × A\* × auction × 50 test seeds (20 300–20 349) = **900 episodes** (protocol Revision 4 §9, A13; Olist dropped, A10) | as E5, plus generator fidelity checks | #7 |
 
 Total planned simulation budget is about 10 000 episodes plus about 13 000 planner queries and 1 120 assignment solves. This is feasible on one CPU over several days of background runs. Exact wall-clock budgets are set once throughput is measured in Issues #3–#5.
@@ -204,9 +204,11 @@ Filled only from executed experiments. Status: *not run*, *running*, *complete* 
 | Issue #6 development comparison (validation block B; not E5) | complete, each experiment run once (Issue #6, 2026-11-20) | `python -m robocoord.marl.study {matched-baseline,ppo,ablation,shield,stochastic,analyse}` with the selected checkpoints | `results/dev6/` (local, git-ignored); historical `results/dev5/comparison/` read only | 15 360 new episodes plus the Issue #5 records. **PPO completion** 0.982–0.992 (A\*) and 0.983–0.995 (RRT\*): +0.40 / +0.30 over MADQL and +0.08 over the reference follower; level with the matched baseline (resolver off) on A\* and −0.007 to −0.010 on RRT\*; −0.012 against the original baseline (resolver on, A\*). PPO proposes more conflicts than both baselines, mostly from MAPPO's two earliest selected checkpoints (robot–obstacle), which the predictive shield removes. Stochastic execution raises completion for every policy (MADQL to 0.89–0.92). 0 physical collisions. Section below. |
 | Issue #4 system comparison (non-learned; not E5) | Project Issue #4 = GitHub issue #8, 2026-11-18; MADQL/PPO and the shield ablation are not part of it | `configs/experiments/e5_prelim.toml` (baseline), `e5_prelim_reference.toml` (reference follower) | `results/experiments/e5_prelim/`, `e5_prelim_reference/`, `e5_prelim_comparison.md` (local, git-ignored) | 1 200 paired episodes without endpoint recovery (controller × planner × allocator × dynamics × 50 test seeds), plus 1 200 further episodes with endpoint recovery (`e5_recovery*.toml`): **2 400 runs in total**.<br>**Baseline:** pooled completion 0.9921 (91 of 11 488 tasks undelivered; 83 of 600 episodes incomplete), 0 RR conflicts, 0 physical collisions. 89 of the 91 undelivered tasks are permanent blockages: an obstacle or an idle robot on the goal.<br>**Reference follower:** pooled 0.8819 (404 of 600 episodes incomplete), 15–25 proposed conflicts per 100 robot-steps, dominated by contests on free cells.<br>**With endpoint recovery** (`e5_recovery*.toml`, same seeds, paired): baseline 0.9993 (8 of 600 incomplete; 6 tasks on never-leaving patrol obstacles, reported as exhausted), reference 0.8881 (384 incomplete). Section below. |
 | NFR-PERF-1 (**A\*** requirement) | measured; before optimisation **not met** as a per-step bound; after O1/O2 + symmetric reuse **met for workload R** on AC power on this machine, in the original benchmark and in an independent Windows verification. RRT\* is outside the requirement and still 23–34 % of its workload-F steps exceed 20 ms | `python -m robocoord.experiments.perf --out <new dir> --workload R --impl legacy,fast` (paired); `--legacy` for the original workload | `results/perf/`, `results/perf_r2/` (before); `results/perf_r3_R/` (intermediate, battery); `results/perf_r4/` (original implementation benchmark); `results/perf_verify/` (independent Windows verification). All local, git-ignored | Before: 21–29 of ≈ 2 800 steps per run ≥ 20 ms (first and map-event steps). Original benchmark, workload R: max 9.53 ms (legacy 33.7–35.6 ms; 40 exceedances → 0). Independent verification, workload R: max 10.56 ms, 0 exceedances (legacy 40). Full workload F, A\*: max 15.43 ms, 0 exceedances. Battery run (intermediate): 3 of 40 first steps ≥ 20 ms. Section below. |
-| E5 | Issue #8 (not part of Issue #7); status recorded with Issue #8 | — | — | — |
-| E6 | Issue #8 (not part of Issue #7); status recorded with Issue #8 | — | — | — |
+| NFR-PERF-2 (viewer ≥ 10 steps/s) | measured twice (Issue #8), approved criterion: episode-mean rate ≥ 10 steps/s with one full render per step. **Battery power** (2026-12-03): **met in 296 of 296 runs**. **Mains power** (2026-12-04; Phase E verification task 7, an additional robustness measurement — the requirement does not name a power state; *not* experiment E7): **met in 294 of 296 runs**; MADQL + RRT\* on the full-dynamics level fell below the threshold at **8.06** (auction) and **8.84** (sequential) steps/s. **Not unconditionally met:** this configuration is at the threshold in both runs, and the cause and repeatability of the mains-power run's slowdown are inconclusive. Issue #8 criterion 1: **partially verified** | `python -m robocoord.viz.bench --out <dir>` (`viz/bench.py`, unchanged between the runs): 8 demo scenarios (`configs/demo/demo_set.toml`) × 37 configurations (20 planner × allocator × controller, 12 R+S+D, 5 predictive shield); median policies MADQL s2, MAPPO s3, IPPO s3; one process, headless, off-screen 1 200 × 820 surface; each measured step = simulation step + full render (screen copy and window events excluded) | `results/viz_bench/2026-12-03/` (battery; `records.jsonl` SHA-256 `89add14cb7124a0c…`) and `results/viz_bench/2026-12-04-ac/` (mains; `records.jsonl` SHA-256 `189bf2c148de392818e0cbd2a47825dd7d9cdb139a174e902c6690a7114fc89a`); each with `env.json` and `summary.md`; local, git-ignored | Each run: 296 runs, 0 skipped, 0 errors, 0 capped, every episode to its end (53 825 measured steps); all 296 episodes have identical outcomes in both runs. Battery: slowest MADQL + RRT\* on full-dynamics 10.3 (auction) and 10.4 (sequential); 2 082 steps (3.9 %) over 100 ms. Mains: the same two configurations at 8.06 and 8.84; 2 507 steps (4.7 %) over 100 ms; most runs after the first demo were slower than on battery. Lowest per planner × controller (battery → mains): A\* 142–161 → 106–177; RRT\* baseline 27.7 → 23.1, reference 27.6 → 22.6, MAPPO 19.3 → 15.1, IPPO 18.8 → 10.5, MADQL 10.3 → 8.1. Section below; V-25, V-28. |
+| E5 | complete (run 2026-11-30 19:20–23:08; current analysis v2, 2026-12-01); interpretation and the H4/H6 answers in the E5 results section and §B.7 (Issue #8 Phase F) | task list `final_tasks.e5_tasks()` run by `robocoord.experiments.final_eval` (protocol Revision 4 §3, §6: seeds 20 500–20 549); the exact command line, environment and code version were **not recorded** (no `run_metadata.json`; V-26) | records `results/final/e5/records.jsonl` (local, git-ignored; 9 750 records, SHA-256 `ed80063a…`, `records.sha256` tracked); **tracked (Issue #8 Phase C):** `results/final/e5/analysis/{analysis.json,tables.md}`, `ANALYSIS_VERSIONS.md`, `figures/` (4 SVG, 3 CSV, `SOURCES.md`) | 9 750 episodes = 1 200 rule-based OFF + 5 400 learned OFF + 2 700 R+S+D (A\*) + 450 predictive shield; all `ok` (0 timeouts, 0 errors), 0 missing or duplicate tasks, 0 pairing errors, 0 physical collisions. Analysis v2: test seed as the statistical unit (`ANALYSIS_VERSIONS.md`). Reproduced on 2026-12-03 (analysis byte-identical; figures identical up to process-dependent SVG clip-path ids; 11 sampled episodes identical): V-26. |
+| E6 | complete (run 2026-12-01 00:07–00:33; current analysis v2, 2026-12-01); descriptive only; interpretation in the E6 results section (Issue #8 Phase F) | task list `final_tasks.e6_tasks()` with the E6 cell generators `final_tasks.e6_dists()`, run by `robocoord.experiments.final_eval` (protocol Revision 4 §3, §6: seeds 20 400–20 419); command line, environment and code version **not recorded** (V-26) | records `results/final/e6/records.jsonl` (local, git-ignored; 1 760 records, SHA-256 `c9809b47…`, `records.sha256` tracked); **tracked (Issue #8 Phase C):** `results/final/e6/analysis/{analysis.json,tables.md}`, `ANALYSIS_VERSIONS.md`, `figures/` (3 SVG, 2 CSV, `SOURCES.md`) | 1 760 episodes over 17 cells (one-factor sweeps around N = 8, 32 × 32, 15 %, 2 tasks/robot, plus the N × size grid); controllers baseline and the median policies in R+S+D; A\* everywhere, RRT\* on the N-sweep; all `ok`, 0 missing or duplicate tasks, 0 pairing errors, 0 physical collisions. Reproduced on 2026-12-03 (analysis byte-identical; figures identical up to SVG clip-path ids; 4 sampled episodes identical): V-26. |
 | E7 | complete (Issue #7; run and analysed 2026-12-01) | `python -m robocoord.experiments.final_eval run E7 --out results/final/e7 --workers 10 --authorized-campaign` (protocol Revision 4 §9) | `results/final/e7/` (local, git-ignored; 900 records, SHA-256 `8d049e5b…`) | 3 families × 6 arms × 50 test seeds. **Synthetic and NYC** reproduce the E5 pattern: MAPPO OFF is level with the baseline in completion, MADQL OFF is far below, and the learned policies propose ≤ 0.7 % of the reference follower's conflicts. **Maze:** the signs hold, but MAPPO OFF falls below the baseline (Δ −0.250, Holm p 3.3e-09) and MADQL OFF collapses (completion 0.091). **R+S+D** raises MADQL's completion in every family, and MAPPO's in the maze family (+0.175). Details: `docs/research/2026-12-01-e7-results.md`. |
+| AC-8 scaling | complete (Issue #8, 2026-12-05; acceptance criterion AC-8, not an experiment of B.4) | `python tools/complexity/bench.py --out results/complexity/2026-12-05-ac8-r3` | `results/complexity/2026-12-05-ac8-r3/` (local, git-ignored; runs 1 and 2 kept as preliminary) | Measured scaling for the 11 rows of `04` §9 that had none or one size; every fitted exponent consistent with its bound, two bounds corrected to the implementation (path monitor, observation build). Section below; `docs/research/2026-12-05-ac8-complexity-scaling.md` |
 
 Detailed result sections (tables, figures, interpretation, threats to validity) are appended below this register as experiments complete.
 
@@ -684,6 +686,63 @@ The student ran the same command independently on Windows 11 (build 26300) with 
 - **Behaviour is identical:** the state digests match at every step in all four configurations. Fast deliveries are 160/160, 159/160, 160/160 and 160/160, the same as legacy, with 0 physical collisions.
 - **Reading.** This run also meets the strict per-step bound for R, with a fast maximum of 10.56 ms, about 1.9× below the limit. The two runs on this machine agree on the conclusion, but not on the tail: the fast p99 in this run is up to 1.6× the original run's, and the maxima differ by about 1 ms. One run on one machine is therefore evidence, not a guarantee. The bound is established here for workload R on AC power on this Windows machine. It is not established on battery, on other hardware, or for RRT\*.
 
+### NFR-PERF-2 — Viewer step rate (Issue #8; mains-power re-measurement = Phase E verification task 7)
+
+*Label note: "task 7" is the seventh Phase E verification task of Issue #8. It is not experiment E7 (Issue #7, `results/final/e7/`).*
+
+- **Requirement and criterion.** `01` NFR-PERF-2: "Interactive visualisation runs at ≥ 10 simulation steps/s for the demo scenarios." Issue #8 criterion 1 (`07`): every demo scenario with every algorithm combination at ≥ 10 steps/s. Approved criterion (Issue #8 Phase B, Q1): per run, episode-mean rate = steps / Σ(step + render time) ≥ 10 steps/s. Neither `01` nor `07` names a power state; the mains-power run is an additional robustness measurement, not a different requirement.
+- **What is timed** (`viz/bench.py`, unchanged between the runs): per step `Viewer.step()` (one simulation step) plus `Viewer.render()` (one full off-screen render), with `time.perf_counter()`. Not timed: building the viewer and loading the policy, the first render, the completion check, the cap check, closing the session. `rate = steps / total_s` and `meets_target = rate ≥ 10`; recomputed for all 592 records, 0 inconsistencies.
+
+| run | time | power (`env.json`) | output | `records.jsonl` SHA-256 | runs ≥ 10 steps/s | below |
+|---|---|---|---|---|---|---|
+| battery | 2026-12-03 22:43:43–23:01:07 | `ac_power` false | `results/viz_bench/2026-12-03/` | `89add14cb7124a0cb2b914c52d8411b1c7f57457ecf3a4b2cef8c126294b1c3c` | **296 / 296** | 0 |
+| mains | 2026-12-04 16:58:06–17:17:37 | `ac_power` true | `results/viz_bench/2026-12-04-ac/` | `189bf2c148de392818e0cbd2a47825dd7d9cdb139a174e902c6690a7114fc89a` | **294 / 296** | 2 |
+
+Both runs: 296 runs, 0 skipped, 0 errors, 0 capped, 53 825 measured steps. Both directories are local and git-ignored, and are kept unchanged.
+
+**Runs below the threshold (mains power), with the same configuration on battery** (400 steps each; budget at 10 steps/s = 40.0 s):
+
+| configuration | power | rate (steps/s) | total | median step | p95 | max | steps > 100 ms |
+|---|---|---|---|---|---|---|---|
+| MADQL (seed 2) + RRT\* + auction, full-dynamics | battery | 10.29 | 38.88 s | 95.9 ms | 176.2 ms | 295.3 ms | 196 |
+| | **mains** | **8.06** | 49.62 s | 122.2 ms | 220.1 ms | 370.6 ms | 239 |
+| MADQL (seed 2) + RRT\* + sequential, full-dynamics | battery | 10.41 | 38.41 s | 88.8 ms | 181.0 ms | 308.5 ms | 190 |
+| | **mains** | **8.84** | 45.25 s | 109.9 ms | 215.4 ms | 315.6 ms | 215 |
+
+Closest passing runs on mains power: IPPO + RRT\* + R+S+D on dynamic-obstacles 10.51 (battery 18.75); MADQL + RRT\* + R+S+D on full-dynamics 10.86 (14.56); MADQL + RRT\* on NYC 11.00 (11.24).
+
+**Confirmed facts (from the code and the two record files):**
+- The benchmark code reads the power state only to write `ac_power` into `env.json`; no branch depends on it. The headless benchmark path has no sleep or frame-rate limit (the 60 FPS clock belongs only to the interactive window loop), and no wall-clock planning or allocation budget is set in the viewer path. The only cap, 900 s per run, was not reached in either run.
+- `env.json` is identical in both runs apart from `ac_power` (CPython 3.14.3, Windows 11 build 26300, NumPy 2.4.6, pygame-ce 2.5.8, SDL 2.32.10 with the dummy video driver, torch 2.15.0+cpu with 10 threads, 12 logical CPUs).
+- The 296 configurations ran in the same order, and **all 296 episodes have identical outcomes** in both runs (status, steps, final time step, completion, deliveries, releases, scenario and policy seeds). Only the timings differ.
+- MADQL + RRT\* on full-dynamics needs about 90–120 ms per step in both runs. Its best observed margin is about 3 % (38.4–38.9 s against the 40.0 s budget, on battery).
+- **Execution-order pattern in the mains-power run** (ratio of total measured time mains / battery; > 1 = slower on mains):
+
+| demo (run order) | cumulative mains time | ratio | runs slower on mains |
+|---|---|---|---|
+| static | 117 s | 0.946 | 3 / 37 |
+| dynamic-obstacles | 273 s | 1.050 | 16 / 37 |
+| full-dynamics | 592 s | 1.209 | 36 / 37 |
+| priority-conflict | 603 s | 1.196 | 31 / 37 |
+| map-events | 627 s | 1.196 | 32 / 37 |
+| occupied-goal | 651 s | 1.088 | 22 / 37 |
+| maze | 916 s | 1.104 | 31 / 37 |
+| nyc | 1 155 s | 1.190 | 34 / 37 |
+
+  In the first 37 runs the median per-run ratio was 0.917; in the remaining 259 it was 1.095, with 202 of them slower on mains. The correlation between run position and the per-run log ratio is +0.32. Total measured time was 1 155 s on mains against 1 028 s on battery. The slowdown is not specific to the two failing configurations: summed over all demos, the RRT\* groups were 9–18 % slower on mains, and MADQL + RRT\* itself was faster on mains on the first two demos.
+- Observed outside the benchmark around the mains-power run: AC connected, battery 9 % and battery saver off just before the start; battery 24 % and charging at the end; Windows power plan Balanced.
+
+**Not collected (for either run):** CPU frequency over time, temperatures or thermal throttling, background processes, a per-step timeline, and the battery level and battery-saver state during the battery run. Run-to-run variability under identical conditions was never measured: no configuration was repeated under the same conditions.
+
+**Untested hypotheses (none supported by recorded data):** power limiting while charging from a low battery level; heat building up under sustained load (the slowdown appears after about 2–4 minutes); background activity; different scheduling of torch's 10 threads across the CPU's two core types. AC power as such is not established as a cause: in the NFR-PERF-1 measurements on this machine the battery run was the slower one.
+
+**Reading.**
+- The formal criterion was met in the battery run (296/296) and missed by two configurations in the mains-power run (294/296). NFR-PERF-2 is therefore **not unconditionally met** on this machine.
+- MADQL + RRT\* on full-dynamics is a reproducible hotspot at the threshold. Its margin (about 3 %) is smaller than the difference between the two runs (10–20 % after the first demo), so whether it passes depends on the machine's state.
+- The cause and the repeatability of the mains-power run's slowdown are **inconclusive**.
+- Issue #8 criterion 1 is **partially verified**: met for 294 of 296 demo × configuration runs in the mains-power measurement and for all 296 on battery.
+- Nothing was tuned for the target; no further benchmark run was made (decision 2026-12-04).
+
 ### E4 (MADQL part) — Training with A\* (Issue #5, complete; MAPPO and IPPO follow in Issue #6)
 
 - **Config:** `configs/training/madql.toml` (1 000 000 environment steps per run; sampler seed 0). Run seeds 1, 2 and 3 are passed with `--seed`. **Raw data:** `results/training/madql_seed{1,2,3}/`. Each directory holds `config.json`, `train_log.jsonl`, `validation.jsonl`, `checkpoints/`, `best.pt` with its `best.json` sidecar, and `summary.json`; the stdout of each run is in `results/training/madql_seed{1,2,3}.log`. All local and git-ignored; no checkpoint is committed (ADR-9).
@@ -1030,3 +1089,202 @@ Per-policy rows with Wilcoxon and Holm p-values and r, the remaining pairs and t
 - PPO proposes more conflicts than either baseline, though far fewer than the reference follower. For MAPPO this comes mostly from early selected checkpoints with many robot–obstacle conflicts, which the predictive shield removes.
 - The Option C reward ablation shows no effect of ζ, β or $c_{\text{rr}}$ on completion; its return and conflict differences are confounded with the selected training step.
 - The completion-first selection rule loses discriminating power once completion saturates; whether to change it (for example a tolerance band on completion before comparing return) is a decision for the student and is **not** made here. RRT\* in training (V-17, borderline) is likewise left to the student.
+
+### Issue 6A — post-Issue-6 research workstream (summary by pointer; validation data, NOT E5)
+
+*Issue 6A is a workstream within Issue #6 (closure 2026-11-23), not a separate GitHub issue. Its results come from development blocks B, C, D and S and the held-out validation Block V, not from the test seeds. The authoritative report is `docs/research/2026-11-23-issue-6a-closure.md`, with the phase reports beside it; its raw results are local and git-ignored (`results/dev6a/`). Phase E neither re-ran nor re-verified them. The only test-seed replication is E5 family F1 below, with A\* only.*
+
+| Item | Outcome (closure report §1–§3) |
+|---|---|
+| Execution Supervisor R+S+D (Phase 3; `02` §3.1, `04` §5.7) | **Confirmed on held-out Block V** (Phase 6 H-L2 go with A\* and RRT\*): A\* completion MADQL 0.620 → 0.996, IPPO +0.014, MAPPO +0.011; no robot–obstacle increase rejected. Forward configuration; library default `off` |
+| Integrated Issue 6A system vs the Issue #6 system | Confirmed (Phase 6 H-L12 go with both planners) |
+| MADQL-v2 n3 (Phase 4) | **Not confirmed:** H-v2 rejected in FA and FR by the pre-registered robot–obstacle veto; NA adopt. The historical MADQL stays the forward MADQL |
+| P1 replanning repair (Phase 1) | Rejected; optional, off |
+| P2 RRT\* budget control (Phase 2) | Inconclusive for the learned policies; optional, off (full 1 000-iteration RRT\*) |
+| P3 A\* optimisation (Phase 5) | Not pursued (no bottleneck found) |
+| PPO checkpoint picks | The frozen SCB-C v5 selector's picks are the forward PPO policies (Block D H-L1: fewer conflicts for MAPPO seeds 1–3, no completion loss detected). The completion-first selection rule of the Issue #6 trainer itself was not revised (V-24) |
+| D12 checkpoint backups | Not satisfied; waived by the owner (Deviation W1) |
+
+Phase 6: 22 080 episodes on Block V (seeds 14 000–14 199; RRT\* subset 14 000–14 059), 0 errors, 0 collisions, 0 invalid moves. Every number in this table is quoted from the closure report.
+
+### E5 — Full system on the test seeds (Issue #8, complete; current analysis v2)
+
+*Experiment E5, not a Phase E verification task. The numbers below are quoted from the v2 analysis `results/final/e5/analysis/tables.md` (tracked; machine-readable `analysis.json`), section by section. The v1 episode-level analysis (`analysis_v1_episode_level/`, `figures_v1/`) is **superseded** and kept only for traceability (`results/final/e5/ANALYSIS_VERSIONS.md`). Figures: `results/final/e5/figures/`.*
+
+**Design as executed** (protocol Revision 4 §2–§6, which supersedes the §B.4 plan):
+- Test seeds 20 500–20 549 (50); planner {A\*, RRT\*} × allocator {auction, sequential} × dynamics {static, obstacles, full}.
+- Policies: MADQL (historical, run seeds 1–3), MAPPO and IPPO (SCB-C v5 picks, run seeds 1–3).
+- Arms:
+  - *rule-based OFF:* the baseline (resolver on) and the reference follower (resolver off);
+  - *learned OFF:* resolver and supervisor off;
+  - *R+S+D:* supervisor R+S plus resolver, A\* only;
+  - *predictive shield:* full level, A\*, auction.
+- **9 750 episodes:** 1 200 rule-based + 5 400 learned OFF + 2 700 R+S+D + 450 shield. The shield's off arm reuses the 450 matching E5-OFF episodes.
+
+**Integrity (measured, §1):** all 9 750 records `ok`; 0 duplicates, 0 missing tasks, 0 pairing errors, 0 physical collisions. Records SHA-256 `ed80063a…` (`records.sha256`). The analysis was reproduced byte-for-byte on 2026-12-03 (V-26) and in Phase E task E5 (V-28).
+
+**Statistics (§B.3 as applied in v2):**
+- the test seed is the unit: cluster bootstrap with 10 000 resamples, Wilcoxon on the seed means, Holm within each metric family (family sizes stated);
+- algorithm-level contrasts use a two-level bootstrap without p-values;
+- flow time is *delivered tasks only*, with a lower bound over all released tasks; comparisons with a side below 0.95 completion carry a caveat.
+
+**Measured: completion and conflicts by arm** (pooled completion = episode-weighted mean of the §2 cells; conflict range over the cells):
+
+| arm | controller | episodes | pooled completion | proposed conflicts per 100 robot-steps |
+|---|---|---|---|---|
+| rule-based OFF | baseline (resolver on) | 600 | 0.998 | 0.00–0.16 |
+| rule-based OFF | reference follower | 600 | 0.884 | 12.88–24.59 |
+| learned OFF | MADQL | 1 800 | 0.655 | 0.07–0.23 |
+| learned OFF | MAPPO | 1 800 | 0.990 | 0.22–0.72 |
+| learned OFF | IPPO | 1 800 | 0.988 | 0.24–0.71 |
+| R+S+D (A\*) | MADQL | 900 | 0.997 | 0.01–0.10 |
+| R+S+D (A\*) | MAPPO | 900 | 0.998 | 0.01–0.26 |
+| R+S+D (A\*) | IPPO | 900 | 0.999 | 0.02–0.24 |
+| predictive shield | MADQL / MAPPO / IPPO | 150 each | 0.700 / 0.992 / 0.993 | 0.08 / 0.49 / 0.29 |
+
+- **Static vs dynamic** (completion range over planner × allocator, §2):
+
+  | controller | static | obstacles | full |
+  |---|---|---|---|
+  | baseline | 0.999–1.000 | 0.998–0.999 | 0.997–0.998 |
+  | reference follower | 0.821–0.866 | 0.899–0.927 | 0.891–0.916 |
+  | MAPPO OFF | 0.968–0.992 | 0.993–0.997 | 0.992–0.995 |
+  | IPPO OFF | 0.975–0.980 | 0.993–0.996 | 0.993–0.994 |
+  | MADQL OFF | 0.376–0.534 | 0.749–0.798 | 0.698–0.760 |
+
+- **Algorithm level** (§4, E5-OFF, completion difference, two-level bootstrap):
+  - *A\*:* MADQL is below MAPPO, IPPO and the baseline by 0.372, 0.374 and 0.384, and below the reference follower by 0.272. MAPPO and IPPO are below the baseline by 0.013 [0.009, 0.018] and 0.010, and above the reference follower by 0.100 and 0.102.
+  - *RRT\*:* MADQL is 0.301 below the baseline. MAPPO and IPPO are 0.004 and 0.010 below it, and 0.113 and 0.107 above the reference follower.
+  - *Conflicts:* each learned family proposes about 508–572 fewer conflicts per episode than the reference follower, and slightly more than the baseline (+3.0 to +11.3 per episode; every interval excludes 0).
+- **H4** (§5; contrast *learned policy − reference follower*; full level; per policy and planner, both allocators pooled, 100 pairs over the 50 seeds; metric: **all** proposed conflicts; resolver off in both arms, so resolver-matched; Holm family 18 per metric): in **all 18** policy × planner comparisons the learned policy proposes fewer conflicts than the reference follower:
+  - −18.2 to −20.3 per 100 robot-steps (Holm p ≤ 3.2 × 10⁻¹⁴);
+  - −578 to −626 per episode (Holm p ≤ 3.8 × 10⁻⁹).
+
+  **Blocked moves were not measured** (they are not in the episode records).
+- **H6** (§6; a different contrast: *the same policy with the predictive shield − without it*; full level, A\* and auction only; 1 pair per seed, 50 pairs; metric: **robot–obstacle** conflicts only; Holm family 9 per metric):
+  - robot–obstacle conflicts are lower for all 9 policies (mean difference −0.06 to −12.4 per episode), Holm-significant for 5 of 9;
+  - wait ratio: no Holm-significant change (0 of 9; differences −0.002 to +0.003);
+  - completion: no Holm-significant change (0 of 9; −0.003 to +0.005).
+  - H4 and H6 differ in comparator (the reference follower vs the same policy without the shield), population (both planners and allocators vs A\* and auction), metric (all conflicts vs robot–obstacle conflicts) and Holm family (18 vs 9). The uniformly strong H4 effect and the mixed H6 significance therefore do not contradict each other.
+- **F1** (§7; R+S+D − OFF on A\*; Holm family 9):
+  - completion is higher for every policy (9 of 9 Holm-significant): MADQL +0.32 to +0.43, MAPPO +0.012 to +0.013, IPPO +0.009 to +0.013;
+  - robot–obstacle conflicts: 1 of 9 Holm-significant; flow time (delivered only): 0 of 9, and the MADQL rows carry the low-completion caveat;
+  - R+S+D switches the supervisor and the resolver on together, so E5 cannot attribute the effect to either alone.
+- **F2** (§7b; R+S+D vs rule-based; A\*; descriptive):
+  - in R+S+D all three learned families are level with the baseline in completion (differences within ±0.002) and 0.111–0.113 above the reference follower;
+  - MADQL's delivered-only flow time is 37.2 [31.7, 42.7] steps longer than the baseline's, with both near completion 1.00, so the comparison is interpretable. MAPPO's is +0.96 and IPPO's +1.21.
+- **Planners and allocators** (§10; E5-OFF; seed-clustered CIs; untested):
+  - *A\* vs RRT\*:* A\* gives 8–15 steps lower delivered-only flow time for every controller (the MADQL rows are not interpretable alone). Completion differs by less than 0.01 for the baseline and the PPO policies, but is 0.04–0.11 lower with A\* for MADQL.
+  - *Auction vs sequential:* completion within ±0.01 for every controller. Delivered-only flow time is 0.56–1.07 steps lower with the auction for the baseline and the PPO policies; the interval excludes 0 for the baseline and two IPPO policies.
+- **Sensitivity** (§9): with v1's episode-pair unit, 3 test decisions would differ (listed in §9). The v2 seed-level decisions are the reported ones.
+
+**Interpretation (derived from the measurements above; this scenario family and seed block only):**
+1. Without supervision, PPO (MAPPO and IPPO) comes within 0.004–0.013 of the rule-based baseline in completion and clearly exceeds the reference follower. **MADQL does not:** the negative MADQL result of Issues #5 and #6 holds on the test seeds, most of all on the static level.
+2. The learned policies propose far fewer conflicts than the reference follower (H4, conflict part) but slightly more than the right-of-way baseline. MADQL's low count comes with low completion, so it does not indicate better coordination.
+3. With R+S+D every learned family reaches baseline-level completion; the large MADQL gain replicates Issue 6A's Phase 6 result on the test seeds. MADQL remains much slower in delivered-only flow time.
+4. *Best combination* (§B.4 question), descriptively: in every measured setting the right-of-way baseline with A\* is at least as good as any learned controller in completion and conflicts. A\* never loses completion against RRT\* except for MADQL OFF, and it gives shorter flow times. The allocator matters little. This describes this scenario family; it is not a general ranking.
+
+**Not measured, and kept as limitations (no value is reported for them):**
+- the blocked-move part of H4;
+- the counterfactual avoided / introduced / persisted sets and plan adherence;
+- replans by trigger;
+- a compute breakdown per component: the records hold only `wall_s`, `prepare_s` and `act_s`; the supervisor and arbitration are inside `wall_s` only.
+
+The command line, environment and code version of the run were not recorded (V-26).
+
+### E6 — Scalability on the test seeds (Issue #8, complete; current analysis v2; descriptive)
+
+*Experiment E6. Numbers are quoted from the v2 analysis `results/final/e6/analysis/tables.md`. The v1 analysis (`analysis_v1/`, `figures_v1/`) is superseded (`results/final/e6/ANALYSIS_VERSIONS.md`): v2 changed the scaling intervals and added the methodology notes and the step-time reference table; integrity, density and outcomes are identical between versions.*
+
+**Design as executed** (protocol Revision 4 §3 and §5, A4):
+- Test seeds 20 400–20 419 (20 per cell and configuration); K = 8 obstacles (4 random walks, 4 patrols); horizon T = 400.
+- **17 cells:** one-factor sweeps around N = 8, 2 tasks per robot, 32×32 and 15 %, plus the N × size grid.
+- Controllers: the baseline and the median policies MADQL s2, MAPPO s3 and IPPO s3. The learned controllers run in **R+S+D**, so statements about them concern *policy + supervisor*.
+- A\* in every cell; RRT\* additionally on the N-sweep.
+- **1 760 episodes.**
+
+**Integrity (measured):** 1 760 / 1 760 records `ok`; 0 missing, 0 duplicates, 0 pairing errors, 0 physical collisions. Records SHA-256 `c9809b47…`. Reproduced byte-for-byte in V-26 and Phase E task E5.
+
+**Measured:**
+- **Completion is reported per cell and configuration:** the tasks delivered over the released tasks of that cell's 20 episodes. It is an aggregate, not a per-episode or per-cell guarantee.
+- **Team size** (N-sweep only: 32×32, 15 %; N = 2, 4, 8, 16, 32): per-cell completion ≥ 0.985 for every controller and planner up to N = 32. Within those cells, up to 12 of the 20 episodes were truncated (MADQL + RRT\* at N = 32).
+- **All 17 cells:** per-cell completion ranges from 0.897 to 1.000. Ten of the 88 cell configurations are below 0.985, all with A\*:
+  - 30 % density: MADQL 0.897, MAPPO 0.959, IPPO 0.963, baseline 0.981;
+  - N = 32 on 16×16: baseline 0.899, MADQL 0.912, MAPPO 0.980;
+  - N = 16 on 16×16: baseline 0.970, MADQL 0.978;
+  - N = 4 on 16×16: MADQL 0.981.
+- **Obstacle density per free cell:** K is fixed, so it differs about 16-fold between 16×16 (0.037) and 64×64 (0.002) maps. Size effects are therefore confounded with obstacle density.
+- **Wall time per step vs N** (log–log exponent over N = 2–32): A\* 0.52–0.66 and RRT\* 0.81–1.01 across the four controllers, with seed-level bootstrap intervals in the table.
+  - These are wall times under **10 concurrent worker processes**. The exponents describe the measured range only; they are not asymptotic bounds (`04` §9.1).
+- **Against the 100 ms/step reference:** every controller stays below it with A\* at every N. With RRT\*, the learned controllers are at or above it from N = 8 and the baseline at N = 32. These multi-process timings are **not** NFR-PERF-2 evidence (the NFR-PERF-2 section above).
+
+**Interpretation (descriptive; no hypothesis tests):**
+- On the N-sweep (32×32, 15 %) every controller, the median policies with R+S+D included, keeps per-cell completion at or above 0.985 up to 32 robots. This does not hold for every cell: on dense (30 %) and crowded small (16×16) maps per-cell completion falls to 0.897–0.981 for several controllers, the baseline included.
+- Dense maps and crowded small maps are the hardest settings for every controller.
+- RRT\*'s per-step cost grows faster with team size than A\*'s.
+
+**Not measured:** arbitration time per step; blocked moves (both listed by the E6 analysis). The command line, environment and code version were not recorded (V-26).
+
+### AC-8 complexity scaling (Issue #8, 2026-12-05; acceptance criterion AC-8, not an experiment of B.4)
+
+**Purpose.** Measured scaling for the rows of `04` §9 that the Phase F audit (`04` §9.1) found unmeasured (5) or measured at one size or configuration only (6). Approved as Gate 1, option A: a bounded harness, no conditional RRT\* runs, no repetition of existing benchmarks.
+
+**Method** (full description: `docs/research/2026-12-05-ac8-complexity-scaling.md`).
+- **Harness:** `tools/complexity/bench.py`, tested by `tests/tools/test_complexity_bench.py`.
+- **Isolated micro-benchmarks** on synthetic inputs: conflict detection + arbitration, supercover traversal and segment cost, BFS, the MADQL update and the PPO update. Sizes are timed round-robin in a shuffled order, at least 0.3 s and 10 calls per size.
+- **In-engine component timing:** A\*, auction, `obstacles` dynamics, 64 × 64 map, $N$ = 4–128, seeds 30 500–30 502, 120 steps per episode. The components timed are the baseline, the reference follower, the shield, the path monitor (planner queries excluded), the deadlock resolver, endpoint recovery, the supervisor and the observation build.
+- **Fit:** a log–log least-squares fit with a 95 % CI, reported only with ≥ 4 sizes over ≥ 1 decade.
+- **Machine:** one Windows 11 laptop, **on battery power**, single-threaded torch. Only growth is interpreted.
+
+**Results** (final run 3; fitted exponent over the measured range, with the slope between the two largest sizes in parentheses):
+- Conflict detection + arbitration ($N$ = 8–2 048): 1.00 (1.20).
+- Supercover traversal and segment cost ($\ell$ = 1–1 024): 0.81–0.82 (1.05–1.11).
+- BFS ($V$ = 218–55 690): 1.05 (1.06).
+- Path monitor: 1.04 (1.06).
+- Baseline, reference follower and shield: 0.82, 0.75 and 0.86 (0.84–0.98).
+- Deadlock resolver: 1.00 (1.59).
+- Endpoint recovery: 1.20 (1.78).
+- Supervisor: 0.93 (1.22).
+- Observation build: in $N$ 1.10 (1.59); in the map size −0.06 (flat).
+- MADQL update: in $B$ 0.67 (0.86); in $P$ 0.71 (0.88).
+- PPO update: in $n = ENT_r$ 0.75 (0.95); in $P$ 0.65 (0.86).
+- **Run to run:** fitted exponents of runs 2 and 3 agree within ±0.05.
+- **Correctness:** 48 engine episodes, 0 physical collisions.
+
+**Interpretation** (per row in `04` §9.1).
+- **Consistent:** every exponent is consistent with its bound.
+- **Two bounds corrected to the code:**
+  - The *path monitor*'s T2 check rebuilds the constraint snapshot every step (`04` §5.2).
+  - The *observation build* scans all robots and obstacles for every robot, $O(N^2 + NK + N r^2)$ per step, while its $O(V)$ padding is cached per map version (`04` §8). The $N^2$ term appears at the top of the range, and the map-size series is flat.
+- **Endpoint recovery:** its top slope agrees with the quadratic blockage tracking recorded in Phase F.
+- **Deadlock resolver:** its growth reflects congestion on a fixed map; the $N\log N$ term is not isolated.
+- **Not a proof:** none of these exponents is an asymptotic bound.
+
+**Not measured or not testable:**
+- the conditional RRT\* bounds under U (U holds only beyond feasible budgets; not run by decision);
+- secondary parameters: the auction's $\log(kC)$ and $C/\varepsilon$; the monitor, shield and supervisor radii and horizons; $K$ separately from $N$; the resolver's $c$ and $L$;
+- space bounds beyond those already cited in `04` §9.1;
+- a mains-power repeat.
+- The arbitration time inside E6 stays unmeasured; the isolated measurement above does not change the E6 record.
+
+### B.7 Hypothesis outcomes (H1–H6)
+
+*This consolidates the answers given in the sections above; it does not redefine H1–H6, whose wording in §B.5 is unchanged. Each part has exactly one status, taken from its source section. Statuses hold for the measured instances and configurations only.*
+
+| H | Part | Status | Evidence |
+|---|---|---|---|
+| H1 | A\* expansions grow super-linearly with obstacle density | **Supported** | E1a: expansions per free cell on 128×128 rise from 0.013 (10 %) to 0.111 (35 %) ("Answer to H1 (E1a part)") |
+| H1 | RRT\* success within budget drops sharply in mazes and narrow passages | **Supported on these instances**, with qualifications | E1a: 3 % (35 %), 9 % (30 %), 20 % (rooms) at 128×128 and 5 000 iterations. E1-maze: 5.8 / 11.3 / 18.0 % at 500 / 2 000 / 5 000 iterations, essentially 0 at sides ≥ 63. Short maze queries stay solvable, and the perfect/imperfect contrast is mostly explained by query length (`docs/research/2026-12-01-e1-maze-results.md` §5) |
+| H1 | k-d query work grows sub-linearly; brute force may be faster at online budgets | **Supported** | E1b: nearest-neighbour nodes examined grow with exponent 0.32 / 0.35 (polylog fit consistent with $O(\log^2 n)$, descriptive); brute force was faster at every measured budget ≤ 10 000, so the default index is `brute` |
+| H2 | Auction work grows well below the worst-case bound | **Supported for this matrix family** | E3a scaling exponents (time 0.88–1.56, bids 0.81–1.53 vs worst-case 3 and 2) |
+| H2 | Competitive with the Hungarian algorithm at online sizes | **Not supported in wall time** | E3a: the exact auction is 7–11× slower than SciPy at k = 400 and about 30–70× slower at k ≤ 20; its absolute cost at online sizes is 0.1–1 ms |
+| H3 | Weighted priority (κ > 0) lowers $F_w$ and the top-level flow time, at a cost | **Supported** on this suite | E3b ("H3 is supported on this suite for κ") |
+| H3 | Aging (α > 0) reduces the lowest level's waiting tail without bounding it | **Partly supported** | E3b: the maximum lowest-level wait drops, the p95 effect is weak; aging is not a starvation-freedom guarantee (G13) |
+| H4 | Learned controllers propose fewer conflicts than the reference follower (dense dynamic scenarios) | **Supported on the test seeds** | E5 §5 (learned − reference follower; full level, both allocators; all proposed conflicts; Holm family 18): all 18 policy × planner comparisons, −18.2 to −20.3 per 100 robot-steps (Holm p ≤ 3.2 × 10⁻¹⁴). For MADQL the reduction coincides with lower completion |
+| H4 | … and fewer blocked moves | **Not measured** | Blocked moves are not in the episode records (E5 §5) |
+| H4 | Comparison with the rule-based baseline (left open) | **Answered descriptively** | E5 §4: learned policies propose slightly *more* conflicts than the baseline (+3.0 to +11.3 per episode) |
+| H5 | PPO is more stable across training seeds | **Supported** at this budget | E4: selected block-A completion 0.992–0.997 (PPO) vs 0.631–0.715 (MADQL) |
+| H5 | MADQL is more sample-efficient per environment step | **Not supported** | E4: PPO reached 0.95 within 50 k–100 k steps; MADQL did not reach 0.75 in 1 M |
+| H5 | MADQL uses more memory | **Partly measured** | Buffers: 160.2 MB (replay) vs 11.7–12.7 MB (rollout). Process peak memory was measured only for PPO, so the full comparison is not available |
+| H6 | The predictive shield reduces robot–obstacle conflicts of learned controllers | **Supported** | E5 §6 (test seeds; the same policy with − without the shield; full level, A\*, auction; robot–obstacle conflicts; Holm family 9): lower for all 9 policies, Holm-significant for 5 of 9. Issue #6 development comparison (block B): strongly for the two MAPPO policies with many such conflicts |
+| H6 | … at the cost of a higher wait ratio | **Not detected** | E5 §6: 0 of 9 Holm-significant (−0.002 to +0.003); block B: no detectable change |

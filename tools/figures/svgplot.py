@@ -222,7 +222,10 @@ class Axes:
         extra = 12 * (max(len(str(c).split("\n")) for c in self.xcats) - 1) if self.xcats else 0
         return self.y0 + self.h + (40 if self.xlabel else 24) + extra
 
-    def render(self) -> str:
+    def render(self, clip_id: str = "c0") -> str:
+        """``clip_id``: the id of this axes' clip path, unique within the SVG (``Figure.svg``
+        numbers its axes). Deterministic: the same figure gives byte-identical SVG text (it was
+        ``id(self)``, a process-dependent memory address, until 2026-12-03)."""
         out: list[str] = []
         # y grid + ticks
         if self.ycats is not None:
@@ -288,8 +291,8 @@ class Axes:
             out.append(
                 f'<text x="{cx:.1f}" y="{cy:.1f}" text-anchor="middle" font-size="11" fill="{TEXT_2}" transform="rotate(-90 {cx:.1f} {cy:.1f})">{escape(self.ylabel)}</text>'
             )
-        clip = f'clip-path="url(#c{id(self)})"'
-        defs = f'<clipPath id="c{id(self)}"><rect x="{self.x0 - 8}" y="{self.y0 - 8}" width="{self.w + 16}" height="{self.h + 16}"/></clipPath>'
+        clip = f'clip-path="url(#{clip_id})"'
+        defs = f'<clipPath id="{clip_id}"><rect x="{self.x0 - 8}" y="{self.y0 - 8}" width="{self.w + 16}" height="{self.h + 16}"/></clipPath>'
         return "\n".join([defs, *out, f"<g {clip}>", *self.parts, "</g>"])
 
 
@@ -353,8 +356,8 @@ class Figure:
                 f'<text x="{x}" y="{y}" font-size="11.5" fill="{TEXT}">{escape(label)}</text>'
             )
             x += 7.2 * len(label) + 22
-        for ax in self.axes:
-            body.append(ax.render())
+        for k, ax in enumerate(self.axes):
+            body.append(ax.render(clip_id=f"c{k}"))
         ny = bottom + 18
         for n in notes:
             body.append(

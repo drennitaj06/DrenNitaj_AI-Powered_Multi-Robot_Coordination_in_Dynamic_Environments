@@ -24,3 +24,19 @@ configs/data/fidelity.toml text eol=lf
 # are recorded in the E1-maze and E7 run metadata and checked by the data gate (plan SHA). Check
 # them out with LF on every platform so those hashes verify after any checkout.
 data/manifests/*.json text eol=lf
+
+# Final E5/E6 deliverables (Issue #8, Phase C): stored byte-exact (no line-ending conversion), so the
+# SHA-256 values in SOURCES.md, records.sha256 and the verification log hold on every platform.
+# They were written with CRLF on Windows and are tracked unchanged.
+results/final/e5/figures/* -text
+results/final/e6/figures/* -text
+results/final/e5/analysis/* -text
+results/final/e6/analysis/* -text
+results/final/e5/*.md -text
+results/final/e6/*.md -text
+results/final/e5/records.sha256 -text
+results/final/e6/records.sha256 -text
+
+# Committed policies (Issue #8, Phase D; ADR-9): stored byte-exact. Each sidecar records the
+# SHA-256 of its .pt file, and models/manifest.json records both files' SHA-256 values.
+models/* -text

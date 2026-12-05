@@ -13,8 +13,8 @@ from robocoord.planning.base import lattice_cost, path_is_valid
 from robocoord.planning.procedure import reachable
 from tests.unit.planning.cases import bfs_steps, dijkstra_oracle, random_constraints, random_grid
 
-N_UNIT = 600  # unit costs: BFS oracle
-N_WEIGHTED = 600  # proximity costs: O(V²) Dijkstra oracle
+N_UNIT = 1_000  # unit costs: BFS oracle; project criterion AC-2 requires >= 1 000 random grids
+N_WEIGHTED = 600  # proximity costs: O(V²) Dijkstra oracle (weighted optimality, beyond AC-2)
 
 
 def _instance(seed: int, weighted: bool):  # type: ignore[no-untyped-def]

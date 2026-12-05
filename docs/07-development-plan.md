@@ -361,6 +361,18 @@ flowchart LR
     4. **Met.** All 16 planner × allocator × controller combinations run (X-4), plus each learned controller with the shield on.
     5. **Pending the student's decision.** No checkpoint is committed. Candidate inference-only files (636 401 bytes each, < 5 MB) with complete sidecars are proposed for approval.
   - *Not done here (by scope):* E5/E6 on test seeds (Issue #8), Kaggle scenarios (Issue #7), VDN (deferred by the student). Open decisions for the student: RRT\* in training, the `models/` files, and whether to revise the completion-first selection rule now that completion saturates near 0.99.
+- **Follow-up (dated 2026-12-04, Issue #8 Phase F).** *The outcome above is the 2026-11-20 record and is unchanged. This note records what happened afterwards.*
+  - **`models/` checkpoints (criterion 5):** resolved in Issue #8 Phase D. The three median-validation policies (`madql_seed2`, `mappo_seed3`, `ippo_seed3`) are committed with their sidecars and a manifest (V-27).
+  - **Issue 6A** (a workstream within Issue #6; closure 2026-11-23, `docs/research/2026-11-23-issue-6a-closure.md`; summary in `05`, Issue 6A section):
+    - The optional **Execution Supervisor** was implemented (`control/supervisor.py`; model §3.1 and G28–G37; `04` §5.7). As R+S+D (with the deadlock resolver) it was confirmed on the held-out validation Block V (Phase 6 H-L2 go, A\* and RRT\*). E5's family F1 replicated the completion gain on the test seeds, with A\* only. Issue 6A's own validation-block results come from its research reports and local results and were not re-verified in Phase E.
+    - P1 was rejected, P2 was inconclusive and stays off, P3 was not pursued, and MADQL-v2 n3 was not confirmed (robot–obstacle veto).
+    - The forward PPO policies are the picks of the frozen SCB-C v5 selector.
+    - Checkpoint backups (D12) were waived by the owner.
+  - **Not completed** (student decision 2026-12-03, V-24):
+    - **RRT\* in training** was not implemented; the pilot's borderline result (V-17) was not acted on.
+    - The **completion-first selection rule** of the trainer was not revised.
+
+    These are documented open items, not delivered work. VDN stays deferred.
 
 ---
 
@@ -397,6 +409,25 @@ flowchart LR
 - **Commit messages.**
   - `feat(data): add Kaggle preprocessing pipeline, manifests and data-driven scenario samplers`
   - `exp(data): evaluate coordination on data-driven scenarios`
+- **Outcome (Issue #7, 2026-12-01 to 2026-12-02).** *The plan above is the approved plan of 2026-11-17 and is unchanged. What was delivered differs from it as follows (scope decisions A10–A13 of protocol Revision 4, 2026-12-01).*
+
+  | Planned item | Delivered | Evidence |
+  |---|---|---|
+  | Verification gate for every provisionally selected dataset | yes. K2 NYC Taxi: technical PASS; competition rules accepted by the student (recorded as the student's statement, not a legal review). K3 mazes: technical PASS; licence review PASS WITH CONDITIONS (2026-12-02). K1 Olist and K4 Stanford Drone: **dropped from the scope** (A10), kept only as documented fallbacks | `06` status and §5.1, §6.1; V-21, V-23 |
+  | `data` package (Olist, NYC, mazes, optional SDD) | NYC and mazes only (`data/{gate,manifest,mazes,prepare,geo,arrivals,nyc,fidelity}.py`). **No Olist or SDD code**: both were dropped, not implemented | `03` §10; V-21, V-23 |
+  | Manifests, fixtures, data-driven scenarios | `data/manifests/*.json` (committed), synthetic fixtures in `tests/fixtures/data/`, `configs/scenarios/data_{maze,nyc}.toml`; raw and processed data stay local | V-21, V-23 |
+  | Fidelity validation | K2: fidelity PASS (D = 0.01174 ≤ 0.05; r = 0.99994 ≥ 0.90; r_ceil = 0.99997 ≥ 0.95; frozen constants `configs/data/fidelity.toml`). K3: 61 mazes converted, 0 failed, 0 disconnected; gate technical PASS | V-20, V-21, V-23 |
+  | E1 extension on mazes | E1-maze: 4 000 queries on 50 mazes; A\* 1 000/1 000 BFS-optimal; RRT\* success low in mazes (H1, `05` §B.7) | `05` §B.6 (E1-maze); `docs/research/2026-12-01-e1-maze-results.md` |
+  | E7 | 900 episodes (3 families × 6 arms × 50 test seeds 20 300–20 349), records SHA-256 `8d049e5b…`, paired statistics with Holm | `05` §B.6 (E7); `docs/research/2026-12-01-e7-results.md` |
+  | Retraining on data-driven scenarios (optional) | not done | — |
+
+  - *Acceptance criteria:*
+    1. **Met.** Gate completed and documented for all four candidates (two integrated, two dropped with documented fallbacks).
+    2. **Met.** Two verified datasets (K2, K3) integrated end to end (AC-9); K4 dropped with its fallback documented (`06`).
+    3. **Met.** Manifests reproduce (gate rerun, V-23; clean-clone checksums, V-28 task E2) and record provenance and the reviewed licence terms; no raw or derived data is committed.
+    4. **Met for K2; for K3 the applicable checks are conversion validity and the gate.** NYC passes the frozen fidelity checks; the §7 fidelity statistics are defined for the NYC generator, and the mazes are checked by conversion validity and the gate.
+    5. **Met.** E7 is reported with paired statistics and an interpretation that includes negative results (MAPPO OFF below the baseline and MADQL OFF collapsing in the maze family).
+  - *Not verified here:* the CI status of the Issue #7 pull request (#19) was not checked, so it is unknown: neither a pass nor a failure is recorded (V-24, V-28). The data-dependent tests and demos need the student's local Kaggle data; the NYC data may not be redistributed.
 
 ---
 
@@ -432,6 +463,78 @@ flowchart LR
   - `feat(viz): add interactive Pygame viewer with live and replay modes`
   - `exp: run final full-system and scalability evaluation`
   - `docs: write final README and consolidate results`
+- **Outcome (Issue #8, status 2026-12-05; Phase F documentation recorded in V-29; AC-8 measurements and AC-13 traceability review in V-30; browser dashboard in V-31; dashboard map-layer defaults, the student's manual check of the Paths and Trails layers, the final AC-8/AC-13 audit and the long-suite rerun in V-32).** *The plan above is unchanged.* The issue was executed in phases, each recorded in the verification log:
+  - Phases A–D: viewer, CI and packaging, demo set, NFR-PERF-2 benchmark, E5/E6 deliverables, committed models, `simulate --supervisor` (V-24 to V-27).
+  - Phase E: final verification (V-28, commit `4b28466`, CI run #80).
+  - Phase F, documentation. Done:
+    - F-A, F-B: the model and algorithms documentation of the Execution Supervisor, and the complexity audit with its pairing to measurements;
+    - F-C: architecture, dependencies, CI history and module tree in `03`, and the two scenario comments;
+    - F-D, F-E: the E5/E6 consolidation and §B.7 in `05`, and these outcomes;
+    - F-F, F-G: the acceptance-criteria checklist in `01` §9.1 and the README;
+    - F-H: the final documentation consistency audit and its corrections.
+
+    V-29 in the verification log records the completed Phase F work and the final consistency audit (F-H), which was a self-audit by the author, not an independent review. CI for the Phase F changes has not been verified.
+  - After Phase F (2026-12-05, V-30), approved as Gates 1 and 2:
+    - the AC-8 complexity-scaling measurements (`docs/research/2026-12-05-ac8-complexity-scaling.md`; `04` §9.1; `05` AC-8 section);
+    - the AC-13 guarantee traceability review (`02` §12, G36 tests);
+    - criterion 1 left partially verified, without a further NFR-PERF-2 run.
+
+  | Item | Delivered | Evidence |
+  |---|---|---|
+  | Pygame viewer (live, replay, overlays, legend, controls), CLI `view` | yes; checked by headless tests only, the interactive window has not been manually validated | `03` §5.8; V-24, V-25 |
+  | Demo set (static, dynamic, priority conflict, map events, occupied goal, maze, NYC) | yes; maze and NYC need local data | `configs/demo/demo_set.toml`; V-25 |
+  | Final E5 (incl. shield ablation) and E6 | yes: 9 750 and 1 760 episodes per protocol Revision 4, 0 timeouts, 0 errors | `05` E5 and E6 sections; V-26 |
+  | Results answering H1–H6 | yes; each part supported, not supported, partly supported or not measured | `05` §B.7 |
+  | Committed median policies, `simulate --supervisor off\|rsd` | yes | V-27 |
+  | Final README | yes (Phase F, F-G), audited in F-H | `README.md` |
+  | Acceptance-criteria checklist in `01` §9 | yes (Phase F, F-F), updated in F-H | `01` §9.1 |
+  | Browser dashboard, `python -m robocoord dashboard` (follow-up after V-30, 2026-12-05) | yes. The primary visualisation: live engine and trace replay, KPIs, charts, event log, session runs, the historical E5/E6 results. Standard library only; no algorithm, engine or trace-format change. Not an acceptance criterion, and it changes no status below | `03` §5.9; V-31 |
+
+  - *Issue #8 acceptance criteria:*
+    1. **Partially verified.**
+       - NFR-PERF-2: the mean-rate criterion was met in 296 of 296 runs on battery power and in 294 of 296 on mains power. MADQL + RRT\* on the full-dynamics level ran at 8.06 and 8.84 steps/s on mains power, and the cause of that run's slowdown is inconclusive.
+       - Trace replay is tested headlessly (X-9). The interactive window has not been manually validated.
+       - Evidence: `05` NFR-PERF-2; V-25, V-28.
+    2. **Verified.** E5 and E6 are complete within their Revision 4 budgets, with timeouts reported (0). Evidence: V-26, V-28.
+    3. **Verified** (upgraded in V-30). Every criterion AC-1 to AC-13 is checked off with evidence links in `01` §9.1, after the AC-8 measurements and the AC-13 traceability review. AC-1's UI selection rests on headless key tests until the interactive window is checked by hand (criterion 1).
+    4. **Verified.** The README and the detailed documentation are complete. They passed the final Phase F consistency audit (F-H) and were updated in V-30. The full test suite passes and is recorded:
+       - the long suite at `d2b0770` (V-28) and again on the current working tree after the dashboard changed `src/`: 62 passed, 0 failed (V-32);
+       - the fast suite in CI run #80 (V-28);
+       - the fast suite locally on the final working tree: 1 520 passed in V-30, and 1 531 passed, 1 skipped, 0 failed with the dashboard tests (V-32).
+       CI for the final commit is still to run.
+  - *Project acceptance criteria* (`01` §9; statuses as recorded in V-28, task E6, and its CI update; AC-7 and AC-11 were upgraded in the final Phase F audit, F-H; AC-8 and AC-13 in V-30). Totals: **13 verified, 0 partially verified, 0 not verified.**
+
+    | AC | Status | Note |
+    |---|---|---|
+    | AC-1 | Verified | UI selection evidenced by headless key tests; manual check of the interactive window outstanding (criterion 1) |
+    | AC-2 | Verified | 1 000 BFS cases; CI run #80 |
+    | AC-3, AC-4, AC-5 | Verified | |
+    | AC-6 | Verified | `occupied_goal` (Phase B) is **not** one of the designated AC-6 dynamic demos: it deliberately contains an obstacle-held task that is never delivered (G26) |
+    | AC-7 | Verified | ≥ 3 seeds per algorithm and learning curves (`05` E4); paired evaluation on the held-out test seeds against the baseline and the reference follower, with MADQL's negative result reported (`05` E5 section, §B.7). Upgraded in F-H |
+    | AC-8 | Verified | Upgraded in V-30. Every row of `04` §9 is paired with measured time scaling (11 rows measured for AC-8, `docs/research/2026-12-05-ac8-complexity-scaling.md`). The exception is the conditional RRT\* bound under U, not testable with its reason. Space compared only where measured; secondary parameters not varied; battery power; two bounds corrected to the implementation |
+    | AC-9 | Verified | |
+    | AC-10 | Verified | Long suite: 62 passed at `d2b0770` (V-28, task E3) and 62 passed on the current working tree (V-32). Fast suite: CI run #80 on `4b28466`; locally 1 531 passed, 1 skipped, 0 failed on the current working tree (V-32); CI for the final commit pending |
+    | AC-11 | Verified | The documentation was corrected in Phase F (`02`, `03`, `04`, `05`, `07`, `01` §9.1 and the README) and passed the final consistency audit (F-H), which was performed by the author, not an independent reviewer. Upgraded in F-H |
+    | AC-12 | Verified | |
+    | AC-13 | Verified | Upgraded in V-30. `02` §12 now holds G1–G46: G38–G46 were added for properties stated in `04`, and G36 was tested and revised to Guaranteed with a defined scope. Every entry has a status (guaranteed, conditional, not claimed) and a basis. The review was a keyword-based self-review, not a formal proof of every property |
+
+  - *Overall:* Issue #8 remains **partially complete**.
+    - Criterion 1 is partially verified: NFR-PERF-2 is not unconditionally met, and the interactive window has not been manually validated.
+    - Criteria 2, 3 and 4 are verified; criterion 3 since V-30.
+    - Separately from these statuses, the integration and merge to `main` (Phase G) is still pending.
+  - *Not completed or open:*
+    - CI for the Phase F, V-30, V-31 (browser dashboard) and V-32 changes, which has not been run, so none of them is CI-verified;
+    - the manual check of the interactive viewer window (criterion 1);
+    - the final merge to `main` (Phase G).
+  - *Limitations recorded:*
+    - NFR-PERF-2 is not unconditionally met.
+    - The interactive viewer window has not been manually validated. The evidence is headless viewer tests, off-screen rendering and the off-screen benchmark, which do not establish interactive GUI behaviour.
+    - Measurements not taken: the E5 blocked moves, counterfactual metrics and adherence; E6 arbitration time.
+    - E5/E6 provenance (command line, environment, code version) was not recorded.
+    - Complexity (AC-8): the conditional RRT\* bounds under U are not testable at feasible budgets. Space is compared only where measured. Secondary parameters were not varied. The measurements are from one machine on battery power.
+    - The X-1 determinism tests have gaps.
+    - The Issue #6 open items (RRT\* in training, selection rule).
+    - CI covers Python 3.12 and 3.13; they were not tested locally.
 
 ---
 

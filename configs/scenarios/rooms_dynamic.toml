@@ -1,6 +1,7 @@
 # Generated rooms-and-doors map, 5 random robots, 4 random-walk obstacles, 5 random tasks and
-# Poisson arrivals. No script and no allocator yet (auction: Issue #4), so tasks stay unassigned;
-# the random controller (masked random moves) shows the dynamics and the safety layer working.
+# Poisson arrivals. It has no `[script]` assignments, so without `--allocator` the tasks stay
+# unassigned; the random controller (masked random moves) shows the dynamics and the safety layer
+# working. `simulate --planner astar|rrtstar --allocator auction|sequential` (Issue #4) allocates them.
 #
 #   python -m robocoord simulate --scenario configs/scenarios/rooms_dynamic.toml --controller random
 

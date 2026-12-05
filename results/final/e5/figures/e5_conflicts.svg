@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 478" width="640" height="478" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" role="img" aria-label="E5: conflicts per episode by controller (log scale)">
+<title>E5: conflicts per episode by controller (log scale)</title>
+<rect width="640" height="478" fill="#fcfcfb"/>
+<text x="24" y="30" font-size="16" font-weight="650" fill="#0b0b0b">E5: conflicts per episode by controller (log scale)</text>
+<text x="24" y="50" font-size="11.5" fill="#52514e">Proposed conflicts (robot–robot + robot–obstacle) per episode, each resolved by the arbiter</text>
+<text x="24" y="65" font-size="11.5" fill="#52514e">before motion; same pooling as the completion figure.</text>
+<circle cx="30.0" cy="83.0" r="4.5" fill="#3d3c39" stroke="#fcfcfb" stroke-width="1.5"></circle>
+<text x="40.0" y="87.0" font-size="11.5" fill="#0b0b0b">OFF, A*</text>
+<circle cx="118.4" cy="83.0" r="4.5" fill="#fcfcfb" stroke="#3d3c39" stroke-width="2"></circle>
+<text x="128.4" y="87.0" font-size="11.5" fill="#0b0b0b">OFF, RRT*</text>
+<rect x="217.4" y="79.2" width="7.6" height="7.6" rx="1" fill="#3d3c39" stroke="#fcfcfb" stroke-width="1.5"></rect>
+<text x="231.2" y="87.0" font-size="11.5" fill="#0b0b0b">R+S+D, A*</text>
+<clipPath id="c2052990350224"><rect x="112" y="112" width="496" height="256"/></clipPath>
+<line x1="120" x2="600" y1="144.0" y2="144.0" stroke="#e6e5e1" stroke-width="1"/>
+<text x="112" y="148.0" text-anchor="end" font-size="11" fill="#0b0b0b">Baseline</text>
+<line x1="120" x2="600" y1="192.0" y2="192.0" stroke="#e6e5e1" stroke-width="1"/>
+<text x="112" y="196.0" text-anchor="end" font-size="11" fill="#0b0b0b">Reference</text>
+<line x1="120" x2="600" y1="240.0" y2="240.0" stroke="#e6e5e1" stroke-width="1"/>
+<text x="112" y="244.0" text-anchor="end" font-size="11" fill="#0b0b0b">MADQL</text>
+<line x1="120" x2="600" y1="288.0" y2="288.0" stroke="#e6e5e1" stroke-width="1"/>
+<text x="112" y="292.0" text-anchor="end" font-size="11" fill="#0b0b0b">MAPPO</text>
+<line x1="120" x2="600" y1="336.0" y2="336.0" stroke="#e6e5e1" stroke-width="1"/>
+<text x="112" y="340.0" text-anchor="end" font-size="11" fill="#0b0b0b">IPPO</text>
+<line x1="120.0" x2="120.0" y1="120" y2="360" stroke="#e6e5e1" stroke-width="1"/>
+<text x="120.0" y="375.0" text-anchor="middle" font-size="10.5" fill="#52514e">0.1</text>
+<line x1="240.0" x2="240.0" y1="120" y2="360" stroke="#e6e5e1" stroke-width="1"/>
+<text x="240.0" y="375.0" text-anchor="middle" font-size="10.5" fill="#52514e">1</text>
+<line x1="360.0" x2="360.0" y1="120" y2="360" stroke="#e6e5e1" stroke-width="1"/>
+<text x="360.0" y="375.0" text-anchor="middle" font-size="10.5" fill="#52514e">10</text>
+<line x1="480.0" x2="480.0" y1="120" y2="360" stroke="#e6e5e1" stroke-width="1"/>
+<text x="480.0" y="375.0" text-anchor="middle" font-size="10.5" fill="#52514e">100</text>
+<line x1="600.0" x2="600.0" y1="120" y2="360" stroke="#e6e5e1" stroke-width="1"/>
+<text x="600.0" y="375.0" text-anchor="middle" font-size="10.5" fill="#52514e">1000</text>
+<line x1="120" x2="600" y1="360" y2="360" stroke="#b9b8b2" stroke-width="1"/>
+<line x1="120" x2="120" y1="120" y2="360" stroke="#b9b8b2" stroke-width="1"/>
+<text x="360.0" y="394.0" text-anchor="middle" font-size="11" fill="#52514e">conflicts per episode</text>
+<g clip-path="url(#c2052990350224)">
+<line y1="132.0" y2="132.0" x1="235.7" x2="256.4" stroke="#3d3c39" stroke-width="2.0" stroke-linecap="round"></line>
+<circle cx="246.4" cy="132.0" r="4.5" fill="#3d3c39" stroke="#fcfcfb" stroke-width="1.5"><title>Baseline, OFF, A*: 1.13 [0.92, 1.37]</title></circle>
+<line y1="144.0" y2="144.0" x1="225.7" x2="250.5" stroke="#3d3c39" stroke-width="2.0" stroke-linecap="round"></line>
+<circle cx="239.3" cy="144.0" r="4.5" fill="#fcfcfb" stroke="#3d3c39" stroke-width="2"><title>Baseline, OFF, RRT*: 0.99 [0.76, 1.22]</title></circle>
+<line y1="180.0" y2="180.0" x1="556.9" x2="574.5" stroke="#77766f" stroke-width="2.0" stroke-linecap="round"></line>
+<circle cx="565.9" cy="180.0" r="4.5" fill="#77766f" stroke="#fcfcfb" stroke-width="1.5"><title>Reference, OFF, A*: 520.23 [437.44, 613.04]</title></circle>
+<line y1="192.0" y2="192.0" x1="563.8" x2="578.5" stroke="#77766f" stroke-width="2.0" stroke-linecap="round"></line>
+<circle cx="571.4" cy="192.0" r="4.5" fill="#fcfcfb" stroke="#77766f" stroke-width="2"><title>Reference, OFF, RRT*: 577.45 [499.39, 661.91]</title></circle>
+<line y1="228.0" y2="228.0" x1="285.7" x2="336.6" stroke="#2a78d6" stroke-width="2.0" stroke-linecap="round"></line>
+<circle cx="314.2" cy="228.0" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>MADQL, OFF, A*: 4.15 [2.40, 6.38]</title></circle>
+<line y1="240.0" y2="240.0" x1="303.9" x2="344.0" stroke="#2a78d6" stroke-width="2.0" stroke-linecap="round"></line>
+<circle cx="326.8" cy="240.0" r="4.5" fill="#fcfcfb" stroke="#2a78d6" stroke-width="2"><title>MADQL, OFF, RRT*: 5.29 [3.41, 7.35]</title></circle>
+<line y1="252.0" y2="252.0" x1="240.2" x2="266.7" stroke="#2a78d6" stroke-width="2.0" stroke-linecap="round"></line>
+<rect x="250.8" y="248.2" width="7.6" height="7.6" rx="1" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>MADQL, R+S+D, A*: 1.32 [1.00, 1.67]</title></rect>
+<line y1="276.0" y2="276.0" x1="345.4" x2="392.3" stroke="#eb6834" stroke-width="2.0" stroke-linecap="round"></line>
+<circle cx="371.3" cy="276.0" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>MAPPO, OFF, A*: 12.41 [7.56, 18.59]</title></circle>
+<line y1="288.0" y2="288.0" x1="321.9" x2="358.4" stroke="#eb6834" stroke-width="2.0" stroke-linecap="round"></line>
+<circle cx="342.5" cy="288.0" r="4.5" fill="#fcfcfb" stroke="#eb6834" stroke-width="2"><title>MAPPO, OFF, RRT*: 7.15 [4.81, 9.69]</title></circle>
+<line y1="300.0" y2="300.0" x1="251.7" x2="314.3" stroke="#eb6834" stroke-width="2.0" stroke-linecap="round"></line>
+<rect x="281.0" y="296.2" width="7.6" height="7.6" rx="1" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>MAPPO, R+S+D, A*: 2.36 [1.25, 4.16]</title></rect>
+<line y1="324.0" y2="324.0" x1="323.9" x2="365.3" stroke="#1baf7a" stroke-width="2.0" stroke-linecap="round"></line>
+<circle cx="347.7" cy="324.0" r="4.5" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>IPPO, OFF, A*: 7.90 [5.01, 11.07]</title></circle>
+<line y1="336.0" y2="336.0" x1="349.1" x2="387.2" stroke="#1baf7a" stroke-width="2.0" stroke-linecap="round"></line>
+<circle cx="369.2" cy="336.0" r="4.5" fill="#fcfcfb" stroke="#1baf7a" stroke-width="2"><title>IPPO, OFF, RRT*: 11.94 [8.11, 16.87]</title></circle>
+<line y1="348.0" y2="348.0" x1="260.9" x2="278.2" stroke="#1baf7a" stroke-width="2.0" stroke-linecap="round"></line>
+<rect x="266.2" y="344.2" width="7.6" height="7.6" rx="1" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>IPPO, R+S+D, A*: 1.78 [1.49, 2.08]</title></rect>
+</g>
+<text x="24" y="418.0" font-size="10.5" fill="#8a8984">Counts are proposed conflicts. The engine&#x27;s arbiter runs for every controller and resolves each</text>
+<text x="24" y="433.0" font-size="10.5" fill="#8a8984">proposed conflict before motion (physical collisions: 0 in all 9 750 episodes). Under OFF the deadlock</text>
+<text x="24" y="448.0" font-size="10.5" fill="#8a8984">resolver is off for both the reference follower and the learned controllers (on for the baseline), so</text>
+<text x="24" y="463.0" font-size="10.5" fill="#8a8984">reference vs learned (H4) is resolver-matched: the difference is the controller, not the resolver.</text>
+</svg>
