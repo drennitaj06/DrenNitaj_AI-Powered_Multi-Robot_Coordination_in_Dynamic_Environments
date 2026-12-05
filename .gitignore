@@ -45,3 +45,35 @@ kaggle.json
 *.swp
 .DS_Store
 Thumbs.db
+# Exception (Issue #8, Phase C): the final E5/E6 deliverables, tracked unchanged in place: figures
+# (*.svg), their table views (*.csv), SOURCES.md, the current (v2) analysis outputs, the
+# ANALYSIS_VERSIONS.md notes and records.sha256. The records themselves, logs, smoke runs, audits,
+# superseded v1/v2 copies, E7, E1-maze and everything else under results/ stay ignored.
+!results/final/
+results/final/*
+!results/final/e5/
+!results/final/e6/
+results/final/e5/*
+results/final/e6/*
+!results/final/e5/figures/
+!results/final/e6/figures/
+results/final/e5/figures/*
+results/final/e6/figures/*
+!results/final/e5/figures/*.svg
+!results/final/e5/figures/*.csv
+!results/final/e5/figures/SOURCES.md
+!results/final/e6/figures/*.svg
+!results/final/e6/figures/*.csv
+!results/final/e6/figures/SOURCES.md
+!results/final/e5/analysis/
+!results/final/e6/analysis/
+results/final/e5/analysis/*
+results/final/e6/analysis/*
+!results/final/e5/analysis/analysis.json
+!results/final/e5/analysis/tables.md
+!results/final/e6/analysis/analysis.json
+!results/final/e6/analysis/tables.md
+!results/final/e5/ANALYSIS_VERSIONS.md
+!results/final/e6/ANALYSIS_VERSIONS.md
+!results/final/e5/records.sha256
+!results/final/e6/records.sha256

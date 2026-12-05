@@ -7,10 +7,12 @@ factor values only, never from the planner, so A* and RRT* see identical maps an
 
 from __future__ import annotations
 
+import json
 import math
 import time
 import tracemalloc
 from collections.abc import Mapping
+from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -18,6 +20,7 @@ import numpy as np
 from robocoord.control.base import SuggestionFollower
 from robocoord.core.distance import bfs_distance_field
 from robocoord.core.grid import OccupancyGrid
+from robocoord.core.mapio import load_movingai_map
 from robocoord.core.types import Cell
 from robocoord.experiments.spec import ExperimentSpec, PlannerSetting
 from robocoord.planning import PlanQuery, build_constraints, make_planner, plan_with_procedure
@@ -54,6 +57,36 @@ def make_map(family: str, size: int, seed_base: int, map_index: int) -> Occupanc
     if kind == "rooms":
         return rooms(size, size, int(value), rng)
     return warehouse(size, size, int(value))
+
+
+#: E1-maze (Issue #7): family name and its RNG-key index. Not part of ``FAMILIES`` so the keys of
+#: the synthetic families (and every stored E1 record) are unchanged.
+MAZE_FAMILY = "maze"
+MAZE_FAMILY_INDEX = 100
+
+
+def load_maze_map(selection: str | Path, size: int, map_index: int) -> OccupancyGrid:
+    """The ``map_index``-th selected maze of grid side ``size`` (``data/processed/mazes/
+    selection.json``, written by ``robocoord data select-mazes``)."""
+    sel_path = Path(selection)
+    sel = json.loads(sel_path.read_text("utf-8"))
+    maps = sel["maps_by_side"].get(str(size))
+    if not maps or map_index >= len(maps):
+        raise ValueError(f"no selected maze #{map_index} of side {size} in {sel_path}")
+    return load_movingai_map(sel_path.parent / maps[map_index])
+
+
+def instance_map(spec: ExperimentSpec, family: str, size: int, map_index: int) -> OccupancyGrid:
+    if family == MAZE_FAMILY:
+        selection = spec.fixed.get("maze_selection")
+        if not selection:
+            raise ValueError("the maze family needs fixed.maze_selection")
+        return load_maze_map(str(selection), size, map_index)
+    return make_map(family, size, spec.seed_base, map_index)
+
+
+def family_index(family: str) -> int:
+    return MAZE_FAMILY_INDEX if family == MAZE_FAMILY else _FAMILY_INDEX[family]
 
 
 def make_pair(grid: OccupancyGrid, key: tuple[int, ...]) -> tuple[Cell, Cell]:
@@ -111,8 +144,8 @@ def run_query(spec: ExperimentSpec, params: Mapping[str, Any]) -> tuple[str, dic
     """E1: one static planning query. Returns ``(outcome, metrics)``."""
     family, size = str(params["family"]), int(params["size"])
     map_index, pair_index = int(params["map"]), int(params["pair"])
-    grid = make_map(family, size, spec.seed_base, map_index)
-    key = (spec.seed_base, _FAMILY_INDEX[family], size, map_index, pair_index)
+    grid = instance_map(spec, family, size, map_index)
+    key = (spec.seed_base, family_index(family), size, map_index, pair_index)
     start, goal = make_pair(grid, key)
     constraints = build_constraints(grid, start, goal)  # static query: no sensed obstacles
     setting = spec.planners.get(str(params.get("planner", "")))

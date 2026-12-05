@@ -1,0 +1,530 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 640" width="1180" height="640" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" role="img" aria-label="Completion (delivered ÷ released) per scenario and controller setting">
+<title>Completion (delivered ÷ released) per scenario and controller setting</title>
+<rect width="1180" height="640" fill="#fcfcfb"/>
+<text x="24" y="30" font-size="16" font-weight="650" fill="#0b0b0b">Completion (delivered ÷ released) per scenario and controller setting</text>
+<text x="24" y="50" font-size="11.5" fill="#52514e">Browser-dashboard campaign, engine-reported, one seed per run.</text>
+<clipPath id="c0"><rect x="242" y="76" width="916" height="406"/></clipPath>
+<line x1="250" x2="1150" y1="97.0" y2="97.0" stroke="#e6e5e1" stroke-width="1"/>
+<text x="242" y="101.0" text-anchor="end" font-size="11" fill="#0b0b0b">level: static</text>
+<line x1="250" x2="1150" y1="123.0" y2="123.0" stroke="#e6e5e1" stroke-width="1"/>
+<text x="242" y="127.0" text-anchor="end" font-size="11" fill="#0b0b0b">level: obstacles</text>
+<line x1="250" x2="1150" y1="149.0" y2="149.0" stroke="#e6e5e1" stroke-width="1"/>
+<text x="242" y="153.0" text-anchor="end" font-size="11" fill="#0b0b0b">level: full</text>
+<line x1="250" x2="1150" y1="175.0" y2="175.0" stroke="#e6e5e1" stroke-width="1"/>
+<text x="242" y="179.0" text-anchor="end" font-size="11" fill="#0b0b0b">preemption</text>
+<line x1="250" x2="1150" y1="201.0" y2="201.0" stroke="#e6e5e1" stroke-width="1"/>
+<text x="242" y="205.0" text-anchor="end" font-size="11" fill="#0b0b0b">planning_detour</text>
+<line x1="250" x2="1150" y1="227.0" y2="227.0" stroke="#e6e5e1" stroke-width="1"/>
+<text x="242" y="231.0" text-anchor="end" font-size="11" fill="#0b0b0b">occupied_goal</text>
+<line x1="250" x2="1150" y1="253.0" y2="253.0" stroke="#e6e5e1" stroke-width="1"/>
+<text x="242" y="257.0" text-anchor="end" font-size="11" fill="#0b0b0b">data_maze</text>
+<line x1="250" x2="1150" y1="279.0" y2="279.0" stroke="#e6e5e1" stroke-width="1"/>
+<text x="242" y="283.0" text-anchor="end" font-size="11" fill="#0b0b0b">data_nyc</text>
+<line x1="250" x2="1150" y1="305.0" y2="305.0" stroke="#e6e5e1" stroke-width="1"/>
+<text x="242" y="309.0" text-anchor="end" font-size="11" fill="#0b0b0b">corridor_queue</text>
+<line x1="250" x2="1150" y1="331.0" y2="331.0" stroke="#e6e5e1" stroke-width="1"/>
+<text x="242" y="335.0" text-anchor="end" font-size="11" fill="#0b0b0b">demo_delivery</text>
+<line x1="250" x2="1150" y1="357.0" y2="357.0" stroke="#e6e5e1" stroke-width="1"/>
+<text x="242" y="361.0" text-anchor="end" font-size="11" fill="#0b0b0b">headon_single_lane</text>
+<line x1="250" x2="1150" y1="383.0" y2="383.0" stroke="#e6e5e1" stroke-width="1"/>
+<text x="242" y="387.0" text-anchor="end" font-size="11" fill="#0b0b0b">headon_two_lane</text>
+<line x1="250" x2="1150" y1="409.0" y2="409.0" stroke="#e6e5e1" stroke-width="1"/>
+<text x="242" y="413.0" text-anchor="end" font-size="11" fill="#0b0b0b">random_warehouse</text>
+<line x1="250" x2="1150" y1="435.0" y2="435.0" stroke="#e6e5e1" stroke-width="1"/>
+<text x="242" y="439.0" text-anchor="end" font-size="11" fill="#0b0b0b">rooms_dynamic</text>
+<line x1="250" x2="1150" y1="461.0" y2="461.0" stroke="#e6e5e1" stroke-width="1"/>
+<text x="242" y="465.0" text-anchor="end" font-size="11" fill="#0b0b0b">shield_corridor</text>
+<text x="278.1" y="490.0" text-anchor="middle" font-size="10.5" fill="#0b0b0b">Baseline</text>
+<text x="334.4" y="490.0" text-anchor="middle" font-size="10.5" fill="#0b0b0b">Baseline</text>
+<text x="334.4" y="502.0" text-anchor="middle" font-size="10.5" fill="#0b0b0b">+ shield</text>
+<text x="390.6" y="490.0" text-anchor="middle" font-size="10.5" fill="#0b0b0b">Reference</text>
+<text x="446.9" y="490.0" text-anchor="middle" font-size="10.5" fill="#0b0b0b">Reference</text>
+<text x="446.9" y="502.0" text-anchor="middle" font-size="10.5" fill="#0b0b0b">+ shield</text>
+<text x="503.1" y="490.0" text-anchor="middle" font-size="10.5" fill="#0b0b0b">MADQL</text>
+<text x="559.4" y="490.0" text-anchor="middle" font-size="10.5" fill="#0b0b0b">MADQL</text>
+<text x="559.4" y="502.0" text-anchor="middle" font-size="10.5" fill="#0b0b0b">+ shield</text>
+<text x="615.6" y="490.0" text-anchor="middle" font-size="10.5" fill="#0b0b0b">MADQL</text>
+<text x="615.6" y="502.0" text-anchor="middle" font-size="10.5" fill="#0b0b0b">R+S+D</text>
+<text x="671.9" y="490.0" text-anchor="middle" font-size="10.5" fill="#0b0b0b">MADQL</text>
+<text x="671.9" y="502.0" text-anchor="middle" font-size="10.5" fill="#0b0b0b">R+S+D</text>
+<text x="671.9" y="514.0" text-anchor="middle" font-size="10.5" fill="#0b0b0b">+ shield</text>
+<text x="728.1" y="490.0" text-anchor="middle" font-size="10.5" fill="#0b0b0b">MAPPO</text>
+<text x="784.4" y="490.0" text-anchor="middle" font-size="10.5" fill="#0b0b0b">MAPPO</text>
+<text x="784.4" y="502.0" text-anchor="middle" font-size="10.5" fill="#0b0b0b">+ shield</text>
+<text x="840.6" y="490.0" text-anchor="middle" font-size="10.5" fill="#0b0b0b">MAPPO</text>
+<text x="840.6" y="502.0" text-anchor="middle" font-size="10.5" fill="#0b0b0b">R+S+D</text>
+<text x="896.9" y="490.0" text-anchor="middle" font-size="10.5" fill="#0b0b0b">MAPPO</text>
+<text x="896.9" y="502.0" text-anchor="middle" font-size="10.5" fill="#0b0b0b">R+S+D</text>
+<text x="896.9" y="514.0" text-anchor="middle" font-size="10.5" fill="#0b0b0b">+ shield</text>
+<text x="953.1" y="490.0" text-anchor="middle" font-size="10.5" fill="#0b0b0b">IPPO</text>
+<text x="1009.4" y="490.0" text-anchor="middle" font-size="10.5" fill="#0b0b0b">IPPO</text>
+<text x="1009.4" y="502.0" text-anchor="middle" font-size="10.5" fill="#0b0b0b">+ shield</text>
+<text x="1065.6" y="490.0" text-anchor="middle" font-size="10.5" fill="#0b0b0b">IPPO</text>
+<text x="1065.6" y="502.0" text-anchor="middle" font-size="10.5" fill="#0b0b0b">R+S+D</text>
+<text x="1121.9" y="490.0" text-anchor="middle" font-size="10.5" fill="#0b0b0b">IPPO</text>
+<text x="1121.9" y="502.0" text-anchor="middle" font-size="10.5" fill="#0b0b0b">R+S+D</text>
+<text x="1121.9" y="514.0" text-anchor="middle" font-size="10.5" fill="#0b0b0b">+ shield</text>
+<line x1="250" x2="1150" y1="474" y2="474" stroke="#b9b8b2" stroke-width="1"/>
+<line x1="250" x2="250" y1="84" y2="474" stroke="#b9b8b2" stroke-width="1"/>
+<g clip-path="url(#c0)">
+<rect x="251.0" y="85.0" width="54.2" height="24" rx="2" fill="#0e3d7e"><title>level: static · Baseline: mean 1.00 over 4 run(s) (A*/auction 1.00; A*/sequential 1.00; RRT*/auction 1.00; RRT*/sequential 1.00)</title></rect>
+<text x="278.1" y="101.0" text-anchor="middle" font-size="10" fill="#ffffff">1.00</text>
+<rect x="307.2" y="85.0" width="54.2" height="24" rx="2" fill="#fcfcfb" stroke="#0e3d7e" stroke-width="2"><title>level: static · Baseline + shield: sample-check run(s) only, mean 1.00 over 1 run(s) (A*/auction 1.00)</title></rect>
+<text x="334.4" y="101.0" text-anchor="middle" font-size="10" fill="#0b0b0b" font-style="italic">1.00</text>
+<rect x="363.5" y="85.0" width="54.2" height="24" rx="2" fill="#0f4a96"><title>level: static · Reference: mean 0.89 over 4 run(s) (A*/auction 1.00; A*/sequential 0.88; RRT*/auction 0.81; RRT*/sequential 0.88)</title></rect>
+<text x="390.6" y="101.0" text-anchor="middle" font-size="10" fill="#ffffff">0.89</text>
+<rect x="419.8" y="85.0" width="54.2" height="24" rx="2" fill="#fcfcfb" stroke="#1757ac" stroke-width="2"><title>level: static · Reference + shield: sample-check run(s) only, mean 0.88 over 1 run(s) (A*/sequential 0.88)</title></rect>
+<text x="446.9" y="101.0" text-anchor="middle" font-size="10" fill="#0b0b0b" font-style="italic">0.88</text>
+<rect x="476.0" y="85.0" width="54.2" height="24" rx="2" fill="#519ced"><title>level: static · MADQL: mean 0.41 over 4 run(s) (A*/auction 0.19; A*/sequential 0.12; RRT*/auction 0.56; RRT*/sequential 0.75)</title></rect>
+<text x="503.1" y="101.0" text-anchor="middle" font-size="10" fill="#0b0b0b">0.41</text>
+<rect x="532.2" y="85.0" width="54.2" height="24" fill="#fcfcfb" stroke="#d9d8d3" stroke-dasharray="3 2"><title>level: static · MADQL + shield: not run (redundant)</title></rect>
+<rect x="588.5" y="85.0" width="54.2" height="24" rx="2" fill="#0e3d7e"><title>level: static · MADQL R+S+D: mean 1.00 over 4 run(s) (A*/auction 1.00; A*/sequential 1.00; RRT*/auction 1.00; RRT*/sequential 1.00)</title></rect>
+<text x="615.6" y="101.0" text-anchor="middle" font-size="10" fill="#ffffff">1.00</text>
+<rect x="644.8" y="85.0" width="54.2" height="24" fill="#fcfcfb" stroke="#d9d8d3" stroke-dasharray="3 2"><title>level: static · MADQL R+S+D + shield: not run (redundant)</title></rect>
+<rect x="701.0" y="85.0" width="54.2" height="24" rx="2" fill="#0e3d7e"><title>level: static · MAPPO: mean 1.00 over 4 run(s) (A*/auction 1.00; A*/sequential 1.00; RRT*/auction 1.00; RRT*/sequential 1.00)</title></rect>
+<text x="728.1" y="101.0" text-anchor="middle" font-size="10" fill="#ffffff">1.00</text>
+<rect x="757.2" y="85.0" width="54.2" height="24" fill="#fcfcfb" stroke="#d9d8d3" stroke-dasharray="3 2"><title>level: static · MAPPO + shield: not run (redundant)</title></rect>
+<rect x="813.5" y="85.0" width="54.2" height="24" rx="2" fill="#0e3d7e"><title>level: static · MAPPO R+S+D: mean 1.00 over 4 run(s) (A*/auction 1.00; A*/sequential 1.00; RRT*/auction 1.00; RRT*/sequential 1.00)</title></rect>
+<text x="840.6" y="101.0" text-anchor="middle" font-size="10" fill="#ffffff">1.00</text>
+<rect x="869.8" y="85.0" width="54.2" height="24" fill="#fcfcfb" stroke="#d9d8d3" stroke-dasharray="3 2"><title>level: static · MAPPO R+S+D + shield: not run (redundant)</title></rect>
+<rect x="926.0" y="85.0" width="54.2" height="24" rx="2" fill="#0e3d7e"><title>level: static · IPPO: mean 1.00 over 4 run(s) (A*/auction 1.00; A*/sequential 1.00; RRT*/auction 1.00; RRT*/sequential 1.00)</title></rect>
+<text x="953.1" y="101.0" text-anchor="middle" font-size="10" fill="#ffffff">1.00</text>
+<rect x="982.2" y="85.0" width="54.2" height="24" fill="#fcfcfb" stroke="#d9d8d3" stroke-dasharray="3 2"><title>level: static · IPPO + shield: not run (redundant)</title></rect>
+<rect x="1038.5" y="85.0" width="54.2" height="24" rx="2" fill="#0e3d7e"><title>level: static · IPPO R+S+D: mean 1.00 over 4 run(s) (A*/auction 1.00; A*/sequential 1.00; RRT*/auction 1.00; RRT*/sequential 1.00)</title></rect>
+<text x="1065.6" y="101.0" text-anchor="middle" font-size="10" fill="#ffffff">1.00</text>
+<rect x="1094.8" y="85.0" width="54.2" height="24" fill="#fcfcfb" stroke="#d9d8d3" stroke-dasharray="3 2"><title>level: static · IPPO R+S+D + shield: not run (redundant)</title></rect>
+<rect x="251.0" y="111.0" width="54.2" height="24" rx="2" fill="#0e3d7e"><title>level: obstacles · Baseline: mean 1.00 over 4 run(s) (A*/auction 1.00; A*/sequential 1.00; RRT*/auction 1.00; RRT*/sequential 1.00)</title></rect>
+<text x="278.1" y="127.0" text-anchor="middle" font-size="10" fill="#ffffff">1.00</text>
+<rect x="307.2" y="111.0" width="54.2" height="24" rx="2" fill="#fcfcfb" stroke="#0e3d7e" stroke-width="2"><title>level: obstacles · Baseline + shield: sample-check run(s) only, mean 1.00 over 1 run(s) (A*/auction 1.00)</title></rect>
+<text x="334.4" y="127.0" text-anchor="middle" font-size="10" fill="#0b0b0b" font-style="italic">1.00</text>
+<rect x="363.5" y="111.0" width="54.2" height="24" rx="2" fill="#0e3d7e"><title>level: obstacles · Reference: mean 0.97 over 4 run(s) (A*/auction 1.00; A*/sequential 1.00; RRT*/auction 1.00; RRT*/sequential 0.88)</title></rect>
+<text x="390.6" y="127.0" text-anchor="middle" font-size="10" fill="#ffffff">0.97</text>
+<rect x="419.8" y="111.0" width="54.2" height="24" rx="2" fill="#0e3d7e"><title>level: obstacles · Reference + shield: mean 0.97 over 4 run(s) (A*/auction 1.00; A*/sequential 1.00; RRT*/auction 1.00; RRT*/sequential 0.88)</title></rect>
+<text x="446.9" y="127.0" text-anchor="middle" font-size="10" fill="#ffffff">0.97</text>
+<rect x="476.0" y="111.0" width="54.2" height="24" rx="2" fill="#1b64be"><title>level: obstacles · MADQL: mean 0.77 over 4 run(s) (A*/auction 0.81; A*/sequential 0.75; RRT*/auction 0.88; RRT*/sequential 0.62)</title></rect>
+<text x="503.1" y="127.0" text-anchor="middle" font-size="10" fill="#ffffff">0.77</text>
+<rect x="532.2" y="111.0" width="54.2" height="24" rx="2" fill="#1b64be"><title>level: obstacles · MADQL + shield: mean 0.77 over 4 run(s) (A*/auction 0.81; A*/sequential 0.75; RRT*/auction 0.88; RRT*/sequential 0.62)</title></rect>
+<text x="559.4" y="127.0" text-anchor="middle" font-size="10" fill="#ffffff">0.77</text>
+<rect x="588.5" y="111.0" width="54.2" height="24" rx="2" fill="#0e3d7e"><title>level: obstacles · MADQL R+S+D: mean 1.00 over 4 run(s) (A*/auction 1.00; A*/sequential 1.00; RRT*/auction 1.00; RRT*/sequential 1.00)</title></rect>
+<text x="615.6" y="127.0" text-anchor="middle" font-size="10" fill="#ffffff">1.00</text>
+<rect x="644.8" y="111.0" width="54.2" height="24" rx="2" fill="#0e3d7e"><title>level: obstacles · MADQL R+S+D + shield: mean 1.00 over 4 run(s) (A*/auction 1.00; A*/sequential 1.00; RRT*/auction 1.00; RRT*/sequential 1.00)</title></rect>
+<text x="671.9" y="127.0" text-anchor="middle" font-size="10" fill="#ffffff">1.00</text>
+<rect x="701.0" y="111.0" width="54.2" height="24" rx="2" fill="#0e3d7e"><title>level: obstacles · MAPPO: mean 1.00 over 4 run(s) (A*/auction 1.00; A*/sequential 1.00; RRT*/auction 1.00; RRT*/sequential 1.00)</title></rect>
+<text x="728.1" y="127.0" text-anchor="middle" font-size="10" fill="#ffffff">1.00</text>
+<rect x="757.2" y="111.0" width="54.2" height="24" rx="2" fill="#0e3d7e"><title>level: obstacles · MAPPO + shield: mean 1.00 over 4 run(s) (A*/auction 1.00; A*/sequential 1.00; RRT*/auction 1.00; RRT*/sequential 1.00)</title></rect>
+<text x="784.4" y="127.0" text-anchor="middle" font-size="10" fill="#ffffff">1.00</text>
+<rect x="813.5" y="111.0" width="54.2" height="24" rx="2" fill="#0e3d7e"><title>level: obstacles · MAPPO R+S+D: mean 1.00 over 4 run(s) (A*/auction 1.00; A*/sequential 1.00; RRT*/auction 1.00; RRT*/sequential 1.00)</title></rect>
+<text x="840.6" y="127.0" text-anchor="middle" font-size="10" fill="#ffffff">1.00</text>
+<rect x="869.8" y="111.0" width="54.2" height="24" rx="2" fill="#0e3d7e"><title>level: obstacles · MAPPO R+S+D + shield: mean 1.00 over 4 run(s) (A*/auction 1.00; A*/sequential 1.00; RRT*/auction 1.00; RRT*/sequential 1.00)</title></rect>
+<text x="896.9" y="127.0" text-anchor="middle" font-size="10" fill="#ffffff">1.00</text>
+<rect x="926.0" y="111.0" width="54.2" height="24" rx="2" fill="#0e3d7e"><title>level: obstacles · IPPO: mean 1.00 over 4 run(s) (A*/auction 1.00; A*/sequential 1.00; RRT*/auction 1.00; RRT*/sequential 1.00)</title></rect>
+<text x="953.1" y="127.0" text-anchor="middle" font-size="10" fill="#ffffff">1.00</text>
+<rect x="982.2" y="111.0" width="54.2" height="24" rx="2" fill="#0e3d7e"><title>level: obstacles · IPPO + shield: mean 1.00 over 4 run(s) (A*/auction 1.00; A*/sequential 1.00; RRT*/auction 1.00; RRT*/sequential 1.00)</title></rect>
+<text x="1009.4" y="127.0" text-anchor="middle" font-size="10" fill="#ffffff">1.00</text>
+<rect x="1038.5" y="111.0" width="54.2" height="24" rx="2" fill="#0e3d7e"><title>level: obstacles · IPPO R+S+D: mean 1.00 over 4 run(s) (A*/auction 1.00; A*/sequential 1.00; RRT*/auction 1.00; RRT*/sequential 1.00)</title></rect>
+<text x="1065.6" y="127.0" text-anchor="middle" font-size="10" fill="#ffffff">1.00</text>
+<rect x="1094.8" y="111.0" width="54.2" height="24" rx="2" fill="#0e3d7e"><title>level: obstacles · IPPO R+S+D + shield: mean 1.00 over 4 run(s) (A*/auction 1.00; A*/sequential 1.00; RRT*/auction 1.00; RRT*/sequential 1.00)</title></rect>
+<text x="1121.9" y="127.0" text-anchor="middle" font-size="10" fill="#ffffff">1.00</text>
+<rect x="251.0" y="137.0" width="54.2" height="24" rx="2" fill="#0e3d7e"><title>level: full · Baseline: mean 1.00 over 4 run(s) (A*/auction 1.00; A*/sequential 1.00; RRT*/auction 1.00; RRT*/sequential 1.00)</title></rect>
+<text x="278.1" y="153.0" text-anchor="middle" font-size="10" fill="#ffffff">1.00</text>
+<rect x="307.2" y="137.0" width="54.2" height="24" rx="2" fill="#fcfcfb" stroke="#0e3d7e" stroke-width="2"><title>level: full · Baseline + shield: sample-check run(s) only, mean 1.00 over 1 run(s) (A*/sequential 1.00)</title></rect>
+<text x="334.4" y="153.0" text-anchor="middle" font-size="10" fill="#0b0b0b" font-style="italic">1.00</text>
+<rect x="363.5" y="137.0" width="54.2" height="24" rx="2" fill="#0f4a96"><title>level: full · Reference: mean 0.95 over 4 run(s) (A*/auction 0.86; A*/sequential 1.00; RRT*/auction 0.93; RRT*/sequential 1.00)</title></rect>
+<text x="390.6" y="153.0" text-anchor="middle" font-size="10" fill="#ffffff">0.95</text>
+<rect x="419.8" y="137.0" width="54.2" height="24" rx="2" fill="#0f4a96"><title>level: full · Reference + shield: mean 0.92 over 4 run(s) (A*/auction 0.86; A*/sequential 1.00; RRT*/auction 0.83; RRT*/sequential 1.00)</title></rect>
+<text x="446.9" y="153.0" text-anchor="middle" font-size="10" fill="#ffffff">0.92</text>
+<rect x="476.0" y="137.0" width="54.2" height="24" rx="2" fill="#2370cd"><title>level: full · MADQL: mean 0.69 over 4 run(s) (A*/auction 0.79; A*/sequential 0.62; RRT*/auction 0.66; RRT*/sequential 0.69)</title></rect>
+<text x="503.1" y="153.0" text-anchor="middle" font-size="10" fill="#ffffff">0.69</text>
+<rect x="532.2" y="137.0" width="54.2" height="24" rx="2" fill="#2370cd"><title>level: full · MADQL + shield: mean 0.69 over 4 run(s) (A*/auction 0.79; A*/sequential 0.62; RRT*/auction 0.66; RRT*/sequential 0.69)</title></rect>
+<text x="559.4" y="153.0" text-anchor="middle" font-size="10" fill="#ffffff">0.69</text>
+<rect x="588.5" y="137.0" width="54.2" height="24" rx="2" fill="#0e3d7e"><title>level: full · MADQL R+S+D: mean 0.98 over 4 run(s) (A*/auction 1.00; A*/sequential 0.97; RRT*/auction 1.00; RRT*/sequential 0.97)</title></rect>
+<text x="615.6" y="153.0" text-anchor="middle" font-size="10" fill="#ffffff">0.98</text>
+<rect x="644.8" y="137.0" width="54.2" height="24" rx="2" fill="#0e3d7e"><title>level: full · MADQL R+S+D + shield: mean 0.98 over 4 run(s) (A*/auction 1.00; A*/sequential 0.97; RRT*/auction 1.00; RRT*/sequential 0.97)</title></rect>
+<text x="671.9" y="153.0" text-anchor="middle" font-size="10" fill="#ffffff">0.98</text>
+<rect x="701.0" y="137.0" width="54.2" height="24" rx="2" fill="#0e3d7e"><title>level: full · MAPPO: mean 1.00 over 4 run(s) (A*/auction 1.00; A*/sequential 1.00; RRT*/auction 1.00; RRT*/sequential 1.00)</title></rect>
+<text x="728.1" y="153.0" text-anchor="middle" font-size="10" fill="#ffffff">1.00</text>
+<rect x="757.2" y="137.0" width="54.2" height="24" rx="2" fill="#0e3d7e"><title>level: full · MAPPO + shield: mean 1.00 over 4 run(s) (A*/auction 1.00; A*/sequential 1.00; RRT*/auction 1.00; RRT*/sequential 1.00)</title></rect>
+<text x="784.4" y="153.0" text-anchor="middle" font-size="10" fill="#ffffff">1.00</text>
+<rect x="813.5" y="137.0" width="54.2" height="24" rx="2" fill="#0e3d7e"><title>level: full · MAPPO R+S+D: mean 1.00 over 4 run(s) (A*/auction 1.00; A*/sequential 1.00; RRT*/auction 1.00; RRT*/sequential 1.00)</title></rect>
+<text x="840.6" y="153.0" text-anchor="middle" font-size="10" fill="#ffffff">1.00</text>
+<rect x="869.8" y="137.0" width="54.2" height="24" rx="2" fill="#0e3d7e"><title>level: full · MAPPO R+S+D + shield: mean 1.00 over 4 run(s) (A*/auction 1.00; A*/sequential 1.00; RRT*/auction 1.00; RRT*/sequential 1.00)</title></rect>
+<text x="896.9" y="153.0" text-anchor="middle" font-size="10" fill="#ffffff">1.00</text>
+<rect x="926.0" y="137.0" width="54.2" height="24" rx="2" fill="#0e3d7e"><title>level: full · IPPO: mean 1.00 over 4 run(s) (A*/auction 1.00; A*/sequential 1.00; RRT*/auction 1.00; RRT*/sequential 1.00)</title></rect>
+<text x="953.1" y="153.0" text-anchor="middle" font-size="10" fill="#ffffff">1.00</text>
+<rect x="982.2" y="137.0" width="54.2" height="24" rx="2" fill="#0e3d7e"><title>level: full · IPPO + shield: mean 1.00 over 4 run(s) (A*/auction 1.00; A*/sequential 1.00; RRT*/auction 1.00; RRT*/sequential 1.00)</title></rect>
+<text x="1009.4" y="153.0" text-anchor="middle" font-size="10" fill="#ffffff">1.00</text>
+<rect x="1038.5" y="137.0" width="54.2" height="24" rx="2" fill="#0e3d7e"><title>level: full · IPPO R+S+D: mean 1.00 over 4 run(s) (A*/auction 1.00; A*/sequential 1.00; RRT*/auction 1.00; RRT*/sequential 1.00)</title></rect>
+<text x="1065.6" y="153.0" text-anchor="middle" font-size="10" fill="#ffffff">1.00</text>
+<rect x="1094.8" y="137.0" width="54.2" height="24" rx="2" fill="#0e3d7e"><title>level: full · IPPO R+S+D + shield: mean 1.00 over 4 run(s) (A*/auction 1.00; A*/sequential 1.00; RRT*/auction 1.00; RRT*/sequential 1.00)</title></rect>
+<text x="1121.9" y="153.0" text-anchor="middle" font-size="10" fill="#ffffff">1.00</text>
+<rect x="251.0" y="163.0" width="54.2" height="24" rx="2" fill="#0e3d7e"><title>preemption · Baseline: mean 1.00 over 4 run(s) (A*/auction 1.00; A*/sequential 1.00; RRT*/auction 1.00; RRT*/sequential 1.00)</title></rect>
+<text x="278.1" y="179.0" text-anchor="middle" font-size="10" fill="#ffffff">1.00</text>
+<rect x="307.2" y="163.0" width="54.2" height="24" rx="2" fill="#fcfcfb" stroke="#0e3d7e" stroke-width="2"><title>preemption · Baseline + shield: sample-check run(s) only, mean 1.00 over 1 run(s) (RRT*/auction 1.00)</title></rect>
+<text x="334.4" y="179.0" text-anchor="middle" font-size="10" fill="#0b0b0b" font-style="italic">1.00</text>
+<rect x="363.5" y="163.0" width="54.2" height="24" rx="2" fill="#0e3d7e"><title>preemption · Reference: mean 1.00 over 4 run(s) (A*/auction 1.00; A*/sequential 1.00; RRT*/auction 1.00; RRT*/sequential 1.00)</title></rect>
+<text x="390.6" y="179.0" text-anchor="middle" font-size="10" fill="#ffffff">1.00</text>
+<rect x="419.8" y="163.0" width="54.2" height="24" rx="2" fill="#0e3d7e"><title>preemption · Reference + shield: mean 1.00 over 4 run(s) (A*/auction 1.00; A*/sequential 1.00; RRT*/auction 1.00; RRT*/sequential 1.00)</title></rect>
+<text x="446.9" y="179.0" text-anchor="middle" font-size="10" fill="#ffffff">1.00</text>
+<rect x="476.0" y="163.0" width="54.2" height="24" rx="2" fill="#6aabf1"><title>preemption · MADQL: mean 0.33 over 4 run(s) (A*/auction 0.33; A*/sequential 0.33; RRT*/auction 0.33; RRT*/sequential 0.33)</title></rect>
+<text x="503.1" y="179.0" text-anchor="middle" font-size="10" fill="#0b0b0b">0.33</text>
+<rect x="532.2" y="163.0" width="54.2" height="24" rx="2" fill="#6aabf1"><title>preemption · MADQL + shield: mean 0.33 over 4 run(s) (A*/auction 0.33; A*/sequential 0.33; RRT*/auction 0.33; RRT*/sequential 0.33)</title></rect>
+<text x="559.4" y="179.0" text-anchor="middle" font-size="10" fill="#0b0b0b">0.33</text>
+<rect x="588.5" y="163.0" width="54.2" height="24" rx="2" fill="#0e3d7e"><title>preemption · MADQL R+S+D: mean 1.00 over 4 run(s) (A*/auction 1.00; A*/sequential 1.00; RRT*/auction 1.00; RRT*/sequential 1.00)</title></rect>
+<text x="615.6" y="179.0" text-anchor="middle" font-size="10" fill="#ffffff">1.00</text>
+<rect x="644.8" y="163.0" width="54.2" height="24" rx="2" fill="#0e3d7e"><title>preemption · MADQL R+S+D + shield: mean 1.00 over 4 run(s) (A*/auction 1.00; A*/sequential 1.00; RRT*/auction 1.00; RRT*/sequential 1.00)</title></rect>
+<text x="671.9" y="179.0" text-anchor="middle" font-size="10" fill="#ffffff">1.00</text>
+<rect x="701.0" y="163.0" width="54.2" height="24" rx="2" fill="#0e3d7e"><title>preemption · MAPPO: mean 1.00 over 4 run(s) (A*/auction 1.00; A*/sequential 1.00; RRT*/auction 1.00; RRT*/sequential 1.00)</title></rect>
+<text x="728.1" y="179.0" text-anchor="middle" font-size="10" fill="#ffffff">1.00</text>
+<rect x="757.2" y="163.0" width="54.2" height="24" rx="2" fill="#0e3d7e"><title>preemption · MAPPO + shield: mean 1.00 over 4 run(s) (A*/auction 1.00; A*/sequential 1.00; RRT*/auction 1.00; RRT*/sequential 1.00)</title></rect>
+<text x="784.4" y="179.0" text-anchor="middle" font-size="10" fill="#ffffff">1.00</text>
+<rect x="813.5" y="163.0" width="54.2" height="24" rx="2" fill="#0e3d7e"><title>preemption · MAPPO R+S+D: mean 1.00 over 4 run(s) (A*/auction 1.00; A*/sequential 1.00; RRT*/auction 1.00; RRT*/sequential 1.00)</title></rect>
+<text x="840.6" y="179.0" text-anchor="middle" font-size="10" fill="#ffffff">1.00</text>
+<rect x="869.8" y="163.0" width="54.2" height="24" rx="2" fill="#0e3d7e"><title>preemption · MAPPO R+S+D + shield: mean 1.00 over 4 run(s) (A*/auction 1.00; A*/sequential 1.00; RRT*/auction 1.00; RRT*/sequential 1.00)</title></rect>
+<text x="896.9" y="179.0" text-anchor="middle" font-size="10" fill="#ffffff">1.00</text>
+<rect x="926.0" y="163.0" width="54.2" height="24" rx="2" fill="#0e3d7e"><title>preemption · IPPO: mean 1.00 over 4 run(s) (A*/auction 1.00; A*/sequential 1.00; RRT*/auction 1.00; RRT*/sequential 1.00)</title></rect>
+<text x="953.1" y="179.0" text-anchor="middle" font-size="10" fill="#ffffff">1.00</text>
+<rect x="982.2" y="163.0" width="54.2" height="24" rx="2" fill="#0e3d7e"><title>preemption · IPPO + shield: mean 1.00 over 4 run(s) (A*/auction 1.00; A*/sequential 1.00; RRT*/auction 1.00; RRT*/sequential 1.00)</title></rect>
+<text x="1009.4" y="179.0" text-anchor="middle" font-size="10" fill="#ffffff">1.00</text>
+<rect x="1038.5" y="163.0" width="54.2" height="24" rx="2" fill="#0e3d7e"><title>preemption · IPPO R+S+D: mean 1.00 over 4 run(s) (A*/auction 1.00; A*/sequential 1.00; RRT*/auction 1.00; RRT*/sequential 1.00)</title></rect>
+<text x="1065.6" y="179.0" text-anchor="middle" font-size="10" fill="#ffffff">1.00</text>
+<rect x="1094.8" y="163.0" width="54.2" height="24" rx="2" fill="#0e3d7e"><title>preemption · IPPO R+S+D + shield: mean 1.00 over 4 run(s) (A*/auction 1.00; A*/sequential 1.00; RRT*/auction 1.00; RRT*/sequential 1.00)</title></rect>
+<text x="1121.9" y="179.0" text-anchor="middle" font-size="10" fill="#ffffff">1.00</text>
+<rect x="251.0" y="189.0" width="54.2" height="24" rx="2" fill="#2370cd"><title>planning_detour · Baseline: mean 0.62 over 4 run(s) (A*/auction 0.00; A*/sequential 1.00; RRT*/auction 1.00; RRT*/sequential 0.50)</title></rect>
+<text x="278.1" y="205.0" text-anchor="middle" font-size="10" fill="#ffffff">0.62</text>
+<rect x="307.2" y="189.0" width="54.2" height="24" rx="2" fill="#fcfcfb" stroke="#338ced" stroke-width="2"><title>planning_detour · Baseline + shield: sample-check run(s) only, mean 0.50 over 1 run(s) (RRT*/sequential 0.50)</title></rect>
+<text x="334.4" y="205.0" text-anchor="middle" font-size="10" fill="#0b0b0b" font-style="italic">0.50</text>
+<rect x="363.5" y="189.0" width="54.2" height="24" rx="2" fill="#0e3d7e"><title>planning_detour · Reference: mean 1.00 over 4 run(s) (A*/auction 1.00; A*/sequential 1.00; RRT*/auction 1.00; RRT*/sequential 1.00)</title></rect>
+<text x="390.6" y="205.0" text-anchor="middle" font-size="10" fill="#ffffff">1.00</text>
+<rect x="419.8" y="189.0" width="54.2" height="24" rx="2" fill="#0e3d7e"><title>planning_detour · Reference + shield: mean 1.00 over 4 run(s) (A*/auction 1.00; A*/sequential 1.00; RRT*/auction 1.00; RRT*/sequential 1.00)</title></rect>
+<text x="446.9" y="205.0" text-anchor="middle" font-size="10" fill="#ffffff">1.00</text>
+<rect x="476.0" y="189.0" width="54.2" height="24" rx="2" fill="#cce3fd"><title>planning_detour · MADQL: mean 0.00 over 4 run(s) (A*/auction 0.00; A*/sequential 0.00; RRT*/auction 0.00; RRT*/sequential 0.00)</title></rect>
+<text x="503.1" y="205.0" text-anchor="middle" font-size="10" fill="#0b0b0b">0.00</text>
+<rect x="532.2" y="189.0" width="54.2" height="24" rx="2" fill="#cce3fd"><title>planning_detour · MADQL + shield: mean 0.00 over 4 run(s) (A*/auction 0.00; A*/sequential 0.00; RRT*/auction 0.00; RRT*/sequential 0.00)</title></rect>
+<text x="559.4" y="205.0" text-anchor="middle" font-size="10" fill="#0b0b0b">0.00</text>
+<rect x="588.5" y="189.0" width="54.2" height="24" rx="2" fill="#84b9f3"><title>planning_detour · MADQL R+S+D: mean 0.25 over 4 run(s) (A*/auction 0.50; A*/sequential 0.00; RRT*/auction 0.50; RRT*/sequential 0.00)</title></rect>
+<text x="615.6" y="205.0" text-anchor="middle" font-size="10" fill="#0b0b0b">0.25</text>
+<rect x="644.8" y="189.0" width="54.2" height="24" rx="2" fill="#84b9f3"><title>planning_detour · MADQL R+S+D + shield: mean 0.25 over 4 run(s) (A*/auction 0.50; A*/sequential 0.00; RRT*/auction 0.50; RRT*/sequential 0.00)</title></rect>
+<text x="671.9" y="205.0" text-anchor="middle" font-size="10" fill="#0b0b0b">0.25</text>
+<rect x="701.0" y="189.0" width="54.2" height="24" rx="2" fill="#338ced"><title>planning_detour · MAPPO: mean 0.50 over 4 run(s) (A*/auction 0.50; A*/sequential 0.50; RRT*/auction 0.50; RRT*/sequential 0.50)</title></rect>
+<text x="728.1" y="205.0" text-anchor="middle" font-size="10" fill="#0b0b0b">0.50</text>
+<rect x="757.2" y="189.0" width="54.2" height="24" rx="2" fill="#338ced"><title>planning_detour · MAPPO + shield: mean 0.50 over 4 run(s) (A*/auction 0.50; A*/sequential 0.50; RRT*/auction 0.50; RRT*/sequential 0.50)</title></rect>
+<text x="784.4" y="205.0" text-anchor="middle" font-size="10" fill="#0b0b0b">0.50</text>
+<rect x="813.5" y="189.0" width="54.2" height="24" rx="2" fill="#2370cd"><title>planning_detour · MAPPO R+S+D: mean 0.62 over 4 run(s) (A*/auction 1.00; A*/sequential 0.50; RRT*/auction 0.50; RRT*/sequential 0.50)</title></rect>
+<text x="840.6" y="205.0" text-anchor="middle" font-size="10" fill="#ffffff">0.62</text>
+<rect x="869.8" y="189.0" width="54.2" height="24" rx="2" fill="#2370cd"><title>planning_detour · MAPPO R+S+D + shield: mean 0.62 over 4 run(s) (A*/auction 1.00; A*/sequential 0.50; RRT*/auction 0.50; RRT*/sequential 0.50)</title></rect>
+<text x="896.9" y="205.0" text-anchor="middle" font-size="10" fill="#ffffff">0.62</text>
+<rect x="926.0" y="189.0" width="54.2" height="24" rx="2" fill="#1757ac"><title>planning_detour · IPPO: mean 0.88 over 4 run(s) (A*/auction 1.00; A*/sequential 1.00; RRT*/auction 0.50; RRT*/sequential 1.00)</title></rect>
+<text x="953.1" y="205.0" text-anchor="middle" font-size="10" fill="#ffffff">0.88</text>
+<rect x="982.2" y="189.0" width="54.2" height="24" rx="2" fill="#1757ac"><title>planning_detour · IPPO + shield: mean 0.88 over 4 run(s) (A*/auction 1.00; A*/sequential 1.00; RRT*/auction 0.50; RRT*/sequential 1.00)</title></rect>
+<text x="1009.4" y="205.0" text-anchor="middle" font-size="10" fill="#ffffff">0.88</text>
+<rect x="1038.5" y="189.0" width="54.2" height="24" rx="2" fill="#1757ac"><title>planning_detour · IPPO R+S+D: mean 0.88 over 4 run(s) (A*/auction 1.00; A*/sequential 1.00; RRT*/auction 0.50; RRT*/sequential 1.00)</title></rect>
+<text x="1065.6" y="205.0" text-anchor="middle" font-size="10" fill="#ffffff">0.88</text>
+<rect x="1094.8" y="189.0" width="54.2" height="24" rx="2" fill="#1757ac"><title>planning_detour · IPPO R+S+D + shield: mean 0.88 over 4 run(s) (A*/auction 1.00; A*/sequential 1.00; RRT*/auction 0.50; RRT*/sequential 1.00)</title></rect>
+<text x="1121.9" y="205.0" text-anchor="middle" font-size="10" fill="#ffffff">0.88</text>
+<rect x="251.0" y="215.0" width="54.2" height="24" rx="2" fill="#338ced"><title>occupied_goal · Baseline: mean 0.50 over 4 run(s) (A*/auction 0.50; A*/sequential 0.50; RRT*/auction 0.50; RRT*/sequential 0.50)</title></rect>
+<text x="278.1" y="231.0" text-anchor="middle" font-size="10" fill="#0b0b0b">0.50</text>
+<rect x="307.2" y="215.0" width="54.2" height="24" rx="2" fill="#fcfcfb" stroke="#338ced" stroke-width="2"><title>occupied_goal · Baseline + shield: sample-check run(s) only, mean 0.50 over 1 run(s) (A*/auction 0.50)</title></rect>
+<text x="334.4" y="231.0" text-anchor="middle" font-size="10" fill="#0b0b0b" font-style="italic">0.50</text>
+<rect x="363.5" y="215.0" width="54.2" height="24" rx="2" fill="#338ced"><title>occupied_goal · Reference: mean 0.50 over 4 run(s) (A*/auction 0.50; A*/sequential 0.50; RRT*/auction 0.50; RRT*/sequential 0.50)</title></rect>
+<text x="390.6" y="231.0" text-anchor="middle" font-size="10" fill="#0b0b0b">0.50</text>
+<rect x="419.8" y="215.0" width="54.2" height="24" rx="2" fill="#338ced"><title>occupied_goal · Reference + shield: mean 0.50 over 4 run(s) (A*/auction 0.50; A*/sequential 0.50; RRT*/auction 0.50; RRT*/sequential 0.50)</title></rect>
+<text x="446.9" y="231.0" text-anchor="middle" font-size="10" fill="#0b0b0b">0.50</text>
+<rect x="476.0" y="215.0" width="54.2" height="24" rx="2" fill="#cce3fd"><title>occupied_goal · MADQL: mean 0.00 over 4 run(s) (A*/auction 0.00; A*/sequential 0.00; RRT*/auction 0.00; RRT*/sequential 0.00)</title></rect>
+<text x="503.1" y="231.0" text-anchor="middle" font-size="10" fill="#0b0b0b">0.00</text>
+<rect x="532.2" y="215.0" width="54.2" height="24" rx="2" fill="#cce3fd"><title>occupied_goal · MADQL + shield: mean 0.00 over 4 run(s) (A*/auction 0.00; A*/sequential 0.00; RRT*/auction 0.00; RRT*/sequential 0.00)</title></rect>
+<text x="559.4" y="231.0" text-anchor="middle" font-size="10" fill="#0b0b0b">0.00</text>
+<rect x="588.5" y="215.0" width="54.2" height="24" rx="2" fill="#cce3fd"><title>occupied_goal · MADQL R+S+D: mean 0.00 over 4 run(s) (A*/auction 0.00; A*/sequential 0.00; RRT*/auction 0.00; RRT*/sequential 0.00)</title></rect>
+<text x="615.6" y="231.0" text-anchor="middle" font-size="10" fill="#0b0b0b">0.00</text>
+<rect x="644.8" y="215.0" width="54.2" height="24" rx="2" fill="#cce3fd"><title>occupied_goal · MADQL R+S+D + shield: mean 0.00 over 4 run(s) (A*/auction 0.00; A*/sequential 0.00; RRT*/auction 0.00; RRT*/sequential 0.00)</title></rect>
+<text x="671.9" y="231.0" text-anchor="middle" font-size="10" fill="#0b0b0b">0.00</text>
+<rect x="701.0" y="215.0" width="54.2" height="24" rx="2" fill="#338ced"><title>occupied_goal · MAPPO: mean 0.50 over 4 run(s) (A*/auction 0.50; A*/sequential 0.50; RRT*/auction 0.50; RRT*/sequential 0.50)</title></rect>
+<text x="728.1" y="231.0" text-anchor="middle" font-size="10" fill="#0b0b0b">0.50</text>
+<rect x="757.2" y="215.0" width="54.2" height="24" rx="2" fill="#338ced"><title>occupied_goal · MAPPO + shield: mean 0.50 over 4 run(s) (A*/auction 0.50; A*/sequential 0.50; RRT*/auction 0.50; RRT*/sequential 0.50)</title></rect>
+<text x="784.4" y="231.0" text-anchor="middle" font-size="10" fill="#0b0b0b">0.50</text>
+<rect x="813.5" y="215.0" width="54.2" height="24" rx="2" fill="#338ced"><title>occupied_goal · MAPPO R+S+D: mean 0.50 over 4 run(s) (A*/auction 0.50; A*/sequential 0.50; RRT*/auction 0.50; RRT*/sequential 0.50)</title></rect>
+<text x="840.6" y="231.0" text-anchor="middle" font-size="10" fill="#0b0b0b">0.50</text>
+<rect x="869.8" y="215.0" width="54.2" height="24" rx="2" fill="#338ced"><title>occupied_goal · MAPPO R+S+D + shield: mean 0.50 over 4 run(s) (A*/auction 0.50; A*/sequential 0.50; RRT*/auction 0.50; RRT*/sequential 0.50)</title></rect>
+<text x="896.9" y="231.0" text-anchor="middle" font-size="10" fill="#0b0b0b">0.50</text>
+<rect x="926.0" y="215.0" width="54.2" height="24" rx="2" fill="#338ced"><title>occupied_goal · IPPO: mean 0.50 over 4 run(s) (A*/auction 0.50; A*/sequential 0.50; RRT*/auction 0.50; RRT*/sequential 0.50)</title></rect>
+<text x="953.1" y="231.0" text-anchor="middle" font-size="10" fill="#0b0b0b">0.50</text>
+<rect x="982.2" y="215.0" width="54.2" height="24" rx="2" fill="#338ced"><title>occupied_goal · IPPO + shield: mean 0.50 over 4 run(s) (A*/auction 0.50; A*/sequential 0.50; RRT*/auction 0.50; RRT*/sequential 0.50)</title></rect>
+<text x="1009.4" y="231.0" text-anchor="middle" font-size="10" fill="#0b0b0b">0.50</text>
+<rect x="1038.5" y="215.0" width="54.2" height="24" rx="2" fill="#338ced"><title>occupied_goal · IPPO R+S+D: mean 0.50 over 4 run(s) (A*/auction 0.50; A*/sequential 0.50; RRT*/auction 0.50; RRT*/sequential 0.50)</title></rect>
+<text x="1065.6" y="231.0" text-anchor="middle" font-size="10" fill="#0b0b0b">0.50</text>
+<rect x="1094.8" y="215.0" width="54.2" height="24" rx="2" fill="#338ced"><title>occupied_goal · IPPO R+S+D + shield: mean 0.50 over 4 run(s) (A*/auction 0.50; A*/sequential 0.50; RRT*/auction 0.50; RRT*/sequential 0.50)</title></rect>
+<text x="1121.9" y="231.0" text-anchor="middle" font-size="10" fill="#0b0b0b">0.50</text>
+<rect x="251.0" y="241.0" width="54.2" height="24" rx="2" fill="#257de0"><title>data_maze · Baseline: mean 0.61 over 4 run(s) (A*/auction 1.00; A*/sequential 1.00; RRT*/auction 0.21; RRT*/sequential 0.24)</title></rect>
+<text x="278.1" y="257.0" text-anchor="middle" font-size="10" fill="#ffffff">0.61</text>
+<rect x="307.2" y="241.0" width="54.2" height="24" rx="2" fill="#fcfcfb" stroke="#0e3d7e" stroke-width="2"><title>data_maze · Baseline + shield: sample-check run(s) only, mean 1.00 over 1 run(s) (A*/sequential 1.00)</title></rect>
+<text x="334.4" y="257.0" text-anchor="middle" font-size="10" fill="#0b0b0b" font-style="italic">1.00</text>
+<rect x="363.5" y="241.0" width="54.2" height="24" rx="2" fill="#519ced"><title>data_maze · Reference: mean 0.41 over 4 run(s) (A*/auction 0.76; A*/sequential 0.52; RRT*/auction 0.21; RRT*/sequential 0.14)</title></rect>
+<text x="390.6" y="257.0" text-anchor="middle" font-size="10" fill="#0b0b0b">0.41</text>
+<rect x="419.8" y="241.0" width="54.2" height="24" rx="2" fill="#519ced"><title>data_maze · Reference + shield: mean 0.41 over 4 run(s) (A*/auction 0.76; A*/sequential 0.52; RRT*/auction 0.21; RRT*/sequential 0.14)</title></rect>
+<text x="446.9" y="257.0" text-anchor="middle" font-size="10" fill="#0b0b0b">0.41</text>
+<rect x="476.0" y="241.0" width="54.2" height="24" rx="2" fill="#b6d5f8"><title>data_maze · MADQL: mean 0.11 over 4 run(s) (A*/auction 0.17; A*/sequential 0.17; RRT*/auction 0.07; RRT*/sequential 0.03)</title></rect>
+<text x="503.1" y="257.0" text-anchor="middle" font-size="10" fill="#0b0b0b">0.11</text>
+<rect x="532.2" y="241.0" width="54.2" height="24" rx="2" fill="#b6d5f8"><title>data_maze · MADQL + shield: mean 0.11 over 4 run(s) (A*/auction 0.17; A*/sequential 0.17; RRT*/auction 0.07; RRT*/sequential 0.03)</title></rect>
+<text x="559.4" y="257.0" text-anchor="middle" font-size="10" fill="#0b0b0b">0.11</text>
+<rect x="588.5" y="241.0" width="54.2" height="24" rx="2" fill="#519ced"><title>data_maze · MADQL R+S+D: mean 0.38 over 4 run(s) (A*/auction 0.66; A*/sequential 0.52; RRT*/auction 0.17; RRT*/sequential 0.17)</title></rect>
+<text x="615.6" y="257.0" text-anchor="middle" font-size="10" fill="#0b0b0b">0.38</text>
+<rect x="644.8" y="241.0" width="54.2" height="24" rx="2" fill="#519ced"><title>data_maze · MADQL R+S+D + shield: mean 0.38 over 4 run(s) (A*/auction 0.66; A*/sequential 0.52; RRT*/auction 0.17; RRT*/sequential 0.17)</title></rect>
+<text x="671.9" y="257.0" text-anchor="middle" font-size="10" fill="#0b0b0b">0.38</text>
+<rect x="701.0" y="241.0" width="54.2" height="24" rx="2" fill="#519ced"><title>data_maze · MAPPO: mean 0.41 over 4 run(s) (A*/auction 0.52; A*/sequential 0.62; RRT*/auction 0.21; RRT*/sequential 0.28)</title></rect>
+<text x="728.1" y="257.0" text-anchor="middle" font-size="10" fill="#0b0b0b">0.41</text>
+<rect x="757.2" y="241.0" width="54.2" height="24" rx="2" fill="#519ced"><title>data_maze · MAPPO + shield: mean 0.41 over 4 run(s) (A*/auction 0.52; A*/sequential 0.62; RRT*/auction 0.21; RRT*/sequential 0.28)</title></rect>
+<text x="784.4" y="257.0" text-anchor="middle" font-size="10" fill="#0b0b0b">0.41</text>
+<rect x="813.5" y="241.0" width="54.2" height="24" rx="2" fill="#257de0"><title>data_maze · MAPPO R+S+D: mean 0.62 over 4 run(s) (A*/auction 1.00; A*/sequential 1.00; RRT*/auction 0.21; RRT*/sequential 0.28)</title></rect>
+<text x="840.6" y="257.0" text-anchor="middle" font-size="10" fill="#ffffff">0.62</text>
+<rect x="869.8" y="241.0" width="54.2" height="24" rx="2" fill="#257de0"><title>data_maze · MAPPO R+S+D + shield: mean 0.62 over 4 run(s) (A*/auction 1.00; A*/sequential 1.00; RRT*/auction 0.21; RRT*/sequential 0.28)</title></rect>
+<text x="896.9" y="257.0" text-anchor="middle" font-size="10" fill="#ffffff">0.62</text>
+<rect x="926.0" y="241.0" width="54.2" height="24" rx="2" fill="#519ced"><title>data_maze · IPPO: mean 0.41 over 4 run(s) (A*/auction 0.45; A*/sequential 0.66; RRT*/auction 0.28; RRT*/sequential 0.28)</title></rect>
+<text x="953.1" y="257.0" text-anchor="middle" font-size="10" fill="#0b0b0b">0.41</text>
+<rect x="982.2" y="241.0" width="54.2" height="24" rx="2" fill="#519ced"><title>data_maze · IPPO + shield: mean 0.40 over 4 run(s) (A*/auction 0.45; A*/sequential 0.66; RRT*/auction 0.21; RRT*/sequential 0.28)</title></rect>
+<text x="1009.4" y="257.0" text-anchor="middle" font-size="10" fill="#0b0b0b">0.40</text>
+<rect x="1038.5" y="241.0" width="54.2" height="24" rx="2" fill="#257de0"><title>data_maze · IPPO R+S+D: mean 0.55 over 4 run(s) (A*/auction 0.76; A*/sequential 0.90; RRT*/auction 0.28; RRT*/sequential 0.28)</title></rect>
+<text x="1065.6" y="257.0" text-anchor="middle" font-size="10" fill="#ffffff">0.55</text>
+<rect x="1094.8" y="241.0" width="54.2" height="24" rx="2" fill="#338ced"><title>data_maze · IPPO R+S+D + shield: mean 0.50 over 4 run(s) (A*/auction 0.76; A*/sequential 0.76; RRT*/auction 0.21; RRT*/sequential 0.28)</title></rect>
+<text x="1121.9" y="257.0" text-anchor="middle" font-size="10" fill="#0b0b0b">0.50</text>
+<rect x="251.0" y="267.0" width="54.2" height="24" rx="2" fill="#0e3d7e"><title>data_nyc · Baseline: mean 1.00 over 4 run(s) (A*/auction 1.00; A*/sequential 1.00; RRT*/auction 1.00; RRT*/sequential 1.00)</title></rect>
+<text x="278.1" y="283.0" text-anchor="middle" font-size="10" fill="#ffffff">1.00</text>
+<rect x="307.2" y="267.0" width="54.2" height="24" rx="2" fill="#fcfcfb" stroke="#0e3d7e" stroke-width="2"><title>data_nyc · Baseline + shield: sample-check run(s) only, mean 1.00 over 1 run(s) (RRT*/auction 1.00)</title></rect>
+<text x="334.4" y="283.0" text-anchor="middle" font-size="10" fill="#0b0b0b" font-style="italic">1.00</text>
+<rect x="363.5" y="267.0" width="54.2" height="24" rx="2" fill="#0f4a96"><title>data_nyc · Reference: mean 0.94 over 4 run(s) (A*/auction 0.81; A*/sequential 1.00; RRT*/auction 0.93; RRT*/sequential 1.00)</title></rect>
+<text x="390.6" y="283.0" text-anchor="middle" font-size="10" fill="#ffffff">0.94</text>
+<rect x="419.8" y="267.0" width="54.2" height="24" rx="2" fill="#0f4a96"><title>data_nyc · Reference + shield: mean 0.92 over 4 run(s) (A*/auction 0.96; A*/sequential 1.00; RRT*/auction 0.89; RRT*/sequential 0.81)</title></rect>
+<text x="446.9" y="283.0" text-anchor="middle" font-size="10" fill="#ffffff">0.92</text>
+<rect x="476.0" y="267.0" width="54.2" height="24" rx="2" fill="#1757ac"><title>data_nyc · MADQL: mean 0.84 over 4 run(s) (A*/auction 0.96; A*/sequential 0.74; RRT*/auction 0.89; RRT*/sequential 0.78)</title></rect>
+<text x="503.1" y="283.0" text-anchor="middle" font-size="10" fill="#ffffff">0.84</text>
+<rect x="532.2" y="267.0" width="54.2" height="24" rx="2" fill="#1757ac"><title>data_nyc · MADQL + shield: mean 0.81 over 4 run(s) (A*/auction 0.85; A*/sequential 0.74; RRT*/auction 0.89; RRT*/sequential 0.78)</title></rect>
+<text x="559.4" y="283.0" text-anchor="middle" font-size="10" fill="#ffffff">0.81</text>
+<rect x="588.5" y="267.0" width="54.2" height="24" rx="2" fill="#0e3d7e"><title>data_nyc · MADQL R+S+D: mean 0.98 over 4 run(s) (A*/auction 1.00; A*/sequential 0.93; RRT*/auction 1.00; RRT*/sequential 1.00)</title></rect>
+<text x="615.6" y="283.0" text-anchor="middle" font-size="10" fill="#ffffff">0.98</text>
+<rect x="644.8" y="267.0" width="54.2" height="24" rx="2" fill="#0e3d7e"><title>data_nyc · MADQL R+S+D + shield: mean 0.98 over 4 run(s) (A*/auction 1.00; A*/sequential 0.93; RRT*/auction 1.00; RRT*/sequential 1.00)</title></rect>
+<text x="671.9" y="283.0" text-anchor="middle" font-size="10" fill="#ffffff">0.98</text>
+<rect x="701.0" y="267.0" width="54.2" height="24" rx="2" fill="#0e3d7e"><title>data_nyc · MAPPO: mean 1.00 over 4 run(s) (A*/auction 1.00; A*/sequential 1.00; RRT*/auction 1.00; RRT*/sequential 1.00)</title></rect>
+<text x="728.1" y="283.0" text-anchor="middle" font-size="10" fill="#ffffff">1.00</text>
+<rect x="757.2" y="267.0" width="54.2" height="24" rx="2" fill="#0e3d7e"><title>data_nyc · MAPPO + shield: mean 1.00 over 4 run(s) (A*/auction 1.00; A*/sequential 1.00; RRT*/auction 1.00; RRT*/sequential 1.00)</title></rect>
+<text x="784.4" y="283.0" text-anchor="middle" font-size="10" fill="#ffffff">1.00</text>
+<rect x="813.5" y="267.0" width="54.2" height="24" rx="2" fill="#0e3d7e"><title>data_nyc · MAPPO R+S+D: mean 1.00 over 4 run(s) (A*/auction 1.00; A*/sequential 1.00; RRT*/auction 1.00; RRT*/sequential 1.00)</title></rect>
+<text x="840.6" y="283.0" text-anchor="middle" font-size="10" fill="#ffffff">1.00</text>
+<rect x="869.8" y="267.0" width="54.2" height="24" rx="2" fill="#0e3d7e"><title>data_nyc · MAPPO R+S+D + shield: mean 1.00 over 4 run(s) (A*/auction 1.00; A*/sequential 1.00; RRT*/auction 1.00; RRT*/sequential 1.00)</title></rect>
+<text x="896.9" y="283.0" text-anchor="middle" font-size="10" fill="#ffffff">1.00</text>
+<rect x="926.0" y="267.0" width="54.2" height="24" rx="2" fill="#0e3d7e"><title>data_nyc · IPPO: mean 1.00 over 4 run(s) (A*/auction 1.00; A*/sequential 1.00; RRT*/auction 1.00; RRT*/sequential 1.00)</title></rect>
+<text x="953.1" y="283.0" text-anchor="middle" font-size="10" fill="#ffffff">1.00</text>
+<rect x="982.2" y="267.0" width="54.2" height="24" rx="2" fill="#0e3d7e"><title>data_nyc · IPPO + shield: mean 1.00 over 4 run(s) (A*/auction 1.00; A*/sequential 1.00; RRT*/auction 1.00; RRT*/sequential 1.00)</title></rect>
+<text x="1009.4" y="283.0" text-anchor="middle" font-size="10" fill="#ffffff">1.00</text>
+<rect x="1038.5" y="267.0" width="54.2" height="24" rx="2" fill="#0e3d7e"><title>data_nyc · IPPO R+S+D: mean 1.00 over 4 run(s) (A*/auction 1.00; A*/sequential 1.00; RRT*/auction 1.00; RRT*/sequential 1.00)</title></rect>
+<text x="1065.6" y="283.0" text-anchor="middle" font-size="10" fill="#ffffff">1.00</text>
+<rect x="1094.8" y="267.0" width="54.2" height="24" rx="2" fill="#0e3d7e"><title>data_nyc · IPPO R+S+D + shield: mean 1.00 over 4 run(s) (A*/auction 1.00; A*/sequential 1.00; RRT*/auction 1.00; RRT*/sequential 1.00)</title></rect>
+<text x="1121.9" y="283.0" text-anchor="middle" font-size="10" fill="#ffffff">1.00</text>
+<rect x="251.0" y="293.0" width="54.2" height="24" rx="2" fill="#6aabf1"><title>corridor_queue · Baseline: mean 0.33 over 4 run(s) (A*/auction 0.33; A*/sequential 0.33; RRT*/auction 0.33; RRT*/sequential 0.33)</title></rect>
+<text x="278.1" y="309.0" text-anchor="middle" font-size="10" fill="#0b0b0b">0.33</text>
+<rect x="307.2" y="293.0" width="54.2" height="24" fill="#fcfcfb" stroke="#d9d8d3" stroke-dasharray="3 2"><title>corridor_queue · Baseline + shield: not run (redundant)</title></rect>
+<rect x="363.5" y="293.0" width="54.2" height="24" rx="2" fill="#2370cd"><title>corridor_queue · Reference: mean 0.67 over 4 run(s) (A*/auction 0.33; A*/sequential 1.00; RRT*/auction 0.33; RRT*/sequential 1.00)</title></rect>
+<text x="390.6" y="309.0" text-anchor="middle" font-size="10" fill="#ffffff">0.67</text>
+<rect x="419.8" y="293.0" width="54.2" height="24" fill="#fcfcfb" stroke="#d9d8d3" stroke-dasharray="3 2"><title>corridor_queue · Reference + shield: not run (redundant)</title></rect>
+<rect x="476.0" y="293.0" width="54.2" height="24" rx="2" fill="#cce3fd"><title>corridor_queue · MADQL: mean 0.00 over 4 run(s) (A*/auction 0.00; A*/sequential 0.00; RRT*/auction 0.00; RRT*/sequential 0.00)</title></rect>
+<text x="503.1" y="309.0" text-anchor="middle" font-size="10" fill="#0b0b0b">0.00</text>
+<rect x="532.2" y="293.0" width="54.2" height="24" rx="2" fill="#fcfcfb" stroke="#cce3fd" stroke-width="2"><title>corridor_queue · MADQL + shield: sample-check run(s) only, mean 0.00 over 1 run(s) (RRT*/auction 0.00)</title></rect>
+<text x="559.4" y="309.0" text-anchor="middle" font-size="10" fill="#0b0b0b" font-style="italic">0.00</text>
+<rect x="588.5" y="293.0" width="54.2" height="24" rx="2" fill="#6aabf1"><title>corridor_queue · MADQL R+S+D: mean 0.33 over 4 run(s) (A*/auction 0.33; A*/sequential 0.33; RRT*/auction 0.33; RRT*/sequential 0.33)</title></rect>
+<text x="615.6" y="309.0" text-anchor="middle" font-size="10" fill="#0b0b0b">0.33</text>
+<rect x="644.8" y="293.0" width="54.2" height="24" rx="2" fill="#fcfcfb" stroke="#6aabf1" stroke-width="2"><title>corridor_queue · MADQL R+S+D + shield: sample-check run(s) only, mean 0.33 over 1 run(s) (RRT*/sequential 0.33)</title></rect>
+<text x="671.9" y="309.0" text-anchor="middle" font-size="10" fill="#0b0b0b" font-style="italic">0.33</text>
+<rect x="701.0" y="293.0" width="54.2" height="24" rx="2" fill="#338ced"><title>corridor_queue · MAPPO: mean 0.50 over 4 run(s) (A*/auction 0.33; A*/sequential 0.67; RRT*/auction 0.33; RRT*/sequential 0.67)</title></rect>
+<text x="728.1" y="309.0" text-anchor="middle" font-size="10" fill="#0b0b0b">0.50</text>
+<rect x="757.2" y="293.0" width="54.2" height="24" fill="#fcfcfb" stroke="#d9d8d3" stroke-dasharray="3 2"><title>corridor_queue · MAPPO + shield: not run (redundant)</title></rect>
+<rect x="813.5" y="293.0" width="54.2" height="24" rx="2" fill="#338ced"><title>corridor_queue · MAPPO R+S+D: mean 0.50 over 4 run(s) (A*/auction 0.33; A*/sequential 0.67; RRT*/auction 0.33; RRT*/sequential 0.67)</title></rect>
+<text x="840.6" y="309.0" text-anchor="middle" font-size="10" fill="#0b0b0b">0.50</text>
+<rect x="869.8" y="293.0" width="54.2" height="24" fill="#fcfcfb" stroke="#d9d8d3" stroke-dasharray="3 2"><title>corridor_queue · MAPPO R+S+D + shield: not run (redundant)</title></rect>
+<rect x="926.0" y="293.0" width="54.2" height="24" rx="2" fill="#338ced"><title>corridor_queue · IPPO: mean 0.50 over 4 run(s) (A*/auction 0.33; A*/sequential 0.67; RRT*/auction 0.33; RRT*/sequential 0.67)</title></rect>
+<text x="953.1" y="309.0" text-anchor="middle" font-size="10" fill="#0b0b0b">0.50</text>
+<rect x="982.2" y="293.0" width="54.2" height="24" fill="#fcfcfb" stroke="#d9d8d3" stroke-dasharray="3 2"><title>corridor_queue · IPPO + shield: not run (redundant)</title></rect>
+<rect x="1038.5" y="293.0" width="54.2" height="24" rx="2" fill="#338ced"><title>corridor_queue · IPPO R+S+D: mean 0.50 over 4 run(s) (A*/auction 0.33; A*/sequential 0.67; RRT*/auction 0.33; RRT*/sequential 0.67)</title></rect>
+<text x="1065.6" y="309.0" text-anchor="middle" font-size="10" fill="#0b0b0b">0.50</text>
+<rect x="1094.8" y="293.0" width="54.2" height="24" fill="#fcfcfb" stroke="#d9d8d3" stroke-dasharray="3 2"><title>corridor_queue · IPPO R+S+D + shield: not run (redundant)</title></rect>
+<rect x="251.0" y="319.0" width="54.2" height="24" rx="2" fill="#0e3d7e"><title>demo_delivery · Baseline: mean 1.00 over 4 run(s) (A*/auction 1.00; A*/sequential 1.00; RRT*/auction 1.00; RRT*/sequential 1.00)</title></rect>
+<text x="278.1" y="335.0" text-anchor="middle" font-size="10" fill="#ffffff">1.00</text>
+<rect x="307.2" y="319.0" width="54.2" height="24" rx="2" fill="#fcfcfb" stroke="#0e3d7e" stroke-width="2"><title>demo_delivery · Baseline + shield: sample-check run(s) only, mean 1.00 over 1 run(s) (RRT*/sequential 1.00)</title></rect>
+<text x="334.4" y="335.0" text-anchor="middle" font-size="10" fill="#0b0b0b" font-style="italic">1.00</text>
+<rect x="363.5" y="319.0" width="54.2" height="24" rx="2" fill="#84b9f3"><title>demo_delivery · Reference: mean 0.25 over 4 run(s) (A*/auction 0.25; A*/sequential 0.25; RRT*/auction 0.25; RRT*/sequential 0.25)</title></rect>
+<text x="390.6" y="335.0" text-anchor="middle" font-size="10" fill="#0b0b0b">0.25</text>
+<rect x="419.8" y="319.0" width="54.2" height="24" rx="2" fill="#84b9f3"><title>demo_delivery · Reference + shield: mean 0.25 over 4 run(s) (A*/auction 0.25; A*/sequential 0.25; RRT*/auction 0.25; RRT*/sequential 0.25)</title></rect>
+<text x="446.9" y="335.0" text-anchor="middle" font-size="10" fill="#0b0b0b">0.25</text>
+<rect x="476.0" y="319.0" width="54.2" height="24" rx="2" fill="#338ced"><title>demo_delivery · MADQL: mean 0.50 over 4 run(s) (A*/auction 0.50; A*/sequential 0.50; RRT*/auction 0.50; RRT*/sequential 0.50)</title></rect>
+<text x="503.1" y="335.0" text-anchor="middle" font-size="10" fill="#0b0b0b">0.50</text>
+<rect x="532.2" y="319.0" width="54.2" height="24" rx="2" fill="#338ced"><title>demo_delivery · MADQL + shield: mean 0.50 over 4 run(s) (A*/auction 0.50; A*/sequential 0.50; RRT*/auction 0.50; RRT*/sequential 0.50)</title></rect>
+<text x="559.4" y="335.0" text-anchor="middle" font-size="10" fill="#0b0b0b">0.50</text>
+<rect x="588.5" y="319.0" width="54.2" height="24" rx="2" fill="#2370cd"><title>demo_delivery · MADQL R+S+D: mean 0.62 over 4 run(s) (A*/auction 0.50; A*/sequential 0.50; RRT*/auction 0.75; RRT*/sequential 0.75)</title></rect>
+<text x="615.6" y="335.0" text-anchor="middle" font-size="10" fill="#ffffff">0.62</text>
+<rect x="644.8" y="319.0" width="54.2" height="24" rx="2" fill="#2370cd"><title>demo_delivery · MADQL R+S+D + shield: mean 0.62 over 4 run(s) (A*/auction 0.50; A*/sequential 0.50; RRT*/auction 0.75; RRT*/sequential 0.75)</title></rect>
+<text x="671.9" y="335.0" text-anchor="middle" font-size="10" fill="#ffffff">0.62</text>
+<rect x="701.0" y="319.0" width="54.2" height="24" rx="2" fill="#0e3d7e"><title>demo_delivery · MAPPO: mean 1.00 over 4 run(s) (A*/auction 1.00; A*/sequential 1.00; RRT*/auction 1.00; RRT*/sequential 1.00)</title></rect>
+<text x="728.1" y="335.0" text-anchor="middle" font-size="10" fill="#ffffff">1.00</text>
+<rect x="757.2" y="319.0" width="54.2" height="24" rx="2" fill="#0e3d7e"><title>demo_delivery · MAPPO + shield: mean 1.00 over 4 run(s) (A*/auction 1.00; A*/sequential 1.00; RRT*/auction 1.00; RRT*/sequential 1.00)</title></rect>
+<text x="784.4" y="335.0" text-anchor="middle" font-size="10" fill="#ffffff">1.00</text>
+<rect x="813.5" y="319.0" width="54.2" height="24" rx="2" fill="#0e3d7e"><title>demo_delivery · MAPPO R+S+D: mean 1.00 over 4 run(s) (A*/auction 1.00; A*/sequential 1.00; RRT*/auction 1.00; RRT*/sequential 1.00)</title></rect>
+<text x="840.6" y="335.0" text-anchor="middle" font-size="10" fill="#ffffff">1.00</text>
+<rect x="869.8" y="319.0" width="54.2" height="24" rx="2" fill="#0e3d7e"><title>demo_delivery · MAPPO R+S+D + shield: mean 1.00 over 4 run(s) (A*/auction 1.00; A*/sequential 1.00; RRT*/auction 1.00; RRT*/sequential 1.00)</title></rect>
+<text x="896.9" y="335.0" text-anchor="middle" font-size="10" fill="#ffffff">1.00</text>
+<rect x="926.0" y="319.0" width="54.2" height="24" rx="2" fill="#0e3d7e"><title>demo_delivery · IPPO: mean 1.00 over 4 run(s) (A*/auction 1.00; A*/sequential 1.00; RRT*/auction 1.00; RRT*/sequential 1.00)</title></rect>
+<text x="953.1" y="335.0" text-anchor="middle" font-size="10" fill="#ffffff">1.00</text>
+<rect x="982.2" y="319.0" width="54.2" height="24" rx="2" fill="#0e3d7e"><title>demo_delivery · IPPO + shield: mean 1.00 over 4 run(s) (A*/auction 1.00; A*/sequential 1.00; RRT*/auction 1.00; RRT*/sequential 1.00)</title></rect>
+<text x="1009.4" y="335.0" text-anchor="middle" font-size="10" fill="#ffffff">1.00</text>
+<rect x="1038.5" y="319.0" width="54.2" height="24" rx="2" fill="#0e3d7e"><title>demo_delivery · IPPO R+S+D: mean 1.00 over 4 run(s) (A*/auction 1.00; A*/sequential 1.00; RRT*/auction 1.00; RRT*/sequential 1.00)</title></rect>
+<text x="1065.6" y="335.0" text-anchor="middle" font-size="10" fill="#ffffff">1.00</text>
+<rect x="1094.8" y="319.0" width="54.2" height="24" rx="2" fill="#0e3d7e"><title>demo_delivery · IPPO R+S+D + shield: mean 1.00 over 4 run(s) (A*/auction 1.00; A*/sequential 1.00; RRT*/auction 1.00; RRT*/sequential 1.00)</title></rect>
+<text x="1121.9" y="335.0" text-anchor="middle" font-size="10" fill="#ffffff">1.00</text>
+<rect x="251.0" y="345.0" width="54.2" height="24" rx="2" fill="#cce3fd"><title>headon_single_lane · Baseline: mean 0.00 over 4 run(s) (A*/auction 0.00; A*/sequential 0.00; RRT*/auction 0.00; RRT*/sequential 0.00)</title></rect>
+<text x="278.1" y="361.0" text-anchor="middle" font-size="10" fill="#0b0b0b">0.00</text>
+<rect x="307.2" y="345.0" width="54.2" height="24" fill="#fcfcfb" stroke="#d9d8d3" stroke-dasharray="3 2"><title>headon_single_lane · Baseline + shield: not run (redundant)</title></rect>
+<rect x="363.5" y="345.0" width="54.2" height="24" rx="2" fill="#cce3fd"><title>headon_single_lane · Reference: mean 0.00 over 4 run(s) (A*/auction 0.00; A*/sequential 0.00; RRT*/auction 0.00; RRT*/sequential 0.00)</title></rect>
+<text x="390.6" y="361.0" text-anchor="middle" font-size="10" fill="#0b0b0b">0.00</text>
+<rect x="419.8" y="345.0" width="54.2" height="24" fill="#fcfcfb" stroke="#d9d8d3" stroke-dasharray="3 2"><title>headon_single_lane · Reference + shield: not run (redundant)</title></rect>
+<rect x="476.0" y="345.0" width="54.2" height="24" rx="2" fill="#cce3fd"><title>headon_single_lane · MADQL: mean 0.00 over 4 run(s) (A*/auction 0.00; A*/sequential 0.00; RRT*/auction 0.00; RRT*/sequential 0.00)</title></rect>
+<text x="503.1" y="361.0" text-anchor="middle" font-size="10" fill="#0b0b0b">0.00</text>
+<rect x="532.2" y="345.0" width="54.2" height="24" fill="#fcfcfb" stroke="#d9d8d3" stroke-dasharray="3 2"><title>headon_single_lane · MADQL + shield: not run (redundant)</title></rect>
+<rect x="588.5" y="345.0" width="54.2" height="24" rx="2" fill="#cce3fd"><title>headon_single_lane · MADQL R+S+D: mean 0.00 over 4 run(s) (A*/auction 0.00; A*/sequential 0.00; RRT*/auction 0.00; RRT*/sequential 0.00)</title></rect>
+<text x="615.6" y="361.0" text-anchor="middle" font-size="10" fill="#0b0b0b">0.00</text>
+<rect x="644.8" y="345.0" width="54.2" height="24" fill="#fcfcfb" stroke="#d9d8d3" stroke-dasharray="3 2"><title>headon_single_lane · MADQL R+S+D + shield: not run (redundant)</title></rect>
+<rect x="701.0" y="345.0" width="54.2" height="24" rx="2" fill="#cce3fd"><title>headon_single_lane · MAPPO: mean 0.00 over 4 run(s) (A*/auction 0.00; A*/sequential 0.00; RRT*/auction 0.00; RRT*/sequential 0.00)</title></rect>
+<text x="728.1" y="361.0" text-anchor="middle" font-size="10" fill="#0b0b0b">0.00</text>
+<rect x="757.2" y="345.0" width="54.2" height="24" rx="2" fill="#fcfcfb" stroke="#cce3fd" stroke-width="2"><title>headon_single_lane · MAPPO + shield: sample-check run(s) only, mean 0.00 over 1 run(s) (A*/auction 0.00)</title></rect>
+<text x="784.4" y="361.0" text-anchor="middle" font-size="10" fill="#0b0b0b" font-style="italic">0.00</text>
+<rect x="813.5" y="345.0" width="54.2" height="24" rx="2" fill="#cce3fd"><title>headon_single_lane · MAPPO R+S+D: mean 0.00 over 4 run(s) (A*/auction 0.00; A*/sequential 0.00; RRT*/auction 0.00; RRT*/sequential 0.00)</title></rect>
+<text x="840.6" y="361.0" text-anchor="middle" font-size="10" fill="#0b0b0b">0.00</text>
+<rect x="869.8" y="345.0" width="54.2" height="24" rx="2" fill="#fcfcfb" stroke="#cce3fd" stroke-width="2"><title>headon_single_lane · MAPPO R+S+D + shield: sample-check run(s) only, mean 0.00 over 1 run(s) (A*/sequential 0.00)</title></rect>
+<text x="896.9" y="361.0" text-anchor="middle" font-size="10" fill="#0b0b0b" font-style="italic">0.00</text>
+<rect x="926.0" y="345.0" width="54.2" height="24" rx="2" fill="#cce3fd"><title>headon_single_lane · IPPO: mean 0.00 over 4 run(s) (A*/auction 0.00; A*/sequential 0.00; RRT*/auction 0.00; RRT*/sequential 0.00)</title></rect>
+<text x="953.1" y="361.0" text-anchor="middle" font-size="10" fill="#0b0b0b">0.00</text>
+<rect x="982.2" y="345.0" width="54.2" height="24" fill="#fcfcfb" stroke="#d9d8d3" stroke-dasharray="3 2"><title>headon_single_lane · IPPO + shield: not run (redundant)</title></rect>
+<rect x="1038.5" y="345.0" width="54.2" height="24" rx="2" fill="#cce3fd"><title>headon_single_lane · IPPO R+S+D: mean 0.00 over 4 run(s) (A*/auction 0.00; A*/sequential 0.00; RRT*/auction 0.00; RRT*/sequential 0.00)</title></rect>
+<text x="1065.6" y="361.0" text-anchor="middle" font-size="10" fill="#0b0b0b">0.00</text>
+<rect x="1094.8" y="345.0" width="54.2" height="24" fill="#fcfcfb" stroke="#d9d8d3" stroke-dasharray="3 2"><title>headon_single_lane · IPPO R+S+D + shield: not run (redundant)</title></rect>
+<rect x="251.0" y="371.0" width="54.2" height="24" rx="2" fill="#0e3d7e"><title>headon_two_lane · Baseline: mean 1.00 over 4 run(s) (A*/auction 1.00; A*/sequential 1.00; RRT*/auction 1.00; RRT*/sequential 1.00)</title></rect>
+<text x="278.1" y="387.0" text-anchor="middle" font-size="10" fill="#ffffff">1.00</text>
+<rect x="307.2" y="371.0" width="54.2" height="24" fill="#fcfcfb" stroke="#d9d8d3" stroke-dasharray="3 2"><title>headon_two_lane · Baseline + shield: not run (redundant)</title></rect>
+<rect x="363.5" y="371.0" width="54.2" height="24" rx="2" fill="#cce3fd"><title>headon_two_lane · Reference: mean 0.00 over 4 run(s) (A*/auction 0.00; A*/sequential 0.00; RRT*/auction 0.00; RRT*/sequential 0.00)</title></rect>
+<text x="390.6" y="387.0" text-anchor="middle" font-size="10" fill="#0b0b0b">0.00</text>
+<rect x="419.8" y="371.0" width="54.2" height="24" fill="#fcfcfb" stroke="#d9d8d3" stroke-dasharray="3 2"><title>headon_two_lane · Reference + shield: not run (redundant)</title></rect>
+<rect x="476.0" y="371.0" width="54.2" height="24" rx="2" fill="#84b9f3"><title>headon_two_lane · MADQL: mean 0.25 over 4 run(s) (A*/auction 0.00; A*/sequential 0.00; RRT*/auction 0.50; RRT*/sequential 0.50)</title></rect>
+<text x="503.1" y="387.0" text-anchor="middle" font-size="10" fill="#0b0b0b">0.25</text>
+<rect x="532.2" y="371.0" width="54.2" height="24" fill="#fcfcfb" stroke="#d9d8d3" stroke-dasharray="3 2"><title>headon_two_lane · MADQL + shield: not run (redundant)</title></rect>
+<rect x="588.5" y="371.0" width="54.2" height="24" rx="2" fill="#84b9f3"><title>headon_two_lane · MADQL R+S+D: mean 0.25 over 4 run(s) (A*/auction 0.00; A*/sequential 0.00; RRT*/auction 0.50; RRT*/sequential 0.50)</title></rect>
+<text x="615.6" y="387.0" text-anchor="middle" font-size="10" fill="#0b0b0b">0.25</text>
+<rect x="644.8" y="371.0" width="54.2" height="24" fill="#fcfcfb" stroke="#d9d8d3" stroke-dasharray="3 2"><title>headon_two_lane · MADQL R+S+D + shield: not run (redundant)</title></rect>
+<rect x="701.0" y="371.0" width="54.2" height="24" rx="2" fill="#0e3d7e"><title>headon_two_lane · MAPPO: mean 1.00 over 4 run(s) (A*/auction 1.00; A*/sequential 1.00; RRT*/auction 1.00; RRT*/sequential 1.00)</title></rect>
+<text x="728.1" y="387.0" text-anchor="middle" font-size="10" fill="#ffffff">1.00</text>
+<rect x="757.2" y="371.0" width="54.2" height="24" fill="#fcfcfb" stroke="#d9d8d3" stroke-dasharray="3 2"><title>headon_two_lane · MAPPO + shield: not run (redundant)</title></rect>
+<rect x="813.5" y="371.0" width="54.2" height="24" rx="2" fill="#0e3d7e"><title>headon_two_lane · MAPPO R+S+D: mean 1.00 over 4 run(s) (A*/auction 1.00; A*/sequential 1.00; RRT*/auction 1.00; RRT*/sequential 1.00)</title></rect>
+<text x="840.6" y="387.0" text-anchor="middle" font-size="10" fill="#ffffff">1.00</text>
+<rect x="869.8" y="371.0" width="54.2" height="24" fill="#fcfcfb" stroke="#d9d8d3" stroke-dasharray="3 2"><title>headon_two_lane · MAPPO R+S+D + shield: not run (redundant)</title></rect>
+<rect x="926.0" y="371.0" width="54.2" height="24" rx="2" fill="#0e3d7e"><title>headon_two_lane · IPPO: mean 1.00 over 4 run(s) (A*/auction 1.00; A*/sequential 1.00; RRT*/auction 1.00; RRT*/sequential 1.00)</title></rect>
+<text x="953.1" y="387.0" text-anchor="middle" font-size="10" fill="#ffffff">1.00</text>
+<rect x="982.2" y="371.0" width="54.2" height="24" rx="2" fill="#fcfcfb" stroke="#0e3d7e" stroke-width="2"><title>headon_two_lane · IPPO + shield: sample-check run(s) only, mean 1.00 over 1 run(s) (RRT*/auction 1.00)</title></rect>
+<text x="1009.4" y="387.0" text-anchor="middle" font-size="10" fill="#0b0b0b" font-style="italic">1.00</text>
+<rect x="1038.5" y="371.0" width="54.2" height="24" rx="2" fill="#0e3d7e"><title>headon_two_lane · IPPO R+S+D: mean 1.00 over 4 run(s) (A*/auction 1.00; A*/sequential 1.00; RRT*/auction 1.00; RRT*/sequential 1.00)</title></rect>
+<text x="1065.6" y="387.0" text-anchor="middle" font-size="10" fill="#ffffff">1.00</text>
+<rect x="1094.8" y="371.0" width="54.2" height="24" rx="2" fill="#fcfcfb" stroke="#0e3d7e" stroke-width="2"><title>headon_two_lane · IPPO R+S+D + shield: sample-check run(s) only, mean 1.00 over 1 run(s) (RRT*/sequential 1.00)</title></rect>
+<text x="1121.9" y="387.0" text-anchor="middle" font-size="10" fill="#0b0b0b" font-style="italic">1.00</text>
+<rect x="251.0" y="397.0" width="54.2" height="24" rx="2" fill="#0f4a96"><title>random_warehouse · Baseline: mean 0.93 over 4 run(s) (A*/auction 1.00; A*/sequential 1.00; RRT*/auction 0.86; RRT*/sequential 0.86)</title></rect>
+<text x="278.1" y="413.0" text-anchor="middle" font-size="10" fill="#ffffff">0.93</text>
+<rect x="307.2" y="397.0" width="54.2" height="24" rx="2" fill="#fcfcfb" stroke="#0e3d7e" stroke-width="2"><title>random_warehouse · Baseline + shield: sample-check run(s) only, mean 1.00 over 1 run(s) (A*/auction 1.00)</title></rect>
+<text x="334.4" y="413.0" text-anchor="middle" font-size="10" fill="#0b0b0b" font-style="italic">1.00</text>
+<rect x="363.5" y="397.0" width="54.2" height="24" rx="2" fill="#519ced"><title>random_warehouse · Reference: mean 0.43 over 4 run(s) (A*/auction 0.71; A*/sequential 0.71; RRT*/auction 0.14; RRT*/sequential 0.14)</title></rect>
+<text x="390.6" y="413.0" text-anchor="middle" font-size="10" fill="#0b0b0b">0.43</text>
+<rect x="419.8" y="397.0" width="54.2" height="24" rx="2" fill="#1b64be"><title>random_warehouse · Reference + shield: mean 0.79 over 4 run(s) (A*/auction 0.71; A*/sequential 0.71; RRT*/auction 0.86; RRT*/sequential 0.86)</title></rect>
+<text x="446.9" y="413.0" text-anchor="middle" font-size="10" fill="#ffffff">0.79</text>
+<rect x="476.0" y="397.0" width="54.2" height="24" rx="2" fill="#338ced"><title>random_warehouse · MADQL: mean 0.50 over 4 run(s) (A*/auction 0.57; A*/sequential 0.57; RRT*/auction 0.43; RRT*/sequential 0.43)</title></rect>
+<text x="503.1" y="413.0" text-anchor="middle" font-size="10" fill="#0b0b0b">0.50</text>
+<rect x="532.2" y="397.0" width="54.2" height="24" rx="2" fill="#338ced"><title>random_warehouse · MADQL + shield: mean 0.50 over 4 run(s) (A*/auction 0.57; A*/sequential 0.57; RRT*/auction 0.43; RRT*/sequential 0.43)</title></rect>
+<text x="559.4" y="413.0" text-anchor="middle" font-size="10" fill="#0b0b0b">0.50</text>
+<rect x="588.5" y="397.0" width="54.2" height="24" rx="2" fill="#338ced"><title>random_warehouse · MADQL R+S+D: mean 0.50 over 4 run(s) (A*/auction 0.57; A*/sequential 0.57; RRT*/auction 0.43; RRT*/sequential 0.43)</title></rect>
+<text x="615.6" y="413.0" text-anchor="middle" font-size="10" fill="#0b0b0b">0.50</text>
+<rect x="644.8" y="397.0" width="54.2" height="24" rx="2" fill="#338ced"><title>random_warehouse · MADQL R+S+D + shield: mean 0.50 over 4 run(s) (A*/auction 0.57; A*/sequential 0.57; RRT*/auction 0.43; RRT*/sequential 0.43)</title></rect>
+<text x="671.9" y="413.0" text-anchor="middle" font-size="10" fill="#0b0b0b">0.50</text>
+<rect x="701.0" y="397.0" width="54.2" height="24" rx="2" fill="#1757ac"><title>random_warehouse · MAPPO: mean 0.86 over 4 run(s) (A*/auction 0.86; A*/sequential 0.86; RRT*/auction 0.86; RRT*/sequential 0.86)</title></rect>
+<text x="728.1" y="413.0" text-anchor="middle" font-size="10" fill="#ffffff">0.86</text>
+<rect x="757.2" y="397.0" width="54.2" height="24" rx="2" fill="#1757ac"><title>random_warehouse · MAPPO + shield: mean 0.86 over 4 run(s) (A*/auction 0.86; A*/sequential 0.86; RRT*/auction 0.86; RRT*/sequential 0.86)</title></rect>
+<text x="784.4" y="413.0" text-anchor="middle" font-size="10" fill="#ffffff">0.86</text>
+<rect x="813.5" y="397.0" width="54.2" height="24" rx="2" fill="#1757ac"><title>random_warehouse · MAPPO R+S+D: mean 0.86 over 4 run(s) (A*/auction 0.86; A*/sequential 0.86; RRT*/auction 0.86; RRT*/sequential 0.86)</title></rect>
+<text x="840.6" y="413.0" text-anchor="middle" font-size="10" fill="#ffffff">0.86</text>
+<rect x="869.8" y="397.0" width="54.2" height="24" rx="2" fill="#1757ac"><title>random_warehouse · MAPPO R+S+D + shield: mean 0.86 over 4 run(s) (A*/auction 0.86; A*/sequential 0.86; RRT*/auction 0.86; RRT*/sequential 0.86)</title></rect>
+<text x="896.9" y="413.0" text-anchor="middle" font-size="10" fill="#ffffff">0.86</text>
+<rect x="926.0" y="397.0" width="54.2" height="24" rx="2" fill="#0f4a96"><title>random_warehouse · IPPO: mean 0.93 over 4 run(s) (A*/auction 1.00; A*/sequential 1.00; RRT*/auction 0.86; RRT*/sequential 0.86)</title></rect>
+<text x="953.1" y="413.0" text-anchor="middle" font-size="10" fill="#ffffff">0.93</text>
+<rect x="982.2" y="397.0" width="54.2" height="24" rx="2" fill="#0e3d7e"><title>random_warehouse · IPPO + shield: mean 0.96 over 4 run(s) (A*/auction 1.00; A*/sequential 1.00; RRT*/auction 1.00; RRT*/sequential 0.86)</title></rect>
+<text x="1009.4" y="413.0" text-anchor="middle" font-size="10" fill="#ffffff">0.96</text>
+<rect x="1038.5" y="397.0" width="54.2" height="24" rx="2" fill="#0f4a96"><title>random_warehouse · IPPO R+S+D: mean 0.93 over 4 run(s) (A*/auction 1.00; A*/sequential 1.00; RRT*/auction 0.86; RRT*/sequential 0.86)</title></rect>
+<text x="1065.6" y="413.0" text-anchor="middle" font-size="10" fill="#ffffff">0.93</text>
+<rect x="1094.8" y="397.0" width="54.2" height="24" rx="2" fill="#0e3d7e"><title>random_warehouse · IPPO R+S+D + shield: mean 1.00 over 4 run(s) (A*/auction 1.00; A*/sequential 1.00; RRT*/auction 1.00; RRT*/sequential 1.00)</title></rect>
+<text x="1121.9" y="413.0" text-anchor="middle" font-size="10" fill="#ffffff">1.00</text>
+<rect x="251.0" y="423.0" width="54.2" height="24" rx="2" fill="#1b64be"><title>rooms_dynamic · Baseline: mean 0.72 over 4 run(s) (A*/auction 0.80; A*/sequential 0.70; RRT*/auction 0.80; RRT*/sequential 0.60)</title></rect>
+<text x="278.1" y="439.0" text-anchor="middle" font-size="10" fill="#ffffff">0.72</text>
+<rect x="307.2" y="423.0" width="54.2" height="24" rx="2" fill="#fcfcfb" stroke="#2370cd" stroke-width="2"><title>rooms_dynamic · Baseline + shield: sample-check run(s) only, mean 0.70 over 1 run(s) (A*/sequential 0.70)</title></rect>
+<text x="334.4" y="439.0" text-anchor="middle" font-size="10" fill="#0b0b0b" font-style="italic">0.70</text>
+<rect x="363.5" y="423.0" width="54.2" height="24" rx="2" fill="#257de0"><title>rooms_dynamic · Reference: mean 0.60 over 4 run(s) (A*/auction 0.80; A*/sequential 0.70; RRT*/auction 0.30; RRT*/sequential 0.60)</title></rect>
+<text x="390.6" y="439.0" text-anchor="middle" font-size="10" fill="#ffffff">0.60</text>
+<rect x="419.8" y="423.0" width="54.2" height="24" rx="2" fill="#257de0"><title>rooms_dynamic · Reference + shield: mean 0.60 over 4 run(s) (A*/auction 0.80; A*/sequential 0.70; RRT*/auction 0.30; RRT*/sequential 0.60)</title></rect>
+<text x="446.9" y="439.0" text-anchor="middle" font-size="10" fill="#ffffff">0.60</text>
+<rect x="476.0" y="423.0" width="54.2" height="24" rx="2" fill="#9dc8f7"><title>rooms_dynamic · MADQL: mean 0.15 over 4 run(s) (A*/auction 0.10; A*/sequential 0.10; RRT*/auction 0.30; RRT*/sequential 0.10)</title></rect>
+<text x="503.1" y="439.0" text-anchor="middle" font-size="10" fill="#0b0b0b">0.15</text>
+<rect x="532.2" y="423.0" width="54.2" height="24" rx="2" fill="#9dc8f7"><title>rooms_dynamic · MADQL + shield: mean 0.15 over 4 run(s) (A*/auction 0.10; A*/sequential 0.10; RRT*/auction 0.30; RRT*/sequential 0.10)</title></rect>
+<text x="559.4" y="439.0" text-anchor="middle" font-size="10" fill="#0b0b0b">0.15</text>
+<rect x="588.5" y="423.0" width="54.2" height="24" rx="2" fill="#6aabf1"><title>rooms_dynamic · MADQL R+S+D: mean 0.35 over 4 run(s) (A*/auction 0.40; A*/sequential 0.40; RRT*/auction 0.40; RRT*/sequential 0.20)</title></rect>
+<text x="615.6" y="439.0" text-anchor="middle" font-size="10" fill="#0b0b0b">0.35</text>
+<rect x="644.8" y="423.0" width="54.2" height="24" rx="2" fill="#6aabf1"><title>rooms_dynamic · MADQL R+S+D + shield: mean 0.35 over 4 run(s) (A*/auction 0.40; A*/sequential 0.40; RRT*/auction 0.40; RRT*/sequential 0.20)</title></rect>
+<text x="671.9" y="439.0" text-anchor="middle" font-size="10" fill="#0b0b0b">0.35</text>
+<rect x="701.0" y="423.0" width="54.2" height="24" rx="2" fill="#1b64be"><title>rooms_dynamic · MAPPO: mean 0.72 over 4 run(s) (A*/auction 0.80; A*/sequential 0.70; RRT*/auction 0.70; RRT*/sequential 0.70)</title></rect>
+<text x="728.1" y="439.0" text-anchor="middle" font-size="10" fill="#ffffff">0.72</text>
+<rect x="757.2" y="423.0" width="54.2" height="24" rx="2" fill="#1b64be"><title>rooms_dynamic · MAPPO + shield: mean 0.72 over 4 run(s) (A*/auction 0.80; A*/sequential 0.70; RRT*/auction 0.70; RRT*/sequential 0.70)</title></rect>
+<text x="784.4" y="439.0" text-anchor="middle" font-size="10" fill="#ffffff">0.72</text>
+<rect x="813.5" y="423.0" width="54.2" height="24" rx="2" fill="#1b64be"><title>rooms_dynamic · MAPPO R+S+D: mean 0.72 over 4 run(s) (A*/auction 0.80; A*/sequential 0.70; RRT*/auction 0.70; RRT*/sequential 0.70)</title></rect>
+<text x="840.6" y="439.0" text-anchor="middle" font-size="10" fill="#ffffff">0.72</text>
+<rect x="869.8" y="423.0" width="54.2" height="24" rx="2" fill="#1b64be"><title>rooms_dynamic · MAPPO R+S+D + shield: mean 0.72 over 4 run(s) (A*/auction 0.80; A*/sequential 0.70; RRT*/auction 0.70; RRT*/sequential 0.70)</title></rect>
+<text x="896.9" y="439.0" text-anchor="middle" font-size="10" fill="#ffffff">0.72</text>
+<rect x="926.0" y="423.0" width="54.2" height="24" rx="2" fill="#2370cd"><title>rooms_dynamic · IPPO: mean 0.70 over 4 run(s) (A*/auction 0.70; A*/sequential 0.80; RRT*/auction 0.60; RRT*/sequential 0.70)</title></rect>
+<text x="953.1" y="439.0" text-anchor="middle" font-size="10" fill="#ffffff">0.70</text>
+<rect x="982.2" y="423.0" width="54.2" height="24" rx="2" fill="#2370cd"><title>rooms_dynamic · IPPO + shield: mean 0.70 over 4 run(s) (A*/auction 0.70; A*/sequential 0.80; RRT*/auction 0.60; RRT*/sequential 0.70)</title></rect>
+<text x="1009.4" y="439.0" text-anchor="middle" font-size="10" fill="#ffffff">0.70</text>
+<rect x="1038.5" y="423.0" width="54.2" height="24" rx="2" fill="#2370cd"><title>rooms_dynamic · IPPO R+S+D: mean 0.70 over 4 run(s) (A*/auction 0.70; A*/sequential 0.80; RRT*/auction 0.60; RRT*/sequential 0.70)</title></rect>
+<text x="1065.6" y="439.0" text-anchor="middle" font-size="10" fill="#ffffff">0.70</text>
+<rect x="1094.8" y="423.0" width="54.2" height="24" rx="2" fill="#2370cd"><title>rooms_dynamic · IPPO R+S+D + shield: mean 0.70 over 4 run(s) (A*/auction 0.70; A*/sequential 0.80; RRT*/auction 0.60; RRT*/sequential 0.70)</title></rect>
+<text x="1121.9" y="439.0" text-anchor="middle" font-size="10" fill="#ffffff">0.70</text>
+<rect x="251.0" y="449.0" width="54.2" height="24" rx="2" fill="#cce3fd"><title>shield_corridor · Baseline: mean 0.00 over 4 run(s) (A*/auction 0.00; A*/sequential 0.00; RRT*/auction 0.00; RRT*/sequential 0.00)</title></rect>
+<text x="278.1" y="465.0" text-anchor="middle" font-size="10" fill="#0b0b0b">0.00</text>
+<rect x="307.2" y="449.0" width="54.2" height="24" rx="2" fill="#fcfcfb" stroke="#cce3fd" stroke-width="2"><title>shield_corridor · Baseline + shield: sample-check run(s) only, mean 0.00 over 1 run(s) (RRT*/auction 0.00)</title></rect>
+<text x="334.4" y="465.0" text-anchor="middle" font-size="10" fill="#0b0b0b" font-style="italic">0.00</text>
+<rect x="363.5" y="449.0" width="54.2" height="24" rx="2" fill="#cce3fd"><title>shield_corridor · Reference: mean 0.00 over 4 run(s) (A*/auction 0.00; A*/sequential 0.00; RRT*/auction 0.00; RRT*/sequential 0.00)</title></rect>
+<text x="390.6" y="465.0" text-anchor="middle" font-size="10" fill="#0b0b0b">0.00</text>
+<rect x="419.8" y="449.0" width="54.2" height="24" rx="2" fill="#cce3fd"><title>shield_corridor · Reference + shield: mean 0.00 over 4 run(s) (A*/auction 0.00; A*/sequential 0.00; RRT*/auction 0.00; RRT*/sequential 0.00)</title></rect>
+<text x="446.9" y="465.0" text-anchor="middle" font-size="10" fill="#0b0b0b">0.00</text>
+<rect x="476.0" y="449.0" width="54.2" height="24" rx="2" fill="#cce3fd"><title>shield_corridor · MADQL: mean 0.00 over 4 run(s) (A*/auction 0.00; A*/sequential 0.00; RRT*/auction 0.00; RRT*/sequential 0.00)</title></rect>
+<text x="503.1" y="465.0" text-anchor="middle" font-size="10" fill="#0b0b0b">0.00</text>
+<rect x="532.2" y="449.0" width="54.2" height="24" rx="2" fill="#cce3fd"><title>shield_corridor · MADQL + shield: mean 0.00 over 4 run(s) (A*/auction 0.00; A*/sequential 0.00; RRT*/auction 0.00; RRT*/sequential 0.00)</title></rect>
+<text x="559.4" y="465.0" text-anchor="middle" font-size="10" fill="#0b0b0b">0.00</text>
+<rect x="588.5" y="449.0" width="54.2" height="24" rx="2" fill="#cce3fd"><title>shield_corridor · MADQL R+S+D: mean 0.00 over 4 run(s) (A*/auction 0.00; A*/sequential 0.00; RRT*/auction 0.00; RRT*/sequential 0.00)</title></rect>
+<text x="615.6" y="465.0" text-anchor="middle" font-size="10" fill="#0b0b0b">0.00</text>
+<rect x="644.8" y="449.0" width="54.2" height="24" rx="2" fill="#cce3fd"><title>shield_corridor · MADQL R+S+D + shield: mean 0.00 over 4 run(s) (A*/auction 0.00; A*/sequential 0.00; RRT*/auction 0.00; RRT*/sequential 0.00)</title></rect>
+<text x="671.9" y="465.0" text-anchor="middle" font-size="10" fill="#0b0b0b">0.00</text>
+<rect x="701.0" y="449.0" width="54.2" height="24" rx="2" fill="#cce3fd"><title>shield_corridor · MAPPO: mean 0.00 over 4 run(s) (A*/auction 0.00; A*/sequential 0.00; RRT*/auction 0.00; RRT*/sequential 0.00)</title></rect>
+<text x="728.1" y="465.0" text-anchor="middle" font-size="10" fill="#0b0b0b">0.00</text>
+<rect x="757.2" y="449.0" width="54.2" height="24" rx="2" fill="#cce3fd"><title>shield_corridor · MAPPO + shield: mean 0.00 over 4 run(s) (A*/auction 0.00; A*/sequential 0.00; RRT*/auction 0.00; RRT*/sequential 0.00)</title></rect>
+<text x="784.4" y="465.0" text-anchor="middle" font-size="10" fill="#0b0b0b">0.00</text>
+<rect x="813.5" y="449.0" width="54.2" height="24" rx="2" fill="#cce3fd"><title>shield_corridor · MAPPO R+S+D: mean 0.00 over 4 run(s) (A*/auction 0.00; A*/sequential 0.00; RRT*/auction 0.00; RRT*/sequential 0.00)</title></rect>
+<text x="840.6" y="465.0" text-anchor="middle" font-size="10" fill="#0b0b0b">0.00</text>
+<rect x="869.8" y="449.0" width="54.2" height="24" rx="2" fill="#cce3fd"><title>shield_corridor · MAPPO R+S+D + shield: mean 0.00 over 4 run(s) (A*/auction 0.00; A*/sequential 0.00; RRT*/auction 0.00; RRT*/sequential 0.00)</title></rect>
+<text x="896.9" y="465.0" text-anchor="middle" font-size="10" fill="#0b0b0b">0.00</text>
+<rect x="926.0" y="449.0" width="54.2" height="24" rx="2" fill="#cce3fd"><title>shield_corridor · IPPO: mean 0.00 over 4 run(s) (A*/auction 0.00; A*/sequential 0.00; RRT*/auction 0.00; RRT*/sequential 0.00)</title></rect>
+<text x="953.1" y="465.0" text-anchor="middle" font-size="10" fill="#0b0b0b">0.00</text>
+<rect x="982.2" y="449.0" width="54.2" height="24" rx="2" fill="#cce3fd"><title>shield_corridor · IPPO + shield: mean 0.00 over 4 run(s) (A*/auction 0.00; A*/sequential 0.00; RRT*/auction 0.00; RRT*/sequential 0.00)</title></rect>
+<text x="1009.4" y="465.0" text-anchor="middle" font-size="10" fill="#0b0b0b">0.00</text>
+<rect x="1038.5" y="449.0" width="54.2" height="24" rx="2" fill="#cce3fd"><title>shield_corridor · IPPO R+S+D: mean 0.00 over 4 run(s) (A*/auction 0.00; A*/sequential 0.00; RRT*/auction 0.00; RRT*/sequential 0.00)</title></rect>
+<text x="1065.6" y="465.0" text-anchor="middle" font-size="10" fill="#0b0b0b">0.00</text>
+<rect x="1094.8" y="449.0" width="54.2" height="24" rx="2" fill="#cce3fd"><title>shield_corridor · IPPO R+S+D + shield: mean 0.00 over 4 run(s) (A*/auction 0.00; A*/sequential 0.00; RRT*/auction 0.00; RRT*/sequential 0.00)</title></rect>
+<text x="1121.9" y="465.0" text-anchor="middle" font-size="10" fill="#0b0b0b">0.00</text>
+</g>
+<text x="24" y="540.0" font-size="10.5" fill="#8a8984">Each cell: the mean over the planner × allocator runs of that cell (usually 4: A*/RRT* × auction/sequential), one seed (10 020) each; hover a cell for the individual runs. Dashed cells were not run</text>
+<text x="24" y="555.0" font-size="10.5" fill="#8a8984">(redundant). Outlined cells (italic values) hold only sample-check runs (one or two runs: Baseline + shield, and shield settings on obstacle-free maps); they are not means over the four planner ×</text>
+<text x="24" y="570.0" font-size="10.5" fill="#8a8984">allocator runs and must not be compared with the filled cells. Descriptive only.</text>
+</svg>

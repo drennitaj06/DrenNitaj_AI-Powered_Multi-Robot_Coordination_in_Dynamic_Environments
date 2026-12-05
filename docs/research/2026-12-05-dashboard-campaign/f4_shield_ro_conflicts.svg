@@ -1,0 +1,349 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 620" width="760" height="620" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" role="img" aria-label="Robot–obstacle conflicts with and without the predictive shield">
+<title>Robot–obstacle conflicts with and without the predictive shield</title>
+<rect width="760" height="620" fill="#fcfcfb"/>
+<text x="24" y="30" font-size="16" font-weight="650" fill="#0b0b0b">Robot–obstacle conflicts with and without the predictive shield</text>
+<text x="24" y="50" font-size="11.5" fill="#52514e">Each marker: one configuration (scenario with moving obstacles, planner, allocator, controller, R+S+D) run with</text>
+<text x="24" y="65" font-size="11.5" fill="#52514e">the shield off and on (seed 10 020). Below the diagonal: fewer robot–obstacle conflicts with the shield.</text>
+<polygon points="30.0,76.9 36.1,83.0 30.0,89.1 23.9,83.0" fill="#77766f" stroke="#fcfcfb" stroke-width="1.5"></polygon>
+<text x="40.0" y="87.0" font-size="11.5" fill="#0b0b0b">Reference follower</text>
+<circle cx="197.6" cy="83.0" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"></circle>
+<text x="207.6" y="87.0" font-size="11.5" fill="#0b0b0b">MADQL (seed 2)</text>
+<circle cx="336.4" cy="83.0" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"></circle>
+<text x="346.4" y="87.0" font-size="11.5" fill="#0b0b0b">MAPPO (seed 3)</text>
+<polygon points="475.2,76.7 481.5,88.0 468.9,88.0" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"></polygon>
+<text x="485.2" y="87.0" font-size="11.5" fill="#0b0b0b">IPPO (seed 3)</text>
+<clipPath id="c0"><rect x="82" y="112" width="576" height="426"/></clipPath>
+<line x1="90" x2="650" y1="530.0" y2="530.0" stroke="#e6e5e1" stroke-width="1"/>
+<text x="83" y="533.8" text-anchor="end" font-size="10.5" fill="#52514e">0</text>
+<line x1="90" x2="650" y1="427.4" y2="427.4" stroke="#e6e5e1" stroke-width="1"/>
+<text x="83" y="431.2" text-anchor="end" font-size="10.5" fill="#52514e">10</text>
+<line x1="90" x2="650" y1="324.8" y2="324.8" stroke="#e6e5e1" stroke-width="1"/>
+<text x="83" y="328.6" text-anchor="end" font-size="10.5" fill="#52514e">20</text>
+<line x1="90" x2="650" y1="222.2" y2="222.2" stroke="#e6e5e1" stroke-width="1"/>
+<text x="83" y="226.0" text-anchor="end" font-size="10.5" fill="#52514e">30</text>
+<line x1="90.0" x2="90.0" y1="120" y2="530" stroke="#e6e5e1" stroke-width="1"/>
+<text x="90.0" y="545.0" text-anchor="middle" font-size="10.5" fill="#52514e">0</text>
+<line x1="230.1" x2="230.1" y1="120" y2="530" stroke="#e6e5e1" stroke-width="1"/>
+<text x="230.1" y="545.0" text-anchor="middle" font-size="10.5" fill="#52514e">10</text>
+<line x1="370.3" x2="370.3" y1="120" y2="530" stroke="#e6e5e1" stroke-width="1"/>
+<text x="370.3" y="545.0" text-anchor="middle" font-size="10.5" fill="#52514e">20</text>
+<line x1="510.4" x2="510.4" y1="120" y2="530" stroke="#e6e5e1" stroke-width="1"/>
+<text x="510.4" y="545.0" text-anchor="middle" font-size="10.5" fill="#52514e">30</text>
+<line x1="90" x2="650" y1="530" y2="530" stroke="#b9b8b2" stroke-width="1"/>
+<line x1="90" x2="90" y1="120" y2="530" stroke="#b9b8b2" stroke-width="1"/>
+<text x="370.0" y="564.0" text-anchor="middle" font-size="11" fill="#52514e">Proposed RO conflicts, shield off (engine)</text>
+<text x="44.0" y="325.0" text-anchor="middle" font-size="11" fill="#52514e" transform="rotate(-90 44.0 325.0)">Proposed RO conflicts, shield on (engine)</text>
+<g clip-path="url(#c0)">
+<polyline points="90.0,530.0 650.0,120.0" fill="none" stroke="#a8a7a0" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 3"></polyline>
+<polygon points="132.0,493.1 138.1,499.2 132.0,505.3 126.0,499.2" fill="#77766f" stroke="#fcfcfb" stroke-width="1.5"><title>level: obstacles · A*/auction · Reference + shield: off 3, on 3</title></polygon>
+<circle cx="104.0" cy="519.7" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>level: obstacles · A*/auction · MADQL + shield: off 1, on 1</title></circle>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>level: obstacles · A*/auction · MADQL R+S+D + shield: off 0, on 0</title></circle>
+<circle cx="132.0" cy="499.2" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>level: obstacles · A*/auction · MAPPO + shield: off 3, on 3</title></circle>
+<circle cx="132.0" cy="499.2" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>level: obstacles · A*/auction · MAPPO R+S+D + shield: off 3, on 3</title></circle>
+<polygon points="160.1,482.7 166.4,494.0 153.8,494.0" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>level: obstacles · A*/auction · IPPO + shield: off 5, on 4</title></polygon>
+<polygon points="160.1,482.7 166.4,494.0 153.8,494.0" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>level: obstacles · A*/auction · IPPO R+S+D + shield: off 5, on 4</title></polygon>
+<polygon points="132.0,493.1 138.1,499.2 132.0,505.3 126.0,499.2" fill="#77766f" stroke="#fcfcfb" stroke-width="1.5"><title>level: obstacles · A*/sequential · Reference + shield: off 3, on 3</title></polygon>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>level: obstacles · A*/sequential · MADQL + shield: off 0, on 0</title></circle>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>level: obstacles · A*/sequential · MADQL R+S+D + shield: off 0, on 0</title></circle>
+<circle cx="118.0" cy="509.5" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>level: obstacles · A*/sequential · MAPPO + shield: off 2, on 2</title></circle>
+<circle cx="118.0" cy="509.5" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>level: obstacles · A*/sequential · MAPPO R+S+D + shield: off 2, on 2</title></circle>
+<polygon points="118.0,503.2 124.3,514.5 111.7,514.5" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>level: obstacles · A*/sequential · IPPO + shield: off 2, on 2</title></polygon>
+<polygon points="118.0,503.2 124.3,514.5 111.7,514.5" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>level: obstacles · A*/sequential · IPPO R+S+D + shield: off 2, on 2</title></polygon>
+<polygon points="132.0,503.4 138.1,509.5 132.0,515.6 126.0,509.5" fill="#77766f" stroke="#fcfcfb" stroke-width="1.5"><title>level: obstacles · RRT*/auction · Reference + shield: off 3, on 2</title></polygon>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>level: obstacles · RRT*/auction · MADQL + shield: off 0, on 0</title></circle>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>level: obstacles · RRT*/auction · MADQL R+S+D + shield: off 0, on 0</title></circle>
+<circle cx="104.0" cy="519.7" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>level: obstacles · RRT*/auction · MAPPO + shield: off 1, on 1</title></circle>
+<circle cx="104.0" cy="519.7" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>level: obstacles · RRT*/auction · MAPPO R+S+D + shield: off 1, on 1</title></circle>
+<polygon points="132.0,492.9 138.3,504.3 125.7,504.3" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>level: obstacles · RRT*/auction · IPPO + shield: off 3, on 3</title></polygon>
+<polygon points="132.0,492.9 138.3,504.3 125.7,504.3" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>level: obstacles · RRT*/auction · IPPO R+S+D + shield: off 3, on 3</title></polygon>
+<polygon points="118.0,503.4 124.1,509.5 118.0,515.6 112.0,509.5" fill="#77766f" stroke="#fcfcfb" stroke-width="1.5"><title>level: obstacles · RRT*/sequential · Reference + shield: off 2, on 2</title></polygon>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>level: obstacles · RRT*/sequential · MADQL + shield: off 0, on 0</title></circle>
+<circle cx="104.0" cy="519.7" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>level: obstacles · RRT*/sequential · MADQL R+S+D + shield: off 1, on 1</title></circle>
+<circle cx="118.0" cy="509.5" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>level: obstacles · RRT*/sequential · MAPPO + shield: off 2, on 2</title></circle>
+<circle cx="118.0" cy="509.5" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>level: obstacles · RRT*/sequential · MAPPO R+S+D + shield: off 2, on 2</title></circle>
+<polygon points="118.0,482.7 124.3,494.0 111.7,494.0" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>level: obstacles · RRT*/sequential · IPPO + shield: off 2, on 4</title></polygon>
+<polygon points="118.0,482.7 124.3,494.0 111.7,494.0" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>level: obstacles · RRT*/sequential · IPPO R+S+D + shield: off 2, on 4</title></polygon>
+<polygon points="118.0,503.4 124.1,509.5 118.0,515.6 112.0,509.5" fill="#77766f" stroke="#fcfcfb" stroke-width="1.5"><title>level: full · A*/auction · Reference + shield: off 2, on 2</title></polygon>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>level: full · A*/auction · MADQL + shield: off 0, on 0</title></circle>
+<circle cx="146.1" cy="509.5" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>level: full · A*/auction · MADQL R+S+D + shield: off 4, on 2</title></circle>
+<circle cx="160.1" cy="489.0" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>level: full · A*/auction · MAPPO + shield: off 5, on 4</title></circle>
+<circle cx="160.1" cy="489.0" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>level: full · A*/auction · MAPPO R+S+D + shield: off 5, on 4</title></circle>
+<polygon points="174.1,472.4 180.4,483.7 167.8,483.7" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>level: full · A*/auction · IPPO + shield: off 6, on 5</title></polygon>
+<polygon points="174.1,472.4 180.4,483.7 167.8,483.7" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>level: full · A*/auction · IPPO R+S+D + shield: off 6, on 5</title></polygon>
+<polygon points="160.1,472.6 166.1,478.7 160.1,484.8 154.0,478.7" fill="#77766f" stroke="#fcfcfb" stroke-width="1.5"><title>level: full · A*/sequential · Reference + shield: off 5, on 5</title></polygon>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>level: full · A*/sequential · MADQL + shield: off 0, on 0</title></circle>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>level: full · A*/sequential · MADQL R+S+D + shield: off 0, on 0</title></circle>
+<circle cx="160.1" cy="489.0" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>level: full · A*/sequential · MAPPO + shield: off 5, on 4</title></circle>
+<circle cx="160.1" cy="489.0" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>level: full · A*/sequential · MAPPO R+S+D + shield: off 5, on 4</title></circle>
+<polygon points="146.1,482.7 152.4,494.0 139.8,494.0" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>level: full · A*/sequential · IPPO + shield: off 4, on 4</title></polygon>
+<polygon points="146.1,482.7 152.4,494.0 139.8,494.0" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>level: full · A*/sequential · IPPO R+S+D + shield: off 4, on 4</title></polygon>
+<polygon points="216.1,493.1 222.2,499.2 216.1,505.3 210.1,499.2" fill="#77766f" stroke="#fcfcfb" stroke-width="1.5"><title>level: full · RRT*/auction · Reference + shield: off 9, on 3</title></polygon>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>level: full · RRT*/auction · MADQL + shield: off 0, on 0</title></circle>
+<circle cx="104.0" cy="519.7" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>level: full · RRT*/auction · MADQL R+S+D + shield: off 1, on 1</title></circle>
+<circle cx="104.0" cy="519.7" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>level: full · RRT*/auction · MAPPO + shield: off 1, on 1</title></circle>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>level: full · RRT*/auction · MAPPO R+S+D + shield: off 0, on 0</title></circle>
+<polygon points="174.1,482.7 180.4,494.0 167.8,494.0" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>level: full · RRT*/auction · IPPO + shield: off 6, on 4</title></polygon>
+<polygon points="118.0,503.2 124.3,514.5 111.7,514.5" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>level: full · RRT*/auction · IPPO R+S+D + shield: off 2, on 2</title></polygon>
+<polygon points="132.0,493.1 138.1,499.2 132.0,505.3 126.0,499.2" fill="#77766f" stroke="#fcfcfb" stroke-width="1.5"><title>level: full · RRT*/sequential · Reference + shield: off 3, on 3</title></polygon>
+<circle cx="104.0" cy="519.7" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>level: full · RRT*/sequential · MADQL + shield: off 1, on 1</title></circle>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>level: full · RRT*/sequential · MADQL R+S+D + shield: off 0, on 0</title></circle>
+<circle cx="104.0" cy="519.7" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>level: full · RRT*/sequential · MAPPO + shield: off 1, on 1</title></circle>
+<circle cx="104.0" cy="519.7" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>level: full · RRT*/sequential · MAPPO R+S+D + shield: off 1, on 1</title></circle>
+<polygon points="202.1,513.4 208.4,524.8 195.8,524.8" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>level: full · RRT*/sequential · IPPO + shield: off 8, on 1</title></polygon>
+<polygon points="202.1,513.4 208.4,524.8 195.8,524.8" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>level: full · RRT*/sequential · IPPO R+S+D + shield: off 8, on 1</title></polygon>
+<polygon points="90.0,523.9 96.1,530.0 90.0,536.1 83.9,530.0" fill="#77766f" stroke="#fcfcfb" stroke-width="1.5"><title>preemption · A*/auction · Reference + shield: off 0, on 0</title></polygon>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>preemption · A*/auction · MADQL + shield: off 0, on 0</title></circle>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>preemption · A*/auction · MADQL R+S+D + shield: off 0, on 0</title></circle>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>preemption · A*/auction · MAPPO + shield: off 0, on 0</title></circle>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>preemption · A*/auction · MAPPO R+S+D + shield: off 0, on 0</title></circle>
+<polygon points="90.0,523.7 96.3,535.0 83.7,535.0" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>preemption · A*/auction · IPPO + shield: off 0, on 0</title></polygon>
+<polygon points="90.0,523.7 96.3,535.0 83.7,535.0" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>preemption · A*/auction · IPPO R+S+D + shield: off 0, on 0</title></polygon>
+<polygon points="90.0,523.9 96.1,530.0 90.0,536.1 83.9,530.0" fill="#77766f" stroke="#fcfcfb" stroke-width="1.5"><title>preemption · A*/sequential · Reference + shield: off 0, on 0</title></polygon>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>preemption · A*/sequential · MADQL + shield: off 0, on 0</title></circle>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>preemption · A*/sequential · MADQL R+S+D + shield: off 0, on 0</title></circle>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>preemption · A*/sequential · MAPPO + shield: off 0, on 0</title></circle>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>preemption · A*/sequential · MAPPO R+S+D + shield: off 0, on 0</title></circle>
+<polygon points="90.0,523.7 96.3,535.0 83.7,535.0" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>preemption · A*/sequential · IPPO + shield: off 0, on 0</title></polygon>
+<polygon points="90.0,523.7 96.3,535.0 83.7,535.0" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>preemption · A*/sequential · IPPO R+S+D + shield: off 0, on 0</title></polygon>
+<polygon points="90.0,523.9 96.1,530.0 90.0,536.1 83.9,530.0" fill="#77766f" stroke="#fcfcfb" stroke-width="1.5"><title>preemption · RRT*/auction · Reference + shield: off 0, on 0</title></polygon>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>preemption · RRT*/auction · MADQL + shield: off 0, on 0</title></circle>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>preemption · RRT*/auction · MADQL R+S+D + shield: off 0, on 0</title></circle>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>preemption · RRT*/auction · MAPPO + shield: off 0, on 0</title></circle>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>preemption · RRT*/auction · MAPPO R+S+D + shield: off 0, on 0</title></circle>
+<polygon points="90.0,523.7 96.3,535.0 83.7,535.0" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>preemption · RRT*/auction · IPPO + shield: off 0, on 0</title></polygon>
+<polygon points="90.0,523.7 96.3,535.0 83.7,535.0" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>preemption · RRT*/auction · IPPO R+S+D + shield: off 0, on 0</title></polygon>
+<polygon points="90.0,523.9 96.1,530.0 90.0,536.1 83.9,530.0" fill="#77766f" stroke="#fcfcfb" stroke-width="1.5"><title>preemption · RRT*/sequential · Reference + shield: off 0, on 0</title></polygon>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>preemption · RRT*/sequential · MADQL + shield: off 0, on 0</title></circle>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>preemption · RRT*/sequential · MADQL R+S+D + shield: off 0, on 0</title></circle>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>preemption · RRT*/sequential · MAPPO + shield: off 0, on 0</title></circle>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>preemption · RRT*/sequential · MAPPO R+S+D + shield: off 0, on 0</title></circle>
+<polygon points="90.0,523.7 96.3,535.0 83.7,535.0" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>preemption · RRT*/sequential · IPPO + shield: off 0, on 0</title></polygon>
+<polygon points="90.0,523.7 96.3,535.0 83.7,535.0" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>preemption · RRT*/sequential · IPPO R+S+D + shield: off 0, on 0</title></polygon>
+<polygon points="90.0,523.9 96.1,530.0 90.0,536.1 83.9,530.0" fill="#77766f" stroke="#fcfcfb" stroke-width="1.5"><title>planning_detour · A*/auction · Reference + shield: off 0, on 0</title></polygon>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>planning_detour · A*/auction · MADQL + shield: off 0, on 0</title></circle>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>planning_detour · A*/auction · MADQL R+S+D + shield: off 0, on 0</title></circle>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>planning_detour · A*/auction · MAPPO + shield: off 0, on 0</title></circle>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>planning_detour · A*/auction · MAPPO R+S+D + shield: off 0, on 0</title></circle>
+<polygon points="90.0,523.7 96.3,535.0 83.7,535.0" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>planning_detour · A*/auction · IPPO + shield: off 0, on 0</title></polygon>
+<polygon points="90.0,523.7 96.3,535.0 83.7,535.0" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>planning_detour · A*/auction · IPPO R+S+D + shield: off 0, on 0</title></polygon>
+<polygon points="90.0,523.9 96.1,530.0 90.0,536.1 83.9,530.0" fill="#77766f" stroke="#fcfcfb" stroke-width="1.5"><title>planning_detour · A*/sequential · Reference + shield: off 0, on 0</title></polygon>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>planning_detour · A*/sequential · MADQL + shield: off 0, on 0</title></circle>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>planning_detour · A*/sequential · MADQL R+S+D + shield: off 0, on 0</title></circle>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>planning_detour · A*/sequential · MAPPO + shield: off 0, on 0</title></circle>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>planning_detour · A*/sequential · MAPPO R+S+D + shield: off 0, on 0</title></circle>
+<polygon points="90.0,523.7 96.3,535.0 83.7,535.0" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>planning_detour · A*/sequential · IPPO + shield: off 0, on 0</title></polygon>
+<polygon points="90.0,523.7 96.3,535.0 83.7,535.0" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>planning_detour · A*/sequential · IPPO R+S+D + shield: off 0, on 0</title></polygon>
+<polygon points="90.0,523.9 96.1,530.0 90.0,536.1 83.9,530.0" fill="#77766f" stroke="#fcfcfb" stroke-width="1.5"><title>planning_detour · RRT*/auction · Reference + shield: off 0, on 0</title></polygon>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>planning_detour · RRT*/auction · MADQL + shield: off 0, on 0</title></circle>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>planning_detour · RRT*/auction · MADQL R+S+D + shield: off 0, on 0</title></circle>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>planning_detour · RRT*/auction · MAPPO + shield: off 0, on 0</title></circle>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>planning_detour · RRT*/auction · MAPPO R+S+D + shield: off 0, on 0</title></circle>
+<polygon points="90.0,523.7 96.3,535.0 83.7,535.0" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>planning_detour · RRT*/auction · IPPO + shield: off 0, on 0</title></polygon>
+<polygon points="90.0,523.7 96.3,535.0 83.7,535.0" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>planning_detour · RRT*/auction · IPPO R+S+D + shield: off 0, on 0</title></polygon>
+<polygon points="90.0,523.9 96.1,530.0 90.0,536.1 83.9,530.0" fill="#77766f" stroke="#fcfcfb" stroke-width="1.5"><title>planning_detour · RRT*/sequential · Reference + shield: off 0, on 0</title></polygon>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>planning_detour · RRT*/sequential · MADQL + shield: off 0, on 0</title></circle>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>planning_detour · RRT*/sequential · MADQL R+S+D + shield: off 0, on 0</title></circle>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>planning_detour · RRT*/sequential · MAPPO + shield: off 0, on 0</title></circle>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>planning_detour · RRT*/sequential · MAPPO R+S+D + shield: off 0, on 0</title></circle>
+<polygon points="90.0,523.7 96.3,535.0 83.7,535.0" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>planning_detour · RRT*/sequential · IPPO + shield: off 0, on 0</title></polygon>
+<polygon points="90.0,523.7 96.3,535.0 83.7,535.0" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>planning_detour · RRT*/sequential · IPPO R+S+D + shield: off 0, on 0</title></polygon>
+<polygon points="286.2,523.9 292.3,530.0 286.2,536.1 280.1,530.0" fill="#77766f" stroke="#fcfcfb" stroke-width="1.5"><title>occupied_goal · A*/auction · Reference + shield: off 14, on 0</title></polygon>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>occupied_goal · A*/auction · MADQL + shield: off 0, on 0</title></circle>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>occupied_goal · A*/auction · MADQL R+S+D + shield: off 0, on 0</title></circle>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>occupied_goal · A*/auction · MAPPO + shield: off 0, on 0</title></circle>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>occupied_goal · A*/auction · MAPPO R+S+D + shield: off 0, on 0</title></circle>
+<polygon points="188.1,523.7 194.4,535.0 181.8,535.0" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>occupied_goal · A*/auction · IPPO + shield: off 7, on 0</title></polygon>
+<polygon points="188.1,523.7 194.4,535.0 181.8,535.0" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>occupied_goal · A*/auction · IPPO R+S+D + shield: off 7, on 0</title></polygon>
+<polygon points="286.2,523.9 292.3,530.0 286.2,536.1 280.1,530.0" fill="#77766f" stroke="#fcfcfb" stroke-width="1.5"><title>occupied_goal · A*/sequential · Reference + shield: off 14, on 0</title></polygon>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>occupied_goal · A*/sequential · MADQL + shield: off 0, on 0</title></circle>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>occupied_goal · A*/sequential · MADQL R+S+D + shield: off 0, on 0</title></circle>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>occupied_goal · A*/sequential · MAPPO + shield: off 0, on 0</title></circle>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>occupied_goal · A*/sequential · MAPPO R+S+D + shield: off 0, on 0</title></circle>
+<polygon points="188.1,523.7 194.4,535.0 181.8,535.0" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>occupied_goal · A*/sequential · IPPO + shield: off 7, on 0</title></polygon>
+<polygon points="188.1,523.7 194.4,535.0 181.8,535.0" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>occupied_goal · A*/sequential · IPPO R+S+D + shield: off 7, on 0</title></polygon>
+<polygon points="286.2,523.9 292.3,530.0 286.2,536.1 280.1,530.0" fill="#77766f" stroke="#fcfcfb" stroke-width="1.5"><title>occupied_goal · RRT*/auction · Reference + shield: off 14, on 0</title></polygon>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>occupied_goal · RRT*/auction · MADQL + shield: off 0, on 0</title></circle>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>occupied_goal · RRT*/auction · MADQL R+S+D + shield: off 0, on 0</title></circle>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>occupied_goal · RRT*/auction · MAPPO + shield: off 0, on 0</title></circle>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>occupied_goal · RRT*/auction · MAPPO R+S+D + shield: off 0, on 0</title></circle>
+<polygon points="188.1,523.7 194.4,535.0 181.8,535.0" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>occupied_goal · RRT*/auction · IPPO + shield: off 7, on 0</title></polygon>
+<polygon points="188.1,523.7 194.4,535.0 181.8,535.0" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>occupied_goal · RRT*/auction · IPPO R+S+D + shield: off 7, on 0</title></polygon>
+<polygon points="286.2,523.9 292.3,530.0 286.2,536.1 280.1,530.0" fill="#77766f" stroke="#fcfcfb" stroke-width="1.5"><title>occupied_goal · RRT*/sequential · Reference + shield: off 14, on 0</title></polygon>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>occupied_goal · RRT*/sequential · MADQL + shield: off 0, on 0</title></circle>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>occupied_goal · RRT*/sequential · MADQL R+S+D + shield: off 0, on 0</title></circle>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>occupied_goal · RRT*/sequential · MAPPO + shield: off 0, on 0</title></circle>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>occupied_goal · RRT*/sequential · MAPPO R+S+D + shield: off 0, on 0</title></circle>
+<polygon points="188.1,523.7 194.4,535.0 181.8,535.0" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>occupied_goal · RRT*/sequential · IPPO + shield: off 7, on 0</title></polygon>
+<polygon points="188.1,523.7 194.4,535.0 181.8,535.0" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>occupied_goal · RRT*/sequential · IPPO R+S+D + shield: off 7, on 0</title></polygon>
+<polygon points="132.0,493.1 138.1,499.2 132.0,505.3 126.0,499.2" fill="#77766f" stroke="#fcfcfb" stroke-width="1.5"><title>data_maze · A*/auction · Reference + shield: off 3, on 3</title></polygon>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>data_maze · A*/auction · MADQL + shield: off 0, on 0</title></circle>
+<circle cx="104.0" cy="519.7" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>data_maze · A*/auction · MADQL R+S+D + shield: off 1, on 1</title></circle>
+<circle cx="104.0" cy="519.7" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>data_maze · A*/auction · MAPPO + shield: off 1, on 1</title></circle>
+<circle cx="104.0" cy="519.7" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>data_maze · A*/auction · MAPPO R+S+D + shield: off 1, on 1</title></circle>
+<polygon points="146.1,503.2 152.4,514.5 139.8,514.5" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>data_maze · A*/auction · IPPO + shield: off 4, on 2</title></polygon>
+<polygon points="132.0,503.2 138.3,514.5 125.7,514.5" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>data_maze · A*/auction · IPPO R+S+D + shield: off 3, on 2</title></polygon>
+<polygon points="104.0,513.7 110.1,519.7 104.0,525.8 97.9,519.7" fill="#77766f" stroke="#fcfcfb" stroke-width="1.5"><title>data_maze · A*/sequential · Reference + shield: off 1, on 1</title></polygon>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>data_maze · A*/sequential · MADQL + shield: off 0, on 0</title></circle>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>data_maze · A*/sequential · MADQL R+S+D + shield: off 0, on 0</title></circle>
+<circle cx="118.0" cy="519.7" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>data_maze · A*/sequential · MAPPO + shield: off 2, on 1</title></circle>
+<circle cx="118.0" cy="519.7" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>data_maze · A*/sequential · MAPPO R+S+D + shield: off 2, on 1</title></circle>
+<polygon points="160.1,513.4 166.4,524.8 153.8,524.8" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>data_maze · A*/sequential · IPPO + shield: off 5, on 1</title></polygon>
+<polygon points="146.1,503.2 152.4,514.5 139.8,514.5" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>data_maze · A*/sequential · IPPO R+S+D + shield: off 4, on 2</title></polygon>
+<polygon points="90.0,523.9 96.1,530.0 90.0,536.1 83.9,530.0" fill="#77766f" stroke="#fcfcfb" stroke-width="1.5"><title>data_maze · RRT*/auction · Reference + shield: off 0, on 0</title></polygon>
+<circle cx="104.0" cy="519.7" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>data_maze · RRT*/auction · MADQL + shield: off 1, on 1</title></circle>
+<circle cx="118.0" cy="509.5" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>data_maze · RRT*/auction · MADQL R+S+D + shield: off 2, on 2</title></circle>
+<circle cx="104.0" cy="530.0" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>data_maze · RRT*/auction · MAPPO + shield: off 1, on 0</title></circle>
+<circle cx="104.0" cy="530.0" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>data_maze · RRT*/auction · MAPPO R+S+D + shield: off 1, on 0</title></circle>
+<polygon points="230.1,513.4 236.4,524.8 223.8,524.8" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>data_maze · RRT*/auction · IPPO + shield: off 10, on 1</title></polygon>
+<polygon points="230.1,513.4 236.4,524.8 223.8,524.8" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>data_maze · RRT*/auction · IPPO R+S+D + shield: off 10, on 1</title></polygon>
+<polygon points="90.0,523.9 96.1,530.0 90.0,536.1 83.9,530.0" fill="#77766f" stroke="#fcfcfb" stroke-width="1.5"><title>data_maze · RRT*/sequential · Reference + shield: off 0, on 0</title></polygon>
+<circle cx="104.0" cy="519.7" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>data_maze · RRT*/sequential · MADQL + shield: off 1, on 1</title></circle>
+<circle cx="104.0" cy="519.7" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>data_maze · RRT*/sequential · MADQL R+S+D + shield: off 1, on 1</title></circle>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>data_maze · RRT*/sequential · MAPPO + shield: off 0, on 0</title></circle>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>data_maze · RRT*/sequential · MAPPO R+S+D + shield: off 0, on 0</title></circle>
+<polygon points="90.0,523.7 96.3,535.0 83.7,535.0" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>data_maze · RRT*/sequential · IPPO + shield: off 0, on 0</title></polygon>
+<polygon points="90.0,523.7 96.3,535.0 83.7,535.0" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>data_maze · RRT*/sequential · IPPO R+S+D + shield: off 0, on 0</title></polygon>
+<polygon points="132.0,472.6 138.1,478.7 132.0,484.8 126.0,478.7" fill="#77766f" stroke="#fcfcfb" stroke-width="1.5"><title>data_nyc · A*/auction · Reference + shield: off 3, on 5</title></polygon>
+<circle cx="118.0" cy="519.7" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>data_nyc · A*/auction · MADQL + shield: off 2, on 1</title></circle>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>data_nyc · A*/auction · MADQL R+S+D + shield: off 0, on 0</title></circle>
+<circle cx="104.0" cy="519.7" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>data_nyc · A*/auction · MAPPO + shield: off 1, on 1</title></circle>
+<circle cx="104.0" cy="519.7" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>data_nyc · A*/auction · MAPPO R+S+D + shield: off 1, on 1</title></circle>
+<polygon points="118.0,503.2 124.3,514.5 111.7,514.5" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>data_nyc · A*/auction · IPPO + shield: off 2, on 2</title></polygon>
+<polygon points="104.0,513.4 110.3,524.8 97.7,524.8" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>data_nyc · A*/auction · IPPO R+S+D + shield: off 1, on 1</title></polygon>
+<polygon points="104.0,513.7 110.1,519.7 104.0,525.8 97.9,519.7" fill="#77766f" stroke="#fcfcfb" stroke-width="1.5"><title>data_nyc · A*/sequential · Reference + shield: off 1, on 1</title></polygon>
+<circle cx="118.0" cy="530.0" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>data_nyc · A*/sequential · MADQL + shield: off 2, on 0</title></circle>
+<circle cx="118.0" cy="519.7" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>data_nyc · A*/sequential · MADQL R+S+D + shield: off 2, on 1</title></circle>
+<circle cx="104.0" cy="509.5" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>data_nyc · A*/sequential · MAPPO + shield: off 1, on 2</title></circle>
+<circle cx="104.0" cy="509.5" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>data_nyc · A*/sequential · MAPPO R+S+D + shield: off 1, on 2</title></circle>
+<polygon points="104.0,513.4 110.3,524.8 97.7,524.8" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>data_nyc · A*/sequential · IPPO + shield: off 1, on 1</title></polygon>
+<polygon points="104.0,513.4 110.3,524.8 97.7,524.8" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>data_nyc · A*/sequential · IPPO R+S+D + shield: off 1, on 1</title></polygon>
+<polygon points="202.1,503.4 208.2,509.5 202.1,515.6 196.0,509.5" fill="#77766f" stroke="#fcfcfb" stroke-width="1.5"><title>data_nyc · RRT*/auction · Reference + shield: off 8, on 2</title></polygon>
+<circle cx="160.1" cy="478.7" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>data_nyc · RRT*/auction · MADQL + shield: off 5, on 5</title></circle>
+<circle cx="118.0" cy="519.7" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>data_nyc · RRT*/auction · MADQL R+S+D + shield: off 2, on 1</title></circle>
+<circle cx="118.0" cy="509.5" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>data_nyc · RRT*/auction · MAPPO + shield: off 2, on 2</title></circle>
+<circle cx="118.0" cy="509.5" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>data_nyc · RRT*/auction · MAPPO R+S+D + shield: off 2, on 2</title></circle>
+<polygon points="118.0,503.2 124.3,514.5 111.7,514.5" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>data_nyc · RRT*/auction · IPPO + shield: off 2, on 2</title></polygon>
+<polygon points="132.0,492.9 138.3,504.3 125.7,504.3" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>data_nyc · RRT*/auction · IPPO R+S+D + shield: off 3, on 3</title></polygon>
+<polygon points="132.0,503.4 138.1,509.5 132.0,515.6 126.0,509.5" fill="#77766f" stroke="#fcfcfb" stroke-width="1.5"><title>data_nyc · RRT*/sequential · Reference + shield: off 3, on 2</title></polygon>
+<circle cx="132.0" cy="499.2" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>data_nyc · RRT*/sequential · MADQL + shield: off 3, on 3</title></circle>
+<circle cx="146.1" cy="489.0" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>data_nyc · RRT*/sequential · MADQL R+S+D + shield: off 4, on 4</title></circle>
+<circle cx="132.0" cy="509.5" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>data_nyc · RRT*/sequential · MAPPO + shield: off 3, on 2</title></circle>
+<circle cx="132.0" cy="509.5" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>data_nyc · RRT*/sequential · MAPPO R+S+D + shield: off 3, on 2</title></circle>
+<polygon points="132.0,503.2 138.3,514.5 125.7,514.5" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>data_nyc · RRT*/sequential · IPPO + shield: off 3, on 2</title></polygon>
+<polygon points="146.1,492.9 152.4,504.3 139.8,504.3" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>data_nyc · RRT*/sequential · IPPO R+S+D + shield: off 4, on 3</title></polygon>
+<polygon points="90.0,523.9 96.1,530.0 90.0,536.1 83.9,530.0" fill="#77766f" stroke="#fcfcfb" stroke-width="1.5"><title>demo_delivery · A*/auction · Reference + shield: off 0, on 0</title></polygon>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>demo_delivery · A*/auction · MADQL + shield: off 0, on 0</title></circle>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>demo_delivery · A*/auction · MADQL R+S+D + shield: off 0, on 0</title></circle>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>demo_delivery · A*/auction · MAPPO + shield: off 0, on 0</title></circle>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>demo_delivery · A*/auction · MAPPO R+S+D + shield: off 0, on 0</title></circle>
+<polygon points="90.0,523.7 96.3,535.0 83.7,535.0" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>demo_delivery · A*/auction · IPPO + shield: off 0, on 0</title></polygon>
+<polygon points="90.0,523.7 96.3,535.0 83.7,535.0" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>demo_delivery · A*/auction · IPPO R+S+D + shield: off 0, on 0</title></polygon>
+<polygon points="90.0,523.9 96.1,530.0 90.0,536.1 83.9,530.0" fill="#77766f" stroke="#fcfcfb" stroke-width="1.5"><title>demo_delivery · A*/sequential · Reference + shield: off 0, on 0</title></polygon>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>demo_delivery · A*/sequential · MADQL + shield: off 0, on 0</title></circle>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>demo_delivery · A*/sequential · MADQL R+S+D + shield: off 0, on 0</title></circle>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>demo_delivery · A*/sequential · MAPPO + shield: off 0, on 0</title></circle>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>demo_delivery · A*/sequential · MAPPO R+S+D + shield: off 0, on 0</title></circle>
+<polygon points="90.0,523.7 96.3,535.0 83.7,535.0" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>demo_delivery · A*/sequential · IPPO + shield: off 0, on 0</title></polygon>
+<polygon points="90.0,523.7 96.3,535.0 83.7,535.0" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>demo_delivery · A*/sequential · IPPO R+S+D + shield: off 0, on 0</title></polygon>
+<polygon points="90.0,523.9 96.1,530.0 90.0,536.1 83.9,530.0" fill="#77766f" stroke="#fcfcfb" stroke-width="1.5"><title>demo_delivery · RRT*/auction · Reference + shield: off 0, on 0</title></polygon>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>demo_delivery · RRT*/auction · MADQL + shield: off 0, on 0</title></circle>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>demo_delivery · RRT*/auction · MADQL R+S+D + shield: off 0, on 0</title></circle>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>demo_delivery · RRT*/auction · MAPPO + shield: off 0, on 0</title></circle>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>demo_delivery · RRT*/auction · MAPPO R+S+D + shield: off 0, on 0</title></circle>
+<polygon points="118.0,523.7 124.3,535.0 111.7,535.0" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>demo_delivery · RRT*/auction · IPPO + shield: off 2, on 0</title></polygon>
+<polygon points="104.0,523.7 110.3,535.0 97.7,535.0" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>demo_delivery · RRT*/auction · IPPO R+S+D + shield: off 1, on 0</title></polygon>
+<polygon points="90.0,523.9 96.1,530.0 90.0,536.1 83.9,530.0" fill="#77766f" stroke="#fcfcfb" stroke-width="1.5"><title>demo_delivery · RRT*/sequential · Reference + shield: off 0, on 0</title></polygon>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>demo_delivery · RRT*/sequential · MADQL + shield: off 0, on 0</title></circle>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>demo_delivery · RRT*/sequential · MADQL R+S+D + shield: off 0, on 0</title></circle>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>demo_delivery · RRT*/sequential · MAPPO + shield: off 0, on 0</title></circle>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>demo_delivery · RRT*/sequential · MAPPO R+S+D + shield: off 0, on 0</title></circle>
+<polygon points="118.0,523.7 124.3,535.0 111.7,535.0" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>demo_delivery · RRT*/sequential · IPPO + shield: off 2, on 0</title></polygon>
+<polygon points="104.0,523.7 110.3,535.0 97.7,535.0" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>demo_delivery · RRT*/sequential · IPPO R+S+D + shield: off 1, on 0</title></polygon>
+<polygon points="174.1,482.9 180.2,489.0 174.1,495.0 168.0,489.0" fill="#77766f" stroke="#fcfcfb" stroke-width="1.5"><title>random_warehouse · A*/auction · Reference + shield: off 6, on 4</title></polygon>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>random_warehouse · A*/auction · MADQL + shield: off 0, on 0</title></circle>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>random_warehouse · A*/auction · MADQL R+S+D + shield: off 0, on 0</title></circle>
+<circle cx="118.0" cy="509.5" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>random_warehouse · A*/auction · MAPPO + shield: off 2, on 2</title></circle>
+<circle cx="118.0" cy="509.5" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>random_warehouse · A*/auction · MAPPO R+S+D + shield: off 2, on 2</title></circle>
+<polygon points="104.0,513.4 110.3,524.8 97.7,524.8" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>random_warehouse · A*/auction · IPPO + shield: off 1, on 1</title></polygon>
+<polygon points="104.0,513.4 110.3,524.8 97.7,524.8" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>random_warehouse · A*/auction · IPPO R+S+D + shield: off 1, on 1</title></polygon>
+<polygon points="174.1,482.9 180.2,489.0 174.1,495.0 168.0,489.0" fill="#77766f" stroke="#fcfcfb" stroke-width="1.5"><title>random_warehouse · A*/sequential · Reference + shield: off 6, on 4</title></polygon>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>random_warehouse · A*/sequential · MADQL + shield: off 0, on 0</title></circle>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>random_warehouse · A*/sequential · MADQL R+S+D + shield: off 0, on 0</title></circle>
+<circle cx="118.0" cy="509.5" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>random_warehouse · A*/sequential · MAPPO + shield: off 2, on 2</title></circle>
+<circle cx="118.0" cy="509.5" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>random_warehouse · A*/sequential · MAPPO R+S+D + shield: off 2, on 2</title></circle>
+<polygon points="104.0,513.4 110.3,524.8 97.7,524.8" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>random_warehouse · A*/sequential · IPPO + shield: off 1, on 1</title></polygon>
+<polygon points="104.0,513.4 110.3,524.8 97.7,524.8" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>random_warehouse · A*/sequential · IPPO R+S+D + shield: off 1, on 1</title></polygon>
+<polygon points="132.0,503.4 138.1,509.5 132.0,515.6 126.0,509.5" fill="#77766f" stroke="#fcfcfb" stroke-width="1.5"><title>random_warehouse · RRT*/auction · Reference + shield: off 3, on 2</title></polygon>
+<circle cx="104.0" cy="519.7" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>random_warehouse · RRT*/auction · MADQL + shield: off 1, on 1</title></circle>
+<circle cx="104.0" cy="519.7" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>random_warehouse · RRT*/auction · MADQL R+S+D + shield: off 1, on 1</title></circle>
+<circle cx="104.0" cy="519.7" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>random_warehouse · RRT*/auction · MAPPO + shield: off 1, on 1</title></circle>
+<circle cx="104.0" cy="519.7" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>random_warehouse · RRT*/auction · MAPPO R+S+D + shield: off 1, on 1</title></circle>
+<polygon points="104.0,523.7 110.3,535.0 97.7,535.0" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>random_warehouse · RRT*/auction · IPPO + shield: off 1, on 0</title></polygon>
+<polygon points="104.0,523.7 110.3,535.0 97.7,535.0" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>random_warehouse · RRT*/auction · IPPO R+S+D + shield: off 1, on 0</title></polygon>
+<polygon points="132.0,503.4 138.1,509.5 132.0,515.6 126.0,509.5" fill="#77766f" stroke="#fcfcfb" stroke-width="1.5"><title>random_warehouse · RRT*/sequential · Reference + shield: off 3, on 2</title></polygon>
+<circle cx="104.0" cy="519.7" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>random_warehouse · RRT*/sequential · MADQL + shield: off 1, on 1</title></circle>
+<circle cx="104.0" cy="519.7" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>random_warehouse · RRT*/sequential · MADQL R+S+D + shield: off 1, on 1</title></circle>
+<circle cx="104.0" cy="519.7" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>random_warehouse · RRT*/sequential · MAPPO + shield: off 1, on 1</title></circle>
+<circle cx="104.0" cy="519.7" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>random_warehouse · RRT*/sequential · MAPPO R+S+D + shield: off 1, on 1</title></circle>
+<polygon points="104.0,513.4 110.3,524.8 97.7,524.8" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>random_warehouse · RRT*/sequential · IPPO + shield: off 1, on 1</title></polygon>
+<polygon points="104.0,513.4 110.3,524.8 97.7,524.8" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>random_warehouse · RRT*/sequential · IPPO R+S+D + shield: off 1, on 1</title></polygon>
+<polygon points="146.1,523.9 152.1,530.0 146.1,536.1 140.0,530.0" fill="#77766f" stroke="#fcfcfb" stroke-width="1.5"><title>rooms_dynamic · A*/auction · Reference + shield: off 4, on 0</title></polygon>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>rooms_dynamic · A*/auction · MADQL + shield: off 0, on 0</title></circle>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>rooms_dynamic · A*/auction · MADQL R+S+D + shield: off 0, on 0</title></circle>
+<circle cx="104.0" cy="519.7" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>rooms_dynamic · A*/auction · MAPPO + shield: off 1, on 1</title></circle>
+<circle cx="104.0" cy="519.7" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>rooms_dynamic · A*/auction · MAPPO R+S+D + shield: off 1, on 1</title></circle>
+<polygon points="104.0,513.4 110.3,524.8 97.7,524.8" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>rooms_dynamic · A*/auction · IPPO + shield: off 1, on 1</title></polygon>
+<polygon points="104.0,513.4 110.3,524.8 97.7,524.8" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>rooms_dynamic · A*/auction · IPPO R+S+D + shield: off 1, on 1</title></polygon>
+<polygon points="160.1,513.7 166.1,519.7 160.1,525.8 154.0,519.7" fill="#77766f" stroke="#fcfcfb" stroke-width="1.5"><title>rooms_dynamic · A*/sequential · Reference + shield: off 5, on 1</title></polygon>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>rooms_dynamic · A*/sequential · MADQL + shield: off 0, on 0</title></circle>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>rooms_dynamic · A*/sequential · MADQL R+S+D + shield: off 0, on 0</title></circle>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>rooms_dynamic · A*/sequential · MAPPO + shield: off 0, on 0</title></circle>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>rooms_dynamic · A*/sequential · MAPPO R+S+D + shield: off 0, on 0</title></circle>
+<polygon points="104.0,513.4 110.3,524.8 97.7,524.8" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>rooms_dynamic · A*/sequential · IPPO + shield: off 1, on 1</title></polygon>
+<polygon points="104.0,513.4 110.3,524.8 97.7,524.8" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>rooms_dynamic · A*/sequential · IPPO R+S+D + shield: off 1, on 1</title></polygon>
+<polygon points="90.0,523.9 96.1,530.0 90.0,536.1 83.9,530.0" fill="#77766f" stroke="#fcfcfb" stroke-width="1.5"><title>rooms_dynamic · RRT*/auction · Reference + shield: off 0, on 0</title></polygon>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>rooms_dynamic · RRT*/auction · MADQL + shield: off 0, on 0</title></circle>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>rooms_dynamic · RRT*/auction · MADQL R+S+D + shield: off 0, on 0</title></circle>
+<circle cx="104.0" cy="519.7" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>rooms_dynamic · RRT*/auction · MAPPO + shield: off 1, on 1</title></circle>
+<circle cx="104.0" cy="519.7" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>rooms_dynamic · RRT*/auction · MAPPO R+S+D + shield: off 1, on 1</title></circle>
+<polygon points="118.0,503.2 124.3,514.5 111.7,514.5" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>rooms_dynamic · RRT*/auction · IPPO + shield: off 2, on 2</title></polygon>
+<polygon points="118.0,503.2 124.3,514.5 111.7,514.5" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>rooms_dynamic · RRT*/auction · IPPO R+S+D + shield: off 2, on 2</title></polygon>
+<polygon points="160.1,503.4 166.1,509.5 160.1,515.6 154.0,509.5" fill="#77766f" stroke="#fcfcfb" stroke-width="1.5"><title>rooms_dynamic · RRT*/sequential · Reference + shield: off 5, on 2</title></polygon>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>rooms_dynamic · RRT*/sequential · MADQL + shield: off 0, on 0</title></circle>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>rooms_dynamic · RRT*/sequential · MADQL R+S+D + shield: off 0, on 0</title></circle>
+<circle cx="104.0" cy="519.7" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>rooms_dynamic · RRT*/sequential · MAPPO + shield: off 1, on 1</title></circle>
+<circle cx="104.0" cy="519.7" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>rooms_dynamic · RRT*/sequential · MAPPO R+S+D + shield: off 1, on 1</title></circle>
+<polygon points="104.0,513.4 110.3,524.8 97.7,524.8" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>rooms_dynamic · RRT*/sequential · IPPO + shield: off 1, on 1</title></polygon>
+<polygon points="104.0,513.4 110.3,524.8 97.7,524.8" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>rooms_dynamic · RRT*/sequential · IPPO R+S+D + shield: off 1, on 1</title></polygon>
+<polygon points="608.5,523.9 614.6,530.0 608.5,536.1 602.4,530.0" fill="#77766f" stroke="#fcfcfb" stroke-width="1.5"><title>shield_corridor · A*/auction · Reference + shield: off 37, on 0</title></polygon>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>shield_corridor · A*/auction · MADQL + shield: off 0, on 0</title></circle>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>shield_corridor · A*/auction · MADQL R+S+D + shield: off 0, on 0</title></circle>
+<circle cx="104.0" cy="530.0" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>shield_corridor · A*/auction · MAPPO + shield: off 1, on 0</title></circle>
+<circle cx="104.0" cy="530.0" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>shield_corridor · A*/auction · MAPPO R+S+D + shield: off 1, on 0</title></circle>
+<polygon points="608.5,523.7 614.8,535.0 602.2,535.0" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>shield_corridor · A*/auction · IPPO + shield: off 37, on 0</title></polygon>
+<polygon points="608.5,523.7 614.8,535.0 602.2,535.0" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>shield_corridor · A*/auction · IPPO R+S+D + shield: off 37, on 0</title></polygon>
+<polygon points="608.5,523.9 614.6,530.0 608.5,536.1 602.4,530.0" fill="#77766f" stroke="#fcfcfb" stroke-width="1.5"><title>shield_corridor · A*/sequential · Reference + shield: off 37, on 0</title></polygon>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>shield_corridor · A*/sequential · MADQL + shield: off 0, on 0</title></circle>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>shield_corridor · A*/sequential · MADQL R+S+D + shield: off 0, on 0</title></circle>
+<circle cx="104.0" cy="530.0" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>shield_corridor · A*/sequential · MAPPO + shield: off 1, on 0</title></circle>
+<circle cx="104.0" cy="530.0" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>shield_corridor · A*/sequential · MAPPO R+S+D + shield: off 1, on 0</title></circle>
+<polygon points="608.5,523.7 614.8,535.0 602.2,535.0" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>shield_corridor · A*/sequential · IPPO + shield: off 37, on 0</title></polygon>
+<polygon points="608.5,523.7 614.8,535.0 602.2,535.0" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>shield_corridor · A*/sequential · IPPO R+S+D + shield: off 37, on 0</title></polygon>
+<polygon points="608.5,523.9 614.6,530.0 608.5,536.1 602.4,530.0" fill="#77766f" stroke="#fcfcfb" stroke-width="1.5"><title>shield_corridor · RRT*/auction · Reference + shield: off 37, on 0</title></polygon>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>shield_corridor · RRT*/auction · MADQL + shield: off 0, on 0</title></circle>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>shield_corridor · RRT*/auction · MADQL R+S+D + shield: off 0, on 0</title></circle>
+<circle cx="104.0" cy="530.0" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>shield_corridor · RRT*/auction · MAPPO + shield: off 1, on 0</title></circle>
+<circle cx="104.0" cy="530.0" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>shield_corridor · RRT*/auction · MAPPO R+S+D + shield: off 1, on 0</title></circle>
+<polygon points="608.5,523.7 614.8,535.0 602.2,535.0" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>shield_corridor · RRT*/auction · IPPO + shield: off 37, on 0</title></polygon>
+<polygon points="608.5,523.7 614.8,535.0 602.2,535.0" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>shield_corridor · RRT*/auction · IPPO R+S+D + shield: off 37, on 0</title></polygon>
+<polygon points="608.5,523.9 614.6,530.0 608.5,536.1 602.4,530.0" fill="#77766f" stroke="#fcfcfb" stroke-width="1.5"><title>shield_corridor · RRT*/sequential · Reference + shield: off 37, on 0</title></polygon>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>shield_corridor · RRT*/sequential · MADQL + shield: off 0, on 0</title></circle>
+<circle cx="90.0" cy="530.0" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>shield_corridor · RRT*/sequential · MADQL R+S+D + shield: off 0, on 0</title></circle>
+<circle cx="104.0" cy="530.0" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>shield_corridor · RRT*/sequential · MAPPO + shield: off 1, on 0</title></circle>
+<circle cx="104.0" cy="530.0" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>shield_corridor · RRT*/sequential · MAPPO R+S+D + shield: off 1, on 0</title></circle>
+<polygon points="608.5,523.7 614.8,535.0 602.2,535.0" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>shield_corridor · RRT*/sequential · IPPO + shield: off 37, on 0</title></polygon>
+<polygon points="608.5,523.7 614.8,535.0 602.2,535.0" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>shield_corridor · RRT*/sequential · IPPO R+S+D + shield: off 37, on 0</title></polygon>
+</g>
+<text x="24" y="588.0" font-size="10.5" fill="#8a8984">RO = robot–obstacle vertex + swap conflicts proposed to the arbiter (every one is cancelled before motion). Baseline</text>
+<text x="24" y="603.0" font-size="10.5" fill="#8a8984">omitted: its shield runs are sample checks (T5). Overlapping markers hide counts; per-run values are in runs.csv.</text>
+</svg>

@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 400" width="920" height="400" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" role="img" aria-label="E6: tasks per robot and wall density at the centre (N = 8, 32×32, A*)">
+<title>E6: tasks per robot and wall density at the centre (N = 8, 32×32, A*)</title>
+<rect width="920" height="400" fill="#fcfcfb"/>
+<text x="24" y="30" font-size="16" font-weight="650" fill="#0b0b0b">E6: tasks per robot and wall density at the centre (N = 8, 32×32, A*)</text>
+<text x="24" y="50" font-size="11.5" fill="#52514e">Completion with 95 % bootstrap intervals over 20 test seeds.</text>
+<rect x="26.2" y="64.2" width="7.6" height="7.6" rx="1" fill="#3d3c39" stroke="#fcfcfb" stroke-width="1.5"></rect>
+<text x="40.0" y="72.0" font-size="11.5" fill="#0b0b0b">Baseline</text>
+<circle cx="125.6" cy="68.0" r="4.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"></circle>
+<text x="135.6" y="72.0" font-size="11.5" fill="#0b0b0b">MADQL</text>
+<circle cx="199.6" cy="68.0" r="4.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"></circle>
+<text x="209.6" y="72.0" font-size="11.5" fill="#0b0b0b">MAPPO</text>
+<circle cx="273.6" cy="68.0" r="4.5" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"></circle>
+<text x="283.6" y="72.0" font-size="11.5" fill="#0b0b0b">IPPO</text>
+<clipPath id="c2942140907600"><rect x="82" y="112" width="376" height="236"/></clipPath>
+<line x1="90" x2="450" y1="340.0" y2="340.0" stroke="#e6e5e1" stroke-width="1"/>
+<text x="83" y="343.8" text-anchor="end" font-size="10.5" fill="#52514e">0.8</text>
+<line x1="90" x2="450" y1="285.0" y2="285.0" stroke="#e6e5e1" stroke-width="1"/>
+<text x="83" y="288.8" text-anchor="end" font-size="10.5" fill="#52514e">0.85</text>
+<line x1="90" x2="450" y1="230.0" y2="230.0" stroke="#e6e5e1" stroke-width="1"/>
+<text x="83" y="233.8" text-anchor="end" font-size="10.5" fill="#52514e">0.9</text>
+<line x1="90" x2="450" y1="175.0" y2="175.0" stroke="#e6e5e1" stroke-width="1"/>
+<text x="83" y="178.8" text-anchor="end" font-size="10.5" fill="#52514e">0.95</text>
+<line x1="90" x2="450" y1="120.0" y2="120.0" stroke="#e6e5e1" stroke-width="1"/>
+<text x="83" y="123.8" text-anchor="end" font-size="10.5" fill="#52514e">1</text>
+<text x="150.0" y="356.0" text-anchor="middle" font-size="10.5" fill="#0b0b0b">1</text>
+<text x="270.0" y="356.0" text-anchor="middle" font-size="10.5" fill="#0b0b0b">2</text>
+<text x="390.0" y="356.0" text-anchor="middle" font-size="10.5" fill="#0b0b0b">4</text>
+<line x1="90" x2="450" y1="340" y2="340" stroke="#b9b8b2" stroke-width="1"/>
+<line x1="90" x2="90" y1="120" y2="340" stroke="#b9b8b2" stroke-width="1"/>
+<text x="90" y="108" font-size="12.5" font-weight="600" fill="#0b0b0b">Completion by tasks per robot</text>
+<text x="270.0" y="374.0" text-anchor="middle" font-size="11" fill="#52514e">tasks per robot</text>
+<g clip-path="url(#c2942140907600)">
+<line x1="128.4" x2="128.4" y1="120.0" y2="120.0" stroke="#3d3c39" stroke-width="1.5" stroke-linecap="round"></line>
+<rect x="125.4" y="117.0" width="6.0" height="6.0" rx="1" fill="#3d3c39" stroke="#fcfcfb" stroke-width="1.5"><title>Baseline, tasks per robot 1: 1.000 [1.000, 1.000]</title></rect>
+<line x1="248.4" x2="248.4" y1="130.3" y2="120.0" stroke="#3d3c39" stroke-width="1.5" stroke-linecap="round"></line>
+<rect x="245.4" y="120.5" width="6.0" height="6.0" rx="1" fill="#3d3c39" stroke="#fcfcfb" stroke-width="1.5"><title>Baseline, tasks per robot 2: 0.997 [0.991, 1.000]</title></rect>
+<line x1="368.4" x2="368.4" y1="125.2" y2="120.0" stroke="#3d3c39" stroke-width="1.5" stroke-linecap="round"></line>
+<rect x="365.4" y="118.7" width="6.0" height="6.0" rx="1" fill="#3d3c39" stroke="#fcfcfb" stroke-width="1.5"><title>Baseline, tasks per robot 4: 0.998 [0.995, 1.000]</title></rect>
+<line x1="142.8" x2="142.8" y1="120.0" y2="120.0" stroke="#2a78d6" stroke-width="1.5" stroke-linecap="round"></line>
+<circle cx="142.8" cy="120.0" r="3.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>MADQL, tasks per robot 1: 1.000 [1.000, 1.000]</title></circle>
+<line x1="262.8" x2="262.8" y1="120.0" y2="120.0" stroke="#2a78d6" stroke-width="1.5" stroke-linecap="round"></line>
+<circle cx="262.8" cy="120.0" r="3.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>MADQL, tasks per robot 2: 1.000 [1.000, 1.000]</title></circle>
+<line x1="382.8" x2="382.8" y1="152.7" y2="120.0" stroke="#2a78d6" stroke-width="1.5" stroke-linecap="round"></line>
+<circle cx="382.8" cy="132.0" r="3.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>MADQL, tasks per robot 4: 0.989 [0.970, 1.000]</title></circle>
+<line x1="157.2" x2="157.2" y1="120.0" y2="120.0" stroke="#eb6834" stroke-width="1.5" stroke-linecap="round"></line>
+<circle cx="157.2" cy="120.0" r="3.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>MAPPO, tasks per robot 1: 1.000 [1.000, 1.000]</title></circle>
+<line x1="277.2" x2="277.2" y1="130.3" y2="120.0" stroke="#eb6834" stroke-width="1.5" stroke-linecap="round"></line>
+<circle cx="277.2" cy="123.4" r="3.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>MAPPO, tasks per robot 2: 0.997 [0.991, 1.000]</title></circle>
+<line x1="397.2" x2="397.2" y1="125.2" y2="120.0" stroke="#eb6834" stroke-width="1.5" stroke-linecap="round"></line>
+<circle cx="397.2" cy="121.7" r="3.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>MAPPO, tasks per robot 4: 0.998 [0.995, 1.000]</title></circle>
+<line x1="171.6" x2="171.6" y1="120.0" y2="120.0" stroke="#1baf7a" stroke-width="1.5" stroke-linecap="round"></line>
+<circle cx="171.6" cy="120.0" r="3.5" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>IPPO, tasks per robot 1: 1.000 [1.000, 1.000]</title></circle>
+<line x1="291.6" x2="291.6" y1="120.0" y2="120.0" stroke="#1baf7a" stroke-width="1.5" stroke-linecap="round"></line>
+<circle cx="291.6" cy="120.0" r="3.5" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>IPPO, tasks per robot 2: 1.000 [1.000, 1.000]</title></circle>
+<line x1="411.6" x2="411.6" y1="130.3" y2="120.0" stroke="#1baf7a" stroke-width="1.5" stroke-linecap="round"></line>
+<circle cx="411.6" cy="125.2" r="3.5" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>IPPO, tasks per robot 4: 0.995 [0.991, 1.000]</title></circle>
+</g>
+<clipPath id="c2942526281104"><rect x="522" y="112" width="376" height="236"/></clipPath>
+<line x1="530" x2="890" y1="340.0" y2="340.0" stroke="#e6e5e1" stroke-width="1"/>
+<text x="523" y="343.8" text-anchor="end" font-size="10.5" fill="#52514e">0.8</text>
+<line x1="530" x2="890" y1="285.0" y2="285.0" stroke="#e6e5e1" stroke-width="1"/>
+<text x="523" y="288.8" text-anchor="end" font-size="10.5" fill="#52514e">0.85</text>
+<line x1="530" x2="890" y1="230.0" y2="230.0" stroke="#e6e5e1" stroke-width="1"/>
+<text x="523" y="233.8" text-anchor="end" font-size="10.5" fill="#52514e">0.9</text>
+<line x1="530" x2="890" y1="175.0" y2="175.0" stroke="#e6e5e1" stroke-width="1"/>
+<text x="523" y="178.8" text-anchor="end" font-size="10.5" fill="#52514e">0.95</text>
+<line x1="530" x2="890" y1="120.0" y2="120.0" stroke="#e6e5e1" stroke-width="1"/>
+<text x="523" y="123.8" text-anchor="end" font-size="10.5" fill="#52514e">1</text>
+<text x="590.0" y="356.0" text-anchor="middle" font-size="10.5" fill="#0b0b0b">0</text>
+<text x="710.0" y="356.0" text-anchor="middle" font-size="10.5" fill="#0b0b0b">0.15</text>
+<text x="830.0" y="356.0" text-anchor="middle" font-size="10.5" fill="#0b0b0b">0.3</text>
+<line x1="530" x2="890" y1="340" y2="340" stroke="#b9b8b2" stroke-width="1"/>
+<line x1="530" x2="530" y1="120" y2="340" stroke="#b9b8b2" stroke-width="1"/>
+<text x="530" y="108" font-size="12.5" font-weight="600" fill="#0b0b0b">Completion by wall density</text>
+<text x="710.0" y="374.0" text-anchor="middle" font-size="11" fill="#52514e">wall density</text>
+<g clip-path="url(#c2942526281104)">
+<line x1="568.4" x2="568.4" y1="130.3" y2="120.0" stroke="#3d3c39" stroke-width="1.5" stroke-linecap="round"></line>
+<rect x="565.4" y="120.5" width="6.0" height="6.0" rx="1" fill="#3d3c39" stroke="#fcfcfb" stroke-width="1.5"><title>Baseline, wall density 0: 0.997 [0.991, 1.000]</title></rect>
+<line x1="688.4" x2="688.4" y1="130.3" y2="120.0" stroke="#3d3c39" stroke-width="1.5" stroke-linecap="round"></line>
+<rect x="685.4" y="120.5" width="6.0" height="6.0" rx="1" fill="#3d3c39" stroke="#fcfcfb" stroke-width="1.5"><title>Baseline, wall density 0.15: 0.997 [0.991, 1.000]</title></rect>
+<line x1="808.4" x2="808.4" y1="157.8" y2="126.9" stroke="#3d3c39" stroke-width="1.5" stroke-linecap="round"></line>
+<rect x="805.4" y="137.7" width="6.0" height="6.0" rx="1" fill="#3d3c39" stroke="#fcfcfb" stroke-width="1.5"><title>Baseline, wall density 0.3: 0.981 [0.966, 0.994]</title></rect>
+<line x1="582.8" x2="582.8" y1="130.3" y2="120.0" stroke="#2a78d6" stroke-width="1.5" stroke-linecap="round"></line>
+<circle cx="582.8" cy="123.4" r="3.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>MADQL, wall density 0: 0.997 [0.991, 1.000]</title></circle>
+<line x1="702.8" x2="702.8" y1="120.0" y2="120.0" stroke="#2a78d6" stroke-width="1.5" stroke-linecap="round"></line>
+<circle cx="702.8" cy="120.0" r="3.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>MADQL, wall density 0.15: 1.000 [1.000, 1.000]</title></circle>
+<line x1="822.8" x2="822.8" y1="291.9" y2="181.9" stroke="#2a78d6" stroke-width="1.5" stroke-linecap="round"></line>
+<circle cx="822.8" cy="233.4" r="3.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>MADQL, wall density 0.3: 0.897 [0.844, 0.944]</title></circle>
+<line x1="597.2" x2="597.2" y1="130.3" y2="120.0" stroke="#eb6834" stroke-width="1.5" stroke-linecap="round"></line>
+<circle cx="597.2" cy="123.4" r="3.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>MAPPO, wall density 0: 0.997 [0.991, 1.000]</title></circle>
+<line x1="717.2" x2="717.2" y1="130.3" y2="120.0" stroke="#eb6834" stroke-width="1.5" stroke-linecap="round"></line>
+<circle cx="717.2" cy="123.4" r="3.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>MAPPO, wall density 0.15: 0.997 [0.991, 1.000]</title></circle>
+<line x1="837.2" x2="837.2" y1="195.6" y2="137.2" stroke="#eb6834" stroke-width="1.5" stroke-linecap="round"></line>
+<circle cx="837.2" cy="164.7" r="3.5" fill="#eb6834" stroke="#fcfcfb" stroke-width="1.5"><title>MAPPO, wall density 0.3: 0.959 [0.931, 0.984]</title></circle>
+<line x1="611.6" x2="611.6" y1="130.3" y2="120.0" stroke="#1baf7a" stroke-width="1.5" stroke-linecap="round"></line>
+<circle cx="611.6" cy="123.4" r="3.5" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>IPPO, wall density 0: 0.997 [0.991, 1.000]</title></circle>
+<line x1="731.6" x2="731.6" y1="120.0" y2="120.0" stroke="#1baf7a" stroke-width="1.5" stroke-linecap="round"></line>
+<circle cx="731.6" cy="120.0" r="3.5" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>IPPO, wall density 0.15: 1.000 [1.000, 1.000]</title></circle>
+<line x1="851.6" x2="851.6" y1="205.9" y2="130.3" stroke="#1baf7a" stroke-width="1.5" stroke-linecap="round"></line>
+<circle cx="851.6" cy="161.2" r="3.5" fill="#1baf7a" stroke="#fcfcfb" stroke-width="1.5"><title>IPPO, wall density 0.3: 0.963 [0.922, 0.991]</title></circle>
+</g>
+</svg>

@@ -22,6 +22,7 @@ from robocoord.control.base import RandomController, ScriptedController, StayCon
 from robocoord.core.rng import make_streams
 from robocoord.core.types import Action
 from robocoord.scenario import build_scenario, load_scenario
+from robocoord.scenario.loader import DataUnavailableError
 from robocoord.sim.conflicts import physical_violations
 from robocoord.sim.coordinator import AssignmentAPI, ScriptedCoordinator
 from robocoord.sim.engine import Engine
@@ -242,7 +243,10 @@ def test_at_least_three_example_scenarios_ship() -> None:
 
 @pytest.mark.parametrize("path", EXAMPLES, ids=lambda p: p.stem)
 def test_every_example_scenario_loads_and_runs(path: Path) -> None:
-    spec = load_scenario(path)
+    try:
+        spec = load_scenario(path)
+    except DataUnavailableError as exc:  # data_*.toml without the local Kaggle data (Issue #7)
+        pytest.skip(str(exc))  # only genuinely absent data; every other error still fails
     spec.validate()
     if spec.script is not None and not any(spec.script.actions):
         # planning demo (Issue #3): fixture assignments, robots follow the A* reference paths

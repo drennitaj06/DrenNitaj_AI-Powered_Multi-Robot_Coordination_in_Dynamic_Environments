@@ -14,16 +14,22 @@ jobs:
         with:
           python-version: "3.14"
       # mypy needs torch's types once src/robocoord/marl imports torch (Issue #5); CPU wheel only.
-      - name: Install (dev + marl, CPU-only PyTorch)
+      # The viz extra (pygame-ce, Issue #8) lets mypy check the viewer against pygame's types.
+      - name: Install (dev + marl + viz, CPU-only PyTorch)
         run: |
           python -m pip install --upgrade pip
-          pip install -e ".[dev,marl]" --extra-index-url https://download.pytorch.org/whl/cpu
+          pip install -e ".[dev,marl,viz]" --extra-index-url https://download.pytorch.org/whl/cpu
       - name: Ruff lint
         run: ruff check .
       - name: Ruff format
         run: ruff format --check .
-      - name: Mypy
+      - name: Mypy (with the viz extra)
         run: mypy
+      # pygame-ce is optional: the package must also type-check without it.
+      - name: Mypy (without the viz extra)
+        run: |
+          pip uninstall -y pygame-ce
+          mypy
 
   tests:
     name: fast tests (${{ matrix.os }}, Python ${{ matrix.python }})
@@ -42,11 +48,14 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       # The CPU wheel index keeps Linux runners from downloading the CUDA build of PyTorch.
-      - name: Install (dev + marl, CPU-only PyTorch)
+      # The viz extra lets the headless viewer test (X-9) run instead of being skipped.
+      - name: Install (dev + marl + viz, CPU-only PyTorch)
         run: |
           python -m pip install --upgrade pip
-          pip install -e ".[dev,marl]" --extra-index-url https://download.pytorch.org/whl/cpu
+          pip install -e ".[dev,marl,viz]" --extra-index-url https://download.pytorch.org/whl/cpu
       - name: Verify CPU-only PyTorch
         run: python -c "import torch; assert torch.version.cuda is None, torch.version.cuda; print(torch.__version__)"
       - name: Fast test suite
+        env:
+          SDL_VIDEODRIVER: dummy
         run: pytest

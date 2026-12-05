@@ -13,7 +13,9 @@ Commands:
   ``--endpoint on|off`` endpoint recovery (idle-robot parking and retreat from a persistently held
   task goal; default on with an allocator, for every controller; ``off`` restores the earlier
   behaviour). The 2 × 2 × 2 × 2 planner × allocator × controller × shield matrix is selectable
-  here.
+  here. ``--supervisor off|rsd`` (Issue #8; default ``off``): ``rsd`` adds the Issue 6A forward
+  configuration R+S+D (Execution Supervisor R+S with its frozen parameters plus the deadlock
+  resolver) for a learned controller with an allocator; ``--deadlock off`` with it is an error.
 * ``validate`` — load and validate a scenario file.
 * ``experiment`` — run an experiment specification (Issue #3: E1, E2; Issue #4: E3, E5 prelim.).
 """
@@ -111,6 +113,14 @@ def build_parser() -> argparse.ArgumentParser:
         "goal (needs --allocator; default on with an allocator, for every controller)",
     )
     sim.add_argument(
+        "--supervisor",
+        choices=("off", "rsd"),
+        default="off",
+        help="rsd: the recommended forward configuration R+S+D (Issue 6A) = the Execution "
+        "Supervisor R+S with its frozen parameters plus the deadlock resolver; learned "
+        "controllers (madql|ppo) with --allocator only (default off)",
+    )
+    sim.add_argument(
         "--rrt-iterations", type=int, default=None, help="RRT* iteration budget per call"
     )
     sim.add_argument("--max-steps", type=int, default=None, help="override scenario.max_steps")
@@ -138,6 +148,39 @@ def build_parser() -> argparse.ArgumentParser:
     exp.add_argument("--workers", type=int, default=None, help="parallel worker processes")
     exp.add_argument("--limit", type=int, default=None, help="run at most N new runs (smoke)")
 
+    vw = sub.add_parser("view", help="interactive viewer (Issue #8; needs pygame-ce)")
+    vw.add_argument("--scenario", default="level:full",
+                    help="level:static|obstacles|full or a scenario TOML")  # fmt: skip
+    vw.add_argument("--seed", type=int, default=10_020)
+    vw.add_argument("--planner", choices=["astar", "rrtstar"], default="astar")
+    vw.add_argument("--allocator", choices=["auction", "sequential"], default="auction")
+    vw.add_argument("--controller", choices=["baseline", "reference", "madql", "mappo", "ippo"],
+                    default="baseline")  # fmt: skip
+    vw.add_argument("--policy-seed", type=int, choices=[1, 2, 3], default=1)
+    vw.add_argument("--supervisor", choices=["off", "rsd"], default="off")
+    vw.add_argument("--shield", choices=["off", "predictive"], default="off")
+    vw.add_argument("--speed", type=float, default=10.0, help="target steps per second")
+    vw.add_argument("--replay", default=None, help="replay a trace JSONL instead of running live")
+    vw.add_argument("--record", default=None, help="write the live episode's trace to this file")
+    vw.add_argument("--headless-steps", type=int, default=None,
+                    help="no window: run N steps, render once, print the step rate")  # fmt: skip
+    vw.add_argument("--screenshot", default=None, help="with --headless-steps: save a PNG")
+
+    db = sub.add_parser(
+        "dashboard",
+        help="browser dashboard: live simulation, replay and results (standard library only)",
+    )
+    db.add_argument("--port", type=int, default=8765, help="local port on 127.0.0.1")
+    db.add_argument("--no-browser", action="store_true", help="do not open the browser")
+    db.add_argument("--replay", default=None, help="open this trace JSONL in replay mode")
+
+    dat = sub.add_parser(
+        "data",
+        help="Kaggle data (Issue #7): 'gate', 'prepare <dataset>', 'select-mazes', "
+        "'plan-mazes' or 'fidelity nyc-taxi'",
+    )
+    dat.add_argument("rest", nargs=argparse.REMAINDER, help="sub-command and its options")
+
     tr = sub.add_parser(
         "train",
         help="train a MADQL (Issue #5) or PPO (Issue #6, a config with a [ppo] table) policy; "
@@ -164,6 +207,24 @@ def resolve_deadlock(mode: str, controller: str, allocator: str | None) -> bool:
     if mode == "auto":
         return controller == "baseline" and allocator is not None
     return mode == "on"
+
+
+def resolve_supervisor(mode: str, controller: str, allocator: str | None, deadlock: str) -> bool:
+    """``rsd`` (R+S+D, Issue 6A forward configuration) is valid only for a learned controller with
+    an allocator, and it includes the deadlock resolver, so ``--deadlock off`` contradicts it."""
+    if mode == "off":
+        return False
+    if controller not in LEARNED_CONTROLLERS:
+        raise ConfigError(
+            "supervisor", f"--supervisor rsd applies to learned controllers {LEARNED_CONTROLLERS}"
+        )
+    if allocator is None:
+        raise ConfigError("supervisor", "--supervisor rsd needs --allocator")
+    if deadlock == "off":
+        raise ConfigError(
+            "supervisor", "--supervisor rsd includes the deadlock resolver; drop --deadlock off"
+        )
+    return True
 
 
 def resolve_endpoint(mode: str | None, allocator: str | None) -> bool:
@@ -276,6 +337,16 @@ def _require_torch() -> None:
         ) from None
 
 
+def _require_pygame() -> None:
+    """The viewer window (also headless rendering and replay) needs the optional viz extra."""
+    import importlib.util
+
+    if importlib.util.find_spec("pygame") is None:
+        raise ConfigError(
+            "viz", 'pygame-ce is not installed; install the viz extra: pip install -e ".[viz]"'
+        )
+
+
 def _learned_controller(checkpoint: Path | None, name: str = "madql") -> Controller:
     if checkpoint is None:
         raise ConfigError("checkpoint", f"--controller {name} needs --checkpoint FILE.pt")
@@ -337,8 +408,10 @@ def format_planning(p: dict[str, object], adherence: float | None) -> str:
     )
 
 
-def format_extra(extra: dict[str, object]) -> list[str]:
-    """Allocation, deadlock, controller and shield statistics (Issue #4), when present."""
+def format_extra(extra: dict[str, object], controller: str | None = None) -> list[str]:
+    """Allocation, deadlock, controller and shield statistics (Issue #4), when present.
+    ``controller``: the run's controller name, printed when the statistics do not carry one
+    (the learned controllers' statistics have no ``controller`` key)."""
     lines = []
     planning = extra.get("planning")
     if isinstance(planning, dict):
@@ -371,7 +444,8 @@ def format_extra(extra: dict[str, object]) -> list[str]:
             )
     ctrl = extra.get("controller")
     if isinstance(ctrl, dict):
-        lines.append(f"controller ({ctrl['controller']}): decisions {ctrl['decisions']}")
+        name = ctrl.get("controller", controller)
+        lines.append(f"controller ({name}): decisions {ctrl['decisions']}")
     shield = extra.get("shield")
     if isinstance(shield, dict):
         lines.append(
@@ -389,7 +463,8 @@ def cmd_simulate(args: argparse.Namespace) -> int:
         controller_name = args.controller or "follow"
     else:
         controller_name = args.controller or ("scripted" if spec.script is not None else "random")
-    deadlock = resolve_deadlock(args.deadlock, controller_name, args.allocator)
+    rsd = resolve_supervisor(args.supervisor, controller_name, args.allocator, args.deadlock)
+    deadlock = True if rsd else resolve_deadlock(args.deadlock, controller_name, args.allocator)
     endpoint = resolve_endpoint(args.endpoint, args.allocator)
     controller, coordinator = make_controller(
         controller_name,
@@ -407,6 +482,11 @@ def cmd_simulate(args: argparse.Namespace) -> int:
         from robocoord.control.shield import Shield
 
         shield = Shield(args.shield)
+    supervisor = None
+    if rsd:  # the existing Execution Supervisor with its frozen Stage 3a parameters, unchanged
+        from robocoord.control.supervisor import ExecutionSupervisor, frozen_params
+
+        supervisor = ExecutionSupervisor("R+S", frozen_params(args.planner))
     stats = getattr(controller, "episode_stats", None)
     extras: frozenset[str] = frozenset()
     path_limit = 16
@@ -427,6 +507,7 @@ def cmd_simulate(args: argparse.Namespace) -> int:
             stop_when_done=not args.run_to_max,
             max_steps=args.max_steps,
             shield=shield,
+            supervisor=supervisor,
             controller_stats=stats
             if controller_name in ("reference", "baseline", *LEARNED_CONTROLLERS)
             else None,
@@ -465,7 +546,7 @@ def cmd_simulate(args: argparse.Namespace) -> int:
         planning = metrics.extra.get("planning")
         if planning:
             print(format_planning(planning, metrics.plan_adherence))
-        for line in format_extra(metrics.extra):
+        for line in format_extra(metrics.extra, controller_name):
             print(line)
         if isinstance(coordinator, NullCoordinator) and metrics.tasks_released:
             print(
@@ -527,6 +608,41 @@ def main(argv: Sequence[str] | None = None) -> int:
             return run_experiment_cli(args.config, args.out, args.workers, args.limit)
         if args.command == "train":
             return cmd_train(args)
+        if args.command == "view":
+            _require_pygame()
+            from robocoord.viz.app import run as view_run
+            from robocoord.viz.frames import ViewConfig
+
+            cfg = ViewConfig(args.scenario, args.seed, args.planner, args.allocator,
+                             args.controller, args.policy_seed, args.supervisor == "rsd",
+                             args.shield == "predictive")  # fmt: skip
+            try:
+                return view_run(None if args.replay else cfg, args.replay, args.speed,
+                                args.record, args.headless_steps, args.screenshot)  # fmt: skip
+            except (ValueError, OSError, KeyError) as exc:  # incl. ScenarioError, JSON errors
+                # startup failure: reported before any window opens, never a traceback
+                print(f"viewer error: {type(exc).__name__}: {exc}", file=sys.stderr)
+                return 2
+        if args.command == "dashboard":
+            from robocoord.dashboard.server import serve
+
+            if not Path("configs/scenarios").is_dir():
+                print("dashboard error: run it from the repository root (configs/, models/ and "
+                      "results/ are read relative to it)", file=sys.stderr)  # fmt: skip
+                return 2
+            try:
+                return serve(args.port, not args.no_browser, args.replay)
+            except (ValueError, OSError) as exc:  # e.g. an unreadable --replay trace
+                print(f"dashboard error: {type(exc).__name__}: {exc}", file=sys.stderr)
+                return 2
+        if args.command == "data":
+            if args.rest[:1] == ["gate"]:
+                from robocoord.data.gate import main as gate_main
+
+                return gate_main(args.rest[1:])
+            from robocoord.data.prepare import main as prepare_main
+
+            return prepare_main(args.rest)
         return cmd_validate(args)
     except ScenarioError as exc:
         print(f"scenario error: {exc}", file=sys.stderr)

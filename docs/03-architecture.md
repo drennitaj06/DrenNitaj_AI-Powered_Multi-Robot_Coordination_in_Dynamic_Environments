@@ -18,7 +18,7 @@ The system is a **headless simulation core** surrounded by thin front-ends. Coor
 | Tactical | *Which reference route should the robot follow?* | A\*, RRT\* | Event-driven (path monitor) |
 | Operational | *What does the robot actually do this step?* | MADQL, PPO (MAPPO/IPPO), rule-based baseline, reference follower (diagnostic) | Every step |
 
-Below the operational level sit the **execution layers**: action mask, optional safety shield and arbiter (ADR-10). Guarantees are scoped per level:
+Below the operational level sit the **execution layers**: action mask, the optional Execution Supervisor (Issue 6A; learned controllers only, off by default), the optional safety shield and the arbiter (ADR-10). Guarantees are scoped per level:
 - the strategic and tactical levels provide algorithmic guarantees *for their own sub-problems and snapshots*;
 - the execution layers guarantee the physical invariants;
 - **nothing guarantees end-to-end optimality or task completion** (model §5.5, §12).
@@ -26,7 +26,7 @@ Below the operational level sit the **execution layers**: action mask, optional 
 ```mermaid
 flowchart LR
     subgraph FE[Front-ends]
-        CLI[CLI<br/>simulate / train / experiment / data]
+        CLI[CLI<br/>simulate / validate / experiment /<br/>data / train / view]
         VIZ[Pygame viewer<br/>live + replay]
     end
     subgraph CORE[Headless core: robocoord]
@@ -35,9 +35,9 @@ flowchart LR
         COORD[Coordinator<br/>allocation triggers,<br/>path monitor, planning procedure]
         ALLOC[Allocators<br/>auction · sequential]
         PLAN[Planners<br/>A* · RRT*]
-        CTRL[Controllers<br/>MADQL · PPO · baseline · reference<br/>+ optional shield]
+        CTRL[Controllers<br/>MADQL · PPO · baseline · reference<br/>+ optional Execution Supervisor and shield]
         MARL[MARL package<br/>env wrapper, obs, rewards,<br/>trainers, checkpoints]
-        EXP[Experiment runner<br/>suites, records, stats, plots]
+        EXP[Experiment runner<br/>suites, records, stats, analyses]
     end
     DATA[(data/processed<br/>local, git-ignored)]
     OUT[(results/<br/>CSV, traces, checkpoints)]
@@ -63,7 +63,7 @@ flowchart LR
 
 Two dependency rules hold, enforced by the package layout and checked in review:
 1. **Algorithms never import front-ends** (NFR-MAINT-2). The viewer only reads engine state or recorded traces.
-2. **Algorithms do not depend on each other.** Planners do not know about RL; allocators do not know about planners. They depend only on `core` types and receive data through small query objects. The coordinator and the engine compose them.
+2. **Algorithms do not depend on each other.** Planners do not know about RL; allocators do not know about planners. The search and assignment algorithms (A\*, RRT\* and its neighbour indexes, the auction and the sequential auction) depend only on `core` types and their own package, and receive data through small query objects. The coordinator and the engine compose them. *As implemented (clarified in Issue #8 Phase F):* the composition and execution modules import more. `planning/coordinator.py` uses `allocation`, `sim` and `world`; `allocation/policy.py` uses `sim` and `world`; `planning/endpoint.py` uses `world`. The rule-based layers in `control` (baseline, shield, supervisor) share `planning.constraints.sense` and, for the baseline and the supervisor, `allocation.benefits.robot_priorities`, so that $Z_i$, $\hat Z_i$ and $\tilde\pi_i$ each have one definition. No `planning` or `allocation` module imports `control` or `marl`, and no `allocation` module imports `planning`.
 
 ---
 
@@ -79,6 +79,7 @@ sequenceDiagram
     participant A as Allocator
     participant P as Planning procedure (A*/RRT*)
     participant K as Controller
+    participant U as Execution Supervisor (optional)
     participant S as Shield (optional)
     Note over E: step t
     E->>W: 1. apply events due at t (task releases, map events with deferral)
@@ -90,7 +91,8 @@ sequenceDiagram
     P-->>C: PlanResult (path | status, degraded, stats)
     E->>K: 4. observations + masks (incl. suggested action) → act()
     K-->>E: raw joint proposal a^ctrl
-    E->>S: 5. shield (if enabled) → a^arb, interventions
+    E->>U: 5a. supervisor (if enabled; learned controllers only) → a^sup, changes
+    E->>S: 5b. shield (if enabled) on a^sup → a^arb, interventions
     E->>W: 6. detect_conflicts(a^arb) → events; arbitrate → x(t+1); assert no physical collision
     E->>E: 7. detect_conflicts(a^ref) and (a^ctrl) for counterfactual metrics (no state change)
     E->>W: 8. pickups, deliveries, task status, rewards (base + shaping)
@@ -103,6 +105,7 @@ Design notes:
 - In the RL loop the controller is *outside* the engine. `MultiRobotEnv` (§5.6) runs steps 1–3, builds the observations and masks of step 4, returns them, receives the actions, and runs steps 5–10. Interactive and experiment loops call the controller themselves. Both share one engine code path.
 - **Allocation triggers:** task released, task delivered, robot became idle, a plan status became `unreachable`, map event. Several triggers in one step cause a single auction.
 - **Replanning triggers** T1–T8 (model §5.4) are evaluated in step 3b. At most one planner call per robot per step. T7 (deadlock detour) occurs only with the opt-in resolver and T8 (endpoint recovery) only with endpoint recovery enabled; both change monitor goals only.
+- **Execution Supervisor (step 5a; Issue 6A, documented in Issue #8 Phase F).** Optional and off by default; only for learned controllers. It maps the controller's proposal $a^{\text{ctrl}}$ to $a^{\text{sup}}$: per robot the policy's action, `stay`, or the planner's filtered suggestion. The shield then acts on $a^{\text{sup}}$, and the arbiter remains the final authority (model §3.1, G28–G37; `04` §5.7). It reads the deadlock resolver's detour members through the optional `DetourReporting` coordinator protocol. It is not a safety layer and gives no progress or deadlock-freedom guarantee (G37). Step 7's $\mathcal{K}^{\text{ctrl}}$ is still computed from the controller's raw proposal.
 
 ---
 
@@ -112,18 +115,19 @@ Design notes:
 
 | Concern | Choice | Why this fits *this* project |
 |---|---|---|
-| Language | **Python 3.12–3.14** | Binding decision D-1. 3.12+ provides `tomllib`, modern typing and faster CPython. Supported versions are those passing the CI matrix (§3.3). Python 3.14-compatible releases of torch, numpy and pygame-ce were seen on PyPI on 2026-11-17. Installation is verified for NumPy and SciPy (Issues #2–#4) and for torch 2.15.0+cpu on Windows 11 / Python 3.14.3 (`verification-log.md` V-12); pygame-ce is not yet verified (Issue #8). |
+| Language | **Python 3.12–3.14** | Binding decision D-1. 3.12+ provides `tomllib`, modern typing and faster CPython. Supported versions are those passing the CI matrix (§3.3). Python 3.14-compatible releases of torch, numpy and pygame-ce were seen on PyPI on 2026-11-17. Installation is verified for NumPy and SciPy (Issues #2–#4) and for torch 2.15.0+cpu on Windows 11 / Python 3.14.3 (`verification-log.md` V-12); pygame-ce 2.5.8 is installed and exercised on Windows 11 / Python 3.14.3 (`verification-log.md` V-24; Linux and Python 3.12/3.13 only through the CI matrix). |
 | Numerics | **NumPy** | Occupancy grids, distance fields, observation tensors, vectorised geometry, the brute-force neighbour index and the k-d tree build (`argpartition`). Seeded `numpy.random.Generator` streams. |
 | Deep learning | **PyTorch (CPU), optional extra `marl`** | Not a base dependency (§3.4). Small MLPs (~10⁵ parameters). Explicit training loops written by us, so the algorithms are not hidden in a library. CPU is sufficient (NFR-PERF-3). |
-| Scientific utilities | **SciPy** | `linear_sum_assignment` (Hungarian) as an **independent oracle** for the auction. Statistical tests (Wilcoxon) and bootstrap utilities. SciPy's `cKDTree` is **not** used inside RRT\*; see §3.2. |
-| Results handling | **pandas** | Aggregating per-run records in the experiment/analysis layer only. |
-| Plots | **Matplotlib** | Static figures for the report. |
-| Visualisation | **pygame-ce** | Real-time 2-D rendering, keyboard/mouse control, frame stepping, offline. The actively maintained community fork. |
+| Scientific utilities | **SciPy** (in the `dev` extra, not a runtime dependency) | `linear_sum_assignment` (Hungarian) as an **independent oracle** for the auction; the Wilcoxon and Spearman tests of the analyses. Imported lazily by `experiments/{stats,allocation_runs,e7_analysis}.py`. The bootstrap utilities are our own NumPy code (`experiments/stats.py`). SciPy's `cKDTree` is **not** used inside RRT\*; see §3.2. |
+| Results handling | **Python standard library + NumPy** | Per-run records as JSON lines (`json`), tables as CSV (`csv`) and Markdown, aggregation and statistics in NumPy (`experiments/stats.py`). No pandas. |
+| Plots | **Own SVG writer** (`tools/figures/svgplot.py`, standard library only) | Static report figures written by the scripts in `tools/figures/`, with CSV table views and a `SOURCES.md` per figure set. No Matplotlib (`pyproject.toml`). |
+| Visualisation | **pygame-ce, optional extra `viz`** (Issue #8) | Real-time 2-D rendering, keyboard/mouse control, frame stepping, offline. The actively maintained community fork. Not a base dependency (§3.4): only the viewer window needs it. |
+| Browser dashboard | **Standard library only** (`http.server`, `json`, `threading`, `webbrowser`) and dependency-free HTML, CSS and JavaScript (canvas) (Issue #8 follow-up, §5.9) | The primary visualisation. Runs locally and offline in the default browser; no web framework, no build step, no new dependency. PyTorch only for learned controllers, as everywhere else. |
 | Configuration | **TOML via `tomllib`** + frozen `dataclasses` with explicit validation | Human-readable, no extra dependency. Errors name the offending field. |
 | Testing | **pytest**, **Hypothesis**, **pytest-cov** | Property-based tests against independent oracles. |
 | Quality | **ruff** (lint + format), **mypy** | NFR-MAINT-1. |
-| Packaging | `pyproject.toml` (PEP 621), `src/` layout, `venv`, editable install; `requirements-lock.txt` (base) and `requirements-lock-marl.txt` (MARL add-on, §3.4) | Standard and reproducible. |
-| Kaggle access | Kaggle CLI/API (optional extra) or manual browser download | Downloads use the student's own account. Preprocessing is pure Python/pandas. |
+| Packaging | `pyproject.toml` (PEP 621), `src/` layout, `venv`, editable install; `requirements-lock.txt` (base), `requirements-lock-marl.txt` (MARL add-on) and `requirements-lock-viz.txt` (viewer add-on), §3.4 | Standard and reproducible. |
+| Kaggle access | Kaggle CLI in the student's own separate environment (not a project dependency or extra); for the mazes through the download script that `robocoord data plan-mazes` generates; for NYC the student placed the competition's `train.zip` after accepting its rules (`06` §5) | Downloads use the student's own account. Preprocessing is pure Python (standard library + NumPy). |
 
 ### 3.2 Alternatives considered
 
@@ -145,13 +149,19 @@ Design notes:
 
 | Job | Matrix | Steps |
 |---|---|---|
-| `quality` | ubuntu-latest × Python 3.14 | `ruff check .`, `ruff format --check .`, `mypy src/robocoord` |
-| `tests` | ubuntu-latest × Python {3.12, 3.13, 3.14}; windows-latest × Python 3.14 | `pip install -e ".[dev,marl]" --extra-index-url https://download.pytorch.org/whl/cpu`, a check that `torch.version.cuda is None`, `pytest` (fast suite only); see §3.4 |
+| `quality` ("lint, format, types") | ubuntu-latest × Python 3.14 | `pip install -e ".[dev,marl,viz]"` (CPU index), `ruff check .`, `ruff format --check .`, `mypy` with the `viz` extra, then `pip uninstall -y pygame-ce` and `mypy` again (the package must type-check with and without the optional viewer dependency; Issue #8) |
+| `tests` ("fast tests (os, Python version)") | ubuntu-latest × Python {3.12, 3.13, 3.14}; windows-latest × Python 3.14 | `pip install -e ".[dev,marl,viz]" --extra-index-url https://download.pytorch.org/whl/cpu`, a check that `torch.version.cuda is None`, `pytest` (fast suite only, `SDL_VIDEODRIVER=dummy` so the headless viewer test X-9 runs); see §3.4 |
 
-Slow, training and e2e tests run locally before an issue is closed (`05` §A.5), not in CI. CI results are recorded in the verification log by the student's report or a screenshot. Claude cannot see GitHub-hosted runs unless the student shares them.
+Slow, training and e2e tests run locally before an issue is closed (`05` §A.5), not in CI. Local verification (gates, suites, coverage) and CI evidence are recorded separately in the verification log.
+
+**CI history** (`verification-log.md` V-28, task E1; read from the run and job data of the GitHub REST API and from the job logs, which were opened in the student's own signed-in session):
+- runs **#76–#79** on the Phase A–D commits `aa7a049`, `6ab2bd6`, `2c277cc` and `d2b0770`: all 5 jobs of each run succeeded, including both mypy steps, with 0 failed tests;
+- run **#80** on the Phase E commit `4b28466`: all 5 jobs succeeded; fast suite 1 465 passed / 48 skipped on each Linux job and 1 463 / 49 on Windows, 0 failed.
+
+A later commit counts as CI-verified only when a run on that commit is recorded.
 
 **Dependency versions: what CI and the local environment share (Issue #4).**
-- CI installs from `pyproject.toml` (`.[dev]` in the `quality` job, `.[dev,marl]` with the CPU index in the `tests` job); the local environment installs from `requirements-lock.txt`. Test tooling that affects test behaviour is pinned **exactly** in `pyproject.toml`, so both resolve the same version: `hypothesis==6.155.7` and `scipy==1.18.1`.
+- CI installs from `pyproject.toml` (since Issue #8 both jobs install `.[dev,marl,viz]` with the CPU index, see the table above; in Issues #4–#5 they installed `.[dev]` and `.[dev,marl]`); the local environment installs from the lock files. Test tooling that affects test behaviour is pinned **exactly** in `pyproject.toml`, so both resolve the same version: `hypothesis==6.155.7` and `scipy==1.18.1`.
 - **NumPy is deliberately not identical.** The package declares `numpy>=2.0` (a runtime dependency for users), so CI resolves the newest release (2.5.5 at the time of writing). The lock file pins 2.4.6, because Windows Application Control on the development machine blocks NumPy 2.5.5's `random/_philox` extension (Issue #2). This is an OS-policy constraint, not a compatibility one. Both versions satisfy the declared range, and CI therefore also exercises a second NumPy version.
 - **Effect on results:** tests compare runs within one environment, so determinism tests (X-1) are unaffected. Recorded experiments run locally, and every run directory stores its NumPy version in `env.json`. Cross-version bit-identity of `Generator` sampling methods is not assumed: NumPy guarantees stream compatibility for its bit generators, not for every sampling method. Numbers are therefore reproducible with the lock file, not necessarily with another NumPy release.
 
@@ -168,9 +178,12 @@ PyTorch is **not** a base dependency. `pyproject.toml` declares it as the option
 | Base | `pip install -e .` |
 | Development | `pip install -e ".[dev]"` |
 | MARL, CPU-only PyTorch | `pip install -e ".[marl]" --extra-index-url https://download.pytorch.org/whl/cpu` |
-| Development + MARL (what CI runs) | `pip install -e ".[dev,marl]" --extra-index-url https://download.pytorch.org/whl/cpu` |
+| Viewer (Issue #8) | `pip install -e ".[viz]"` |
+| Development + MARL + viewer (what CI runs, Issue #8) | `pip install -e ".[dev,marl,viz]" --extra-index-url https://download.pytorch.org/whl/cpu` |
 | Base lock (exact versions, no PyTorch) | `pip install -r requirements-lock.txt -e .` |
 | MARL lock (exact versions, CPU-only PyTorch) | `pip install -r requirements-lock-marl.txt -e ".[marl]"` |
+| Viewer lock (exact versions; add-on to the base lock) | `pip install -r requirements-lock-viz.txt -e ".[viz]"` |
+| MARL + viewer locks | `pip install -r requirements-lock-marl.txt -r requirements-lock-viz.txt -e ".[marl,viz]"` |
 
 `pip install -e ".[marl]"` **without** the CPU index is not supported (next paragraph).
 
@@ -178,9 +191,11 @@ PyTorch is **not** a base dependency. `pyproject.toml` declares it as the option
 
 **`requirements-lock-marl.txt`.** It is an add-on to `requirements-lock.txt`, not a copy. It starts with the CPU index line and `-r requirements-lock.txt`, then pins `torch==2.15.0+cpu` and torch's eight dependencies (`filelock`, `fsspec`, `Jinja2`, `MarkupSafe`, `mpmath`, `networkx`, `setuptools`, `sympy`). The base lock stays free of PyTorch, and NumPy, SciPy and Hypothesis keep one source of truth. Because the index line applies to the whole pip invocation, `-e ".[marl]"` resolves to the pinned `2.15.0+cpu` and never to a second torch build.
 
-**CI.** The `tests` job installs `.[dev,marl]` with the CPU index and then runs `python -c "import torch; assert torch.version.cuda is None"`, which fails if a CUDA build was installed. The `quality` job keeps `.[dev]` until `src/robocoord/marl` imports torch. It then also needs `marl`, so that mypy resolves the torch types.
+**CI.** The `tests` job installs `.[dev,marl]` with the CPU index and then runs `python -c "import torch; assert torch.version.cuda is None"`, which fails if a CUDA build was installed. The `quality` job keeps `.[dev]` until `src/robocoord/marl` imports torch. It then also needs `marl`, so that mypy resolves the torch types. *Issue #8:* both jobs also install the `viz` extra (§3.3).
 
-**Verification status** (`verification-log.md` V-12). torch 2.15.0+cpu was installed and exercised on Windows 11 / Python 3.14.3 only. Linux and Python 3.12/3.13 were checked by dry-run resolution and wheel metadata, not by installation. The CI workflow with the new steps has not been run yet.
+**The `viz` extra (Issue #8).** `pygame-ce==2.5.8`, needed only by the viewer window (`robocoord.viz.app`, which imports pygame lazily). `robocoord.viz.frames` (live sessions and trace replay as data) and every other module run without it. Without the extra, `robocoord view` reports a configuration error naming the install command (exit code 2). A mypy override scoped to the modules `pygame` and `pygame.*` (`pyproject.toml`) keeps the package type-clean without the extra; with it installed, mypy checks the viewer against pygame-ce's own type hints. `requirements-lock-viz.txt` is an add-on to the base lock, like the MARL lock; pygame-ce has no further dependencies.
+
+**Verification status** (`verification-log.md` V-12, Issue #5). torch 2.15.0+cpu was installed and exercised on Windows 11 / Python 3.14.3 only. Linux and Python 3.12/3.13 were then checked by dry-run resolution and wheel metadata, not by installation. *Since then (V-28):* CI runs #76–#80 installed `.[dev,marl,viz]` with the CPU index on Linux (Python 3.12, 3.13, 3.14) and Windows (Python 3.14), and each passed the CPU-only PyTorch check and the fast suite; a clean clone installed from `requirements-lock-marl.txt` and `requirements-lock-viz.txt` on Windows 11 / Python 3.14.3 (task E2).
 
 ---
 
@@ -260,6 +275,13 @@ Each ADR is written once. Later issues reference it rather than re-deciding.
 
 The engine emits a JSON-Lines trace per step (positions, events, conflict sets, assignments, paths, metrics). The Pygame viewer has a live mode and a replay mode.
 
+*Corrected in Issue #8 (as implemented, `sim/trace.py` and `Engine._header` / `_step_record`).* A trace has three record types, all written without wall-clock timings (byte-identical for the same scenario and seed, X-1):
+- **`header`** (once): format version, scenario name, seed, width, height, map rows, `max_steps`, `num_priorities`, robot starts, obstacles with their motion model, every scheduled task (id, pickup, drop-off, priority, release), the coordinator name and, when configured, the shield mode.
+- **`step`** (one per simulation step): `t`; the controller's actions; robot positions, modes and tasks; obstacle positions; the proposed conflicts reaching the arbiter (`events`) and the blocked robots; released, assigned, picked and delivered tasks; and when they occur: new arrival tasks, unassignments, map events, the planner's suggested actions with the reference conflict set (`suggested`, `reference_events`), supervisor changes with the supervised actions, shield interventions with the arbitrated actions, and the coordinator's fields (`plans`: planner calls as robot, trigger, status, degraded, path length; `alloc`, `deadlock`, `endpoint` events).
+- **`summary`** (once, only when the episode ends): the episode metrics.
+
+**Reference paths and per-step metrics are not stored.** A replay therefore shows no reference paths, and its counters are recomputed from the step records; a trace without a `summary` record (viewer stopped mid-episode) replays as not completed. Every other viewer overlay (deviations as T3 planner calls, shield interventions, supervisor changes, proposed conflicts, map-event cells, assignments, priorities) is rebuilt identically from the trace, which the X-9 tests check frame by frame.
+
 ### ADR-8: Determinism and seeding
 
 - One master seed per run. Named child streams come from `numpy.random.SeedSequence(master).spawn` in a fixed order: `map`, `obstacles`, `tasks`, `planner`, `policy`, `torch`.
@@ -273,6 +295,7 @@ The engine emits a JSON-Lines trace per step (positions, events, conflict sets, 
   - Redistribution of any derived data is considered only after verifying the dataset's licence and terms, and with the student's explicit approval.
 - **Results.** Runs, traces, figures and test reports go to `results/` (git-ignored). Curated summaries are recorded in the documentation.
   - *Exception (post-Issue-6 research phase, 2026-11-20):* the curated overview figures in `results/figures/overview/` (`*.svg`, their `*.csv` table views, `SOURCES.md` and `index.html`, generated by `tools/figures/overview.py`) are tracked by Git through a narrow `.gitignore` exception. Everything else under `results/`, including the records the figures are computed from, stays git-ignored.
+  - *Exception (Issue #8, Phase C, 2026-12-03):* the final E5/E6 deliverables are tracked unchanged in place: `results/final/{e5,e6}/figures/` (`*.svg`, `*.csv`, `SOURCES.md`), `results/final/{e5,e6}/analysis/{analysis.json,tables.md}` (the current v2 analyses), `results/final/{e5,e6}/ANALYSIS_VERSIONS.md` and `results/final/{e5,e6}/records.sha256` (22 files). The records, run logs, smoke runs, audits, superseded `analysis_v*` / `figures_v*` copies, E7, E1-maze, training results and checkpoints stay git-ignored. `.gitattributes` marks these 22 files `-text`, so they are stored byte-exact (they were written with CRLF on Windows) and the SHA-256 values in `SOURCES.md`, `records.sha256` and the verification log hold after any checkout.
 - **Model checkpoints.** Final trained policies may be committed to `models/` if each file is **< 5 MB** and contains **inference-only weights** (actor or Q-network `state_dict`; no optimiser state, replay buffer or critic unless needed for evaluation). Each checkpoint has a JSON sidecar with:
   - algorithm and variant;
   - model, observation and reward specification versions;
@@ -284,9 +307,11 @@ The engine emits a JSON-Lines trace per step (positions, events, conflict sets, 
 
   Training checkpoints with optimiser state stay in `results/`.
 
+  *Committed in Issue #8 (Phase D, 2026-12-04; Issue #6 AC 5 resolved):* `models/` holds byte-for-byte copies of the three **median-validation** policies of protocol Revision 4 §2 (`madql_seed2`, `mappo_seed3`, `ippo_seed3`; `.pt` weights of about 636 KB each plus their unchanged sidecars), a machine-readable `models/manifest.json` (file, size and SHA-256 of each weight file and sidecar, source path, the recorded selection scores of all three seeds and the SHA-256 of the selection records) and `models/README.md`. The weights are inference-only (one network's `state_dict`, no optimiser or critic); `checkpoint.load_inference` verifies each file's SHA-256 against its sidecar and loads with `torch.load(..., weights_only=True)`. `.gitattributes` marks `models/*` as `-text`. The policies were trained on synthetic scenarios only. The viewer and the NFR-PERF-2 benchmark resolve the median seeds to `models/`; every other seed only to the local training results (a missing one is reported, never replaced). `experiments/final_tasks.py`, and with it the E5/E6 task identities, still name the original `results/training/…` paths.
+
 ### ADR-10: Execution layers and safety semantics (new in revision 2)
 
-- **Decision.** Every controller's action passes through three layers:
+- **Decision.** Every controller's action passes through three layers (a fourth, optional layer, the Execution Supervisor, was added in Issue 6A; see the last consequence):
   1. an **always-on action mask** (static feasibility only);
   2. an **optional predictive shield** (`shield = "off" | "predictive"`; off in training and in main experiments, evaluated as an ablation);
   3. the **always-on arbiter**, which cancels conflicting moves (emergency stop).
@@ -300,6 +325,10 @@ The engine emits a JSON-Lines trace per step (positions, events, conflict sets, 
   - *Issue #4:* the shield is implemented (`control.shield`) and applied at engine step 5.
     - The X-10 counterfactual categories are defined in model §9.2.
     - The coordinator-level deadlock resolver (`04` §5.5) sits *above* these layers. It changes only planner goals, so the mask, shield and arbiter semantics are unchanged.
+  - *Issue 6A (implemented; documented in Issue #8 Phase F):* the optional **Execution Supervisor** (`control.supervisor`) is applied at engine step 5a, between the controller's proposal and the shield: policy proposal → supervisor → shield → arbiter → motion.
+    - It is off by default and applies only to learned controllers. Per robot it keeps the policy's action or replaces it by `stay` or the planner's filtered suggestion (model §3.1; `04` §5.7).
+    - It is **not** a safety layer: the arbiter stays the final authority, so G1 is unchanged, and no progress or deadlock freedom is claimed (G28–G37).
+    - The forward configuration R+S+D combines it (mode `R+S`, frozen Stage 3a parameters) with the deadlock resolver.
 
 ---
 
@@ -330,6 +359,7 @@ def load_movingai_map(path) -> OccupancyGrid; def save_movingai_map(grid, path) 
 - `MotionModel.propose(...)`; `ArrivalProcess.releases(t, rng)`.
 - Map events with the deferral rule.
 - `ScenarioSpec`: loaded from TOML, validated, plus synthetic generators.
+- Issue #7: a `[data]` section makes a scenario file take its instance from a data family (Appendix A).
 
 ### 5.3 `sim`: engine, conflicts, metrics, traces (Issue #2)
 
@@ -471,13 +501,18 @@ class Shield: def apply(self, view, proposal) -> tuple[dict[int, Action], list[S
   - `LearnedController` also runs a PPO actor (controller `ppo`). It has an explicit `stochastic` evaluation mode; `greedy` stays the default.
   - `marl.evaluation` adds the controllers `baseline-noresolver` (the matched baseline, D11) and `ppo`, and the allocator, mode and replicate fields.
   - `marl.devcompare` adds the matched comparator, the absolute conflict metrics (D10) and the algorithm-level two-level bootstrap.
+- *Issue 6A (documented in Issue #8 Phase F):* `control.supervisor.ExecutionSupervisor(mode, SupervisorParams)` with `apply(view, proposal, detour) -> (actions, events)` and `stats()` (`04` §5.7; model §3.1).
+  - Modes `off`, `full` (= R+S+O) or `+`-joined subsets of R, S and O; `FROZEN_PARAMS` and `frozen_params(planner)` hold the Stage 3a calibrated values per planner.
+  - The engine takes it as `Engine(..., supervisor=...)` through the `SupervisorLayer` protocol, so `sim` does not import `control`. It installs it only when its mode is not `off`, applies it at step 5a before the shield, and reads the resolver's detour members through the optional `DetourReporting` coordinator protocol.
+  - `StepOutcome` gains `supervised_actions` and `supervisor_events`; a step record of the trace gains a `supervisor` field when the supervisor changed an action; `EpisodeMetrics.extra["supervisor"]` holds its statistics.
+  - It is configured by `marl.evaluation` (`EvalTask.supervisor`; learned controllers only), by `simulate --supervisor rsd` (§5.8) and by the viewer's `--supervisor rsd`.
 
 ### 5.7 `experiments` (Issues #3, #4, #6, #8)
 
 - `ExperimentSpec` (TOML): factors, seed lists, budget caps, metrics.
 - Resumable runner writing one `RunRecord` per run, including event-set summaries.
 - `stats`: bootstrap CIs, paired bootstrap of differences, Wilcoxon, Holm, effect sizes.
-- `plots`.
+- Figures are not part of the package: the scripts in `tools/figures/` write SVG with CSV table views through `tools/figures/svgplot.py`.
 
 *Issue #3 implementation:* `experiments/spec.py` (TOML `ExperimentSpec`, Cartesian factors, labelled `[[planners]]`), `runner.py` (resumable, process pool, per-run cap recorded as `timeout`, exceptions recorded as `error`, `env.json`), `records.py` (append-only `records.jsonl`), `stats.py` (bootstrap CI, paired bootstrap, Holm, rank-biserial, log–log exponent fits; the Wilcoxon p-value arrives with SciPy in Issue #4), `planning_runs.py` (E1/E2 executors) and `analysis.py` (Markdown summaries). CLI: `python -m robocoord experiment --config configs/experiments/<name>.toml`. Plots are deferred to Issue #8.
 
@@ -486,7 +521,10 @@ class Shield: def apply(self, view, proposal) -> tuple[dict[int, Action], list[S
 - `allocation_analysis.py`: their summaries, registered in `analysis.SUMMARIES`.
 - `stats.wilcoxon_p`: SciPy, imported lazily.
 - `perf.py`: the NFR-PERF-1 benchmark, `python -m robocoord.experiments.perf --out results/perf`.
+- `e5_diagnostics.py`: why tasks stay undelivered in the preliminary Issue #4 system comparison.
 - SciPy remains a dev/test dependency; E3a and the statistics need `pip install -e ".[dev]"`.
+
+*Issues #7–#8 implementation:* `e1_maze_analysis.py` (E1-maze), `e7.py` and `e7_analysis.py` (experiment E7), `final_eval.py` (the shared episode runner of experiments E5–E7 on test seeds), `final_tasks.py` (their task lists), `final_analysis.py` (E5 analysis) and `final_analysis_e6.py` (E6 analysis).
 
 ### 5.8 `viz` and `cli` (Issue #8; CLI grows from Issue #2)
 
@@ -500,12 +538,128 @@ class Shield: def apply(self, view, proposal) -> tuple[dict[int, Action], list[S
   - Validation (exit code 2): `--allocator` without `--planner`; `--controller` other than follow, reference or baseline with an allocator; `--deadlock on` without an allocator.
   - Without `--allocator` the Issue #3 fixture path is unchanged and also accepts `reference` and `baseline`.
   - Text output adds allocation, deadlock, controller and shield lines; `--json` includes them under `extra`.
+  *Issue #8:* `simulate --supervisor off|rsd` (default `off`). `rsd` adds the Issue 6A forward configuration R+S+D (the Execution Supervisor `R+S` with its frozen Stage 3a parameters plus the deadlock resolver) and is accepted only for a learned controller (`madql`, `ppo`) with an allocator; `--deadlock off` with it is a configuration error (exit 2). Without the option every run is unchanged. The text summary of a learned-controller run names the controller (previously it ended in `KeyError: 'controller'` after the episode; fixed in Issue #8).
 - `python -m robocoord train --config ... --seed 1`
 - `python -m robocoord experiment --config ...`
-- `python -m robocoord data prepare <dataset>`
+- `python -m robocoord data gate | prepare <mazes|nyc-taxi> | plan-mazes --listing <dir> | select-mazes --plan <file> | fidelity nyc-taxi` (Issue #7; `06` §5)
 - `python -m robocoord view --trace ...` or `view --scenario ...`
 
 The viewer highlights proposed conflicts, shield interventions and deviations from the reference path.
+
+*Issue #8 implementation* (`viz/frames.py`, pygame-free; `viz/app.py`, the window; needs the `viz` extra, §3.4):
+- `python -m robocoord view [--scenario level:static|obstacles|full | <scenario.toml>] [--seed N] [--planner astar|rrtstar] [--allocator auction|sequential] [--controller baseline|reference|madql|mappo|ippo] [--policy-seed 1|2|3] [--supervisor off|rsd] [--shield off|predictive] [--speed STEPS_PER_S] [--record TRACE] | --replay TRACE`, plus `--headless-steps N [--screenshot PNG]` (no window).
+- **Live** sessions build the system exactly as the evaluation does (`marl.evaluation._system`; supervisor `R+S` with the frozen parameters and the resolver for `--supervisor rsd`; optional predictive shield); every frame is read from the engine. **Replay** rebuilds frames from a trace (ADR-7).
+- **Overlays:** reference paths (live only), current goals, assignments (task-marker border in the robot's colour), task priority (marker fill, light → dark, with the level number on larger cells), proposed conflicts, supervisor changes, shield interventions, deviations (robots with a T3 planner call: off the reference path after their own action, model §9.3), map-event cells (blocked or reopened relative to the initial map). A legend in the side panel lists every symbol; H shows the keys.
+- **Controls:** pause, single step (back in replay), speed, restart on the same seed, next seed, planner, allocator, controller, policy seed, R+S+D, shield.
+- **Errors:** a startup failure (unknown or missing scenario, refused test seed, missing checkpoint, R+S+D on a rule-based controller, unreadable or non-trace replay file) is reported before any window opens as `viewer error: …` with exit code 2. After an interactive restart fails, the message is shown and the previous episode stays. Every viewer scenario refuses the E5/E6/E7 test seeds (the data-scenario loader's rule).
+- **Known defect, recording and restart (found 2026-12-05; reported, not fixed):** `Viewer._restart` (`viz/app.py`) builds the new `LiveSession` with the same `--record` path, and `TraceWriter` opens it for writing.
+  - The keys R, N, P, A, C, V, S and 1–3 restart the episode, so each of them starts the file again, and the earlier episode's trace is lost.
+  - Found while driving the real window (`docs/screenshots/SOURCES.md`; `verification-log.md` V-33).
+  - `simulate --trace` and the dashboard are not affected: each of them writes one trace per episode.
+- **Demo set:** `configs/demo/demo_set.toml` (static, dynamic obstacles, full dynamics, priority conflict, map events, occupied goals, maze, NYC); maze and NYC need the local processed data (`06` §5).
+- **`simulate` and `view` build the same system** (verified in Issue #8 Phase D on 160 configurations: 5 scenarios × A\*/RRT\* × auction/sequential × 5 controllers, plus R+S+D). For equivalent settings the trace **header and every step record are identical**, and the episode summaries are identical **except two documented differences**, neither of which changes the simulation of A\* runs:
+  - **D1 (reporting only):** `simulate` passes the controller's statistics to the engine, so its trace summary contains `metrics.extra.controller` (decision counters); the viewer, like the evaluation runner (`marl.evaluation.run_episode`), does not record it. Equivalence is therefore defined as identical header and step records, and summaries identical apart from `metrics.extra.controller`.
+  - **D2 (RRT\* budget default):** without `--rrt-iterations`, `simulate` uses the RRT\* library default of **2 000** iterations per call (`RRTStarConfig.max_iterations`), whereas the viewer and the evaluation runner of E5/E6/E7 use **1 000** (`marl.evaluation.RRT_ITERATIONS`). **`simulate --rrt-iterations 1000` reproduces the evaluation and viewer setting** (all 80 RRT\* configurations identical under the definition above); with the default budget the RRT\* runs differ. The defaults are kept as they are.
+- **NFR-PERF-2 benchmark:** `python -m robocoord.viz.bench --out results/viz_bench/<run>` (`viz/bench.py`): every demo scenario × 37 configurations, one simulation step plus one full render per measured step; results in `05` §B.6.
+
+### 5.9 `dashboard`: the browser dashboard (Issue #8 follow-up, 2026-12-05)
+
+The primary visualisation since 2026-12-05. The Pygame viewer (§5.8) remains available unchanged.
+
+**Launch.** From the repository root:
+
+```
+python -m robocoord dashboard [--port 8765] [--no-browser] [--replay TRACE.jsonl]
+```
+
+The command opens `http://127.0.0.1:8765/` in the default browser. Paths (`configs/`, `models/`, `results/`) are read relative to the repository root, as for `view`; started elsewhere, the command exits with code 2.
+
+**Architecture.**
+
+```
+browser (static/index.html + js/{api,charts,map,app}.js)
+   │  GET /api/state?epoch&since_event&since_series&mapkey   (polling, deltas only)
+   │  POST /api/load | /api/replay | /api/control
+   ▼
+dashboard/server.py   ThreadingHTTPServer on 127.0.0.1 (never another interface)
+   ▼
+dashboard/model.py    Dashboard: one live session or one replay, stepped by a background thread
+   ├── live:   viz.frames.LiveSession (the evaluation's composition, marl.evaluation._system)
+   │           + CaptureWriter: the engine's own TraceWriter records, kept in memory
+   │             (and optionally written to results/dashboard/traces/ in the unchanged format)
+   ├── replay: viz.frames.ReplaySession + the trace's records
+   └── Timeline: step records → event log, per-step series, trails, per-robot counters
+```
+
+- **Nothing is simulated or reconstructed in the browser.** Frames come from `viz/frames.py`. The event log, series and counters come from the step records the engine writes (ADR-7), by one `Timeline` that serves live and replay alike. A recorded episode therefore replays to the same series and log (tested).
+- **No algorithm or engine change.** The only change to existing code is that `LiveSession` also accepts an existing `TraceWriter` (a path or `None` behave as before). The trace format is unchanged.
+- **Polling, not push.** The simulation thread and the page are decoupled. The page asks for what it lacks: events after a sequence number, series rows after an index, and the map only when its key changes. A slow page therefore never slows the engine, and a fast engine never floods the page. An `epoch` counter forces a full resend after a load, restart, step back or seek.
+
+**API** (JSON):
+
+| Method and path | Purpose |
+|---|---|
+| `GET /api/options` | Scenarios (levels, demo set, scenario files) with availability and reasons; planners, allocators and controllers; policy availability per training seed; recorded traces; the configuration rules |
+| `GET /api/state` | The current frame and the deltas |
+| `GET /api/results` | The tracked E5/E6 analyses, unchanged |
+| `GET /api/runs` | This session's finished live runs |
+| `POST /api/load` | Build a live session from t = 0 |
+| `POST /api/replay` | Load a trace |
+| `POST /api/control` | `play`, `pause`, `step`, `back` (replay), `seek` (replay), `reset`, `speed` |
+| `POST /api/runs/export` | Write this session's runs to `results/dashboard/` |
+
+Errors are returned as JSON (`{"ok": false, "error": …}`) and shown on the page.
+
+**Configuration semantics** (identical to the viewer):
+- scenario (levels, demo set, every file in `configs/scenarios/`), seed (held-out test seeds refused), planner, allocator, controller, policy training seed;
+- R+S+D: learned controllers only;
+- predictive shield;
+- optional trace recording.
+
+Applying a configuration rebuilds the episode from t = 0 with the same seed; nothing is switched mid-episode. The deadlock resolver is on for the baseline and with R+S+D, and endpoint recovery is always on (the evaluation's rule).
+
+**What is shown and where it comes from.**
+- **Map:**
+  - static walls; cells blocked or reopened by map events, and this step's events;
+  - pickups and drop-offs (priority and assignment colour);
+  - planned reference paths (dashed; live only, since traces do not store them) and actual movement trails (last 24 steps). Both are **off by default** for a clean map and toggle independently; toggling is purely visual, and the server sends both regardless;
+  - current goals; moving obstacles;
+  - robots: identifier, colour, busy, idle, carrying, waiting;
+  - this step's proposed conflicts, supervisor changes, shield interventions, deadlock-resolver and endpoint-recovery events.
+
+  Zoom, pan, fit, hover details, click to select a robot (dims the others; shows its task, goal, counters and events), and layer toggles.
+- **Statistics:**
+  - Counted from the step records (live and replay): tasks created, released, picked, delivered, open and not yet released; robots idle, to pickup, carrying and waiting (busy and did not move); proposed conflicts by type; planner calls and replans (triggers T2–T8) by trigger; supervisor changes, shield interventions, map events, deadlock and endpoint events.
+  - Live sessions add the engine's own summary: completion, physical collisions, utilisation, mean flow time.
+  - Replays at the end of a complete trace add its summary record.
+  - Live sessions also report the session's compute rate (engine step plus frame building) and the achieved rate while playing.
+  - The record-derived counters equal the engine summary; this is tested.
+- **Not available, and labelled so:** reference paths in replay; wall-clock times in replay; the controller and supervisor of a replayed trace (the trace header does not store them).
+- **Charts:** tasks over time, robot activity, cumulative conflicts by type, planner calls and replans per step, execution-layer interventions, step time (live).
+- **Other tabs:**
+  - *Session runs:* finished live runs with their engine summary, exportable.
+  - *Experiment results:* the tracked E5/E6 analyses (`results/final/e5|e6/analysis/analysis.json`), shown as historical evidence and never mixed with live measurements.
+
+**Overhead** (measured 2026-12-05 on mains power, full level, seed 10 020, baseline, A\*, 200 steps, 3 interleaved rounds):
+
+| Path | ms per step | Relative to the bare engine |
+|---|---|---|
+| Bare engine loop | 1.07 | — |
+| `LiveSession` (the viewer's frame building) | 1.58 | +48 % |
+| Dashboard session | 1.68 | +57 % |
+| Dashboard with a client polling every 120 ms | 1.67 | +56 % |
+
+The frame building that the Pygame viewer already pays (engine summary and reference paths every step) accounts for almost all of the cost. Polling adds no measurable cost.
+
+**Known limitation: trace file names (found 2026-12-05; reported, not fixed).** `Dashboard.load_live` names a recorded trace `results/dashboard/traces/<YYYYMMDD-HHMMSS>_<controller>_<planner>_s<seed>.jsonl`.
+- **Collision:** two recordings started in the same second with the same controller, planner and seed get the same name, and the later one overwrites the earlier one.
+- **What the name omits:** the scenario, allocator, policy seed and execution layers. The header records the scenario and seed; the others are not stored in traces.
+- **Mitigation in the experiment campaign** (`tools/dashboard_campaign/`):
+  - it starts at most one recording per second;
+  - before each run it checks that the reported trace name did not already exist;
+  - after each run it copies the trace at once to a file named after the run's full configuration, and checks the copy's header and summary against the engine's own numbers.
+
+**Tests:** `tests/unit/dashboard/test_model.py` and `tests/integration/test_dashboard_server.py` (a real server on an ephemeral port).
 
 ---
 
@@ -603,33 +757,52 @@ Directories are created **in the issue that first needs them**, never empty in a
 ├── pyproject.toml                # Issue #2
 ├── requirements-lock.txt         # Issue #2
 ├── requirements-lock-marl.txt    # Issue #5 (MARL add-on to the base lock, §3.4)
+├── requirements-lock-viz.txt     # Issue #8 (viewer add-on to the base lock, §3.4)
 ├── .gitignore
+├── .gitattributes                # Issue #8: byte-exact (-text) rules for tracked results and models/
 ├── .github/workflows/tests.yml   # Issue #2 (CI, §3.3)
-├── docs/                         # README.md (index), 01–07, verification-log.md
+├── docs/                         # README.md (index), 01–07, verification-log.md, research/ (notes, protocols),
+│                                 # screenshots/ (viewer and dashboard captures, SOURCES.md)
 ├── configs/  scenarios/ (#2+) · experiments/ (#3+) · training/ (#5+: madql.toml, madql_smoke.toml;
 │             #6: mappo.toml, ippo.toml, ppo_smoke.toml, mappo_{zeta0,beta0,crr05,crr2}.toml)
+│             data/ (#7: fidelity.toml, frozen constants) · demo/ (#8: demo_set.toml)
 ├── src/robocoord/
-│   ├── __init__.py, __main__.py, cli.py
-│   ├── core/          types.py, grid.py, distance.py, mapio.py, rng.py                 (#2)
+│   ├── __init__.py, __main__.py, cli.py, py.typed
+│   ├── core/          types.py, errors.py, grid.py, distance.py, mapio.py, rng.py       (#2)
 │   ├── world/         entities.py, motion.py, arrivals.py, events.py                    (#2)
-│   ├── scenario/      spec.py, loader.py, generators.py                                 (#2; samplers #7)
-│   ├── sim/           engine.py, conflicts.py, coordinator.py, metrics.py,
+│   ├── scenario/      spec.py, loader.py, generators.py                                 (#2; `[data]` section #7)
+│   ├── sim/           engine.py, conflicts.py, coordinator.py, metrics.py, view.py,
 │   │                  trace.py, text_render.py                                           (#2–#4)
 │   ├── planning/      base.py, constraints.py, procedure.py, astar.py, rrtstar.py,
-│   │                  geometry.py, kdtree.py, neighbors.py, monitor.py                   (#3)
-│   ├── allocation/    base.py, benefits.py, auction.py, sequential.py                   (#4)
+│   │                  geometry.py, kdtree.py, neighbors.py, monitor.py, coordinator.py   (#3)
+│   │                  deadlock.py, endpoint.py                                          (#4)
+│   ├── allocation/    base.py, benefits.py, auction.py, sequential.py, policy.py        (#4)
 │   ├── control/       base.py, reference.py, baseline.py, shield.py                     (#4)
+│   │                  supervisor.py                                                     (Issue 6A)
 │   ├── marl/          config.py, observation.py, reward.py, global_state.py, env.py,
 │   │                  vector_env.py, replay.py, scenarios.py, evaluation.py, devcompare.py,
 │   │                  networks.py, madql.py, trainer.py, checkpoint.py, policy.py         (#5)
 │   │                  rollout.py, ppo.py, ppo_trainer.py, pilot.py, study.py             (#6)
-│   ├── data/          olist.py, nyc_taxi.py, mazes.py, trajectories.py, mapping.py      (#7)
-│   ├── experiments/   spec.py, runner.py, records.py, stats.py, plots.py                (#3+)
-│   └── viz/           app.py, drawing.py, hud.py                                        (#8)
-├── tests/  conftest.py · unit/ (mirrors src) · integration/ · e2e/ · fixtures/data/ (#7, synthetic)
+│   ├── data/          gate.py, manifest.py, mazes.py, prepare.py, geo.py, arrivals.py,
+│   │                  nyc.py, fidelity.py                                               (#7)
+│   ├── experiments/   spec.py, runner.py, records.py, stats.py, planning_runs.py,
+│   │                  analysis.py                                                       (#3)
+│   │                  allocation_runs.py, allocation_analysis.py, perf.py,
+│   │                  e5_diagnostics.py                                                 (#4)
+│   │                  e1_maze_analysis.py, e7.py, e7_analysis.py (#7); final_eval.py, final_tasks.py (#7, #8)
+│   │                  final_analysis.py, final_analysis_e6.py                           (#8)
+│   ├── viz/           frames.py, app.py, bench.py                                       (#8)
+│   └── dashboard/     model.py, server.py, static/ (index.html, css/, js/)              (#8 follow-up)
+├── tools/  figures/ (SVG figure scripts, svgplot.py) · selection/ · diagnostics/ ·
+│           phase1/–phase4/, phase6/ (Issue 6A tooling) · complexity/ (AC-8 scaling harness, #8) ·
+│           dashboard_campaign/ (browser-dashboard experiment campaign, #8 follow-up) · ruff.toml
+├── tests/  conftest.py, strategies.py · unit/ (mirrors src) · integration/ · e2e/ · tools/ (tests of tools/) ·
+│           fixtures/data/ (#7, synthetic)
 ├── data/   manifests/ (#7, committed) · raw/ and processed/ (git-ignored)
 ├── models/                       # #6/#8: committed inference-only checkpoints < 5 MB + JSON sidecars
-└── results/                      # git-ignored: runs, traces, training checkpoints, figures, test reports
+└── results/                      # git-ignored (runs, traces, training checkpoints, test reports), except the
+                                  # tracked deliverables: figures/overview/ and, under final/{e5,e6}/, the
+                                  # analyses, figures, ANALYSIS_VERSIONS.md and records.sha256 (ADR-9)
 ```
 
 Package name: **`robocoord`**.
@@ -650,15 +823,17 @@ Package name: **`robocoord`**.
 
 ## Appendix A — Scenario file format (implemented in Issue #2)
 
-Scenarios are TOML files loaded by `robocoord.scenario.load_scenario` and validated before use; every validation error names the offending field (e.g. `tasks[2].pickup: cell (3, 4) is a static obstacle`). Coordinates are `[x, y]` with `y` growing **upwards**; in `map.rows` the **first string is the top row**. Examples in `configs/scenarios/` (all are loaded, validated and run by the test suite):
+Scenarios are TOML files loaded by `robocoord.scenario.load_scenario` and validated before use; every validation error names the offending field (e.g. `tasks[2].pickup: cell (3, 4) is a static obstacle`). Coordinates are `[x, y]` with `y` growing **upwards**; in `map.rows` the **first string is the top row**. Examples in `configs/scenarios/` (all are loaded, validated and run by the test suite; the two `data_*.toml` files are skipped when the git-ignored processed data is absent):
 
 | File | Shows | Run with |
 |---|---|---|
 | `demo_delivery.toml` | 3 scripted robots, 4 tasks, a patrolling and a bouncing obstacle, a map event; all tasks delivered | default (`scripted`) |
 | `corridor_queue.toml` | the safety layer: vertex conflicts, cascade "blocked moves", a map event deferred until the convoy has passed (hand-computed metrics in `tests/integration/test_review_findings.py`) | default (`scripted`) |
-| `random_warehouse.toml` | generated warehouse, random placement, Bernoulli arrivals; no allocator yet, so 0 deliveries is expected | `--controller random` |
+| `random_warehouse.toml` | generated warehouse, random placement, Bernoulli arrivals. Without `--allocator` the tasks stay unassigned, so 0 deliveries is expected with `--controller random`; with `--planner astar\|rrtstar --allocator auction\|sequential` the tasks are allocated (Issue #4) | `--controller random`, or `--planner astar --allocator auction` |
 | `rooms_dynamic.toml` | generated rooms map, random placement, Poisson arrivals, map events | `--controller random` |
 | `planning_detour.toml` | Issue #3: robots follow A\* or RRT\* reference paths; a corridor closure (T2 detour), a crossing obstacle (T2), a temporarily blocked drop-off (`unreachable`, hold, T5 retries) | `--planner astar` or `--planner rrtstar` |
+| `data_maze.toml` | Issue #7: the E7 maze family. One of 10 imperfect Kaggle mazes (43 × 43) with the synthetic `full` dynamics. Needs the local processed mazes | `--allocator auction --planner astar` |
+| `data_nyc.toml` | Issue #7: the E7 NYC family. NYC taxi task locations and times on a synthetic 32 × 32 map. Needs the local processed NYC data | `--allocator auction --planner astar` |
 
 
 | Section | Keys | Notes |
@@ -672,5 +847,6 @@ Scenarios are TOML files loaded by `robocoord.scenario.load_scenario` and valida
 | `[arrivals]` | `kind` ∈ {`none`, `bernoulli`, `poisson`}, `rate`, `priorities` (P probabilities), `until` | Tasks generated during the episode (from the `tasks` stream) |
 | `[[map_events]]` | `time`, `cell`, `action` ∈ {`block`, `unblock`} | A block on an occupied cell is deferred until it is vacated |
 | `[script]` | `actions` (one string of S/U/D/L/R per robot; spaces ignored), `assignments` (task-index list per robot) | Used only by the scripted demo controller/coordinator; a cancelled feasible move is retried on the next step |
+| `[data]` | `family` ∈ {`maze`, `nyc-taxi`}, `root` (the repository root, relative to the TOML file) | Issue #7. For the effective seed, the instance is the E7 family's own (`MazeFamily.sample` / `NycTaskSource.sample`); only `name` and `description` come from the file. Exclusive with `[map]`, `[[robots]]`, `[[obstacles]]`, `[[tasks]]`, `[arrivals]`, `[[map_events]]`, `[placement]`, `[script]`, `scenario.max_steps` and `scenario.num_priorities`. The effective seed (`scenario.seed` or `simulate --seed`) must not lie in a held-out test block (E5, E6, E7). Missing git-ignored processed data raises `DataUnavailableError`; a wrong `root` or an integrity failure is an ordinary validation error |
 
 **Time convention (implemented).** Step `t` maps state `t` to state `t+1`. Events with time `t` and tasks with release `t` take effect at the start of step `t`. Pickups and deliveries are registered at `t+1`, when the robot stands on the goal cell after the step's move. Task completion time `C_j` is that `t+1`. **Termination:** all tasks delivered and no arrivals can still occur; a scenario that never contains a task is a pure-motion sandbox and runs to `max_steps`. The trace `t` of a step record is the time *after* the step.
