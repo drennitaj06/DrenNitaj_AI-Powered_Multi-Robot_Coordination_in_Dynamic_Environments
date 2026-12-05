@@ -488,3 +488,52 @@ def test_stage3a_frozen_parameters_are_pinned() -> None:
     assert design.stall_window == 12 and design.osc_window == 8  # design values unchanged
     with pytest.raises(ConfigError):
         frozen_params("dijkstra")
+
+
+# --------------------------------------------------------------------------- G36: not in training
+
+
+def test_g36_supervisor_is_not_wired_into_training() -> None:
+    """G36 (model §12), structural part: the supervisor is installed only by the evaluation, CLI
+    and viewer entry points; no training module imports it; the training environment builds its
+    engine without one; and the supervisor module depends on no learning code (policy, networks,
+    reward, torch). A new importer must be reviewed against G36 and added here explicitly."""
+    import ast
+    from pathlib import Path
+
+    import robocoord
+
+    root = Path(robocoord.__file__).parent
+    target = "robocoord.control.supervisor"
+    importers: set[str] = set()
+    for py in sorted(root.rglob("*.py")):
+        rel = py.relative_to(root).as_posix()
+        if rel == "control/supervisor.py":
+            continue
+        for node in ast.walk(ast.parse(py.read_text(encoding="utf-8"))):
+            if isinstance(node, ast.Import):
+                hit = any(a.name == target for a in node.names)
+            elif isinstance(node, ast.ImportFrom):
+                names = {a.name for a in node.names}
+                hit = node.module == target or (
+                    node.module == "robocoord.control" and "supervisor" in names
+                )
+            else:
+                hit = False
+            if hit:
+                importers.add(rel)
+    assert importers == {"cli.py", "marl/evaluation.py", "viz/frames.py"}
+
+    env = ast.parse((root / "marl" / "env.py").read_text(encoding="utf-8"))
+    engine_calls = [
+        n for n in ast.walk(env)
+        if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == "Engine"
+    ]  # fmt: skip
+    assert engine_calls, "the training environment no longer builds an Engine; revisit G36"
+    assert all(kw.arg != "supervisor" for call in engine_calls for kw in call.keywords)
+
+    sup = ast.parse((root / "control" / "supervisor.py").read_text(encoding="utf-8"))
+    modules = {a.name for n in ast.walk(sup) if isinstance(n, ast.Import) for a in n.names} | {
+        n.module or "" for n in ast.walk(sup) if isinstance(n, ast.ImportFrom)
+    }
+    assert not any(m.startswith(("robocoord.marl", "torch")) for m in modules), modules

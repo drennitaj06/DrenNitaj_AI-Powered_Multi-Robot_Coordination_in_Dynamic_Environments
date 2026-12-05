@@ -8,10 +8,12 @@ completion on the evaluation distribution."""
 
 from __future__ import annotations
 
+import copy
 import io
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from typing import Any
 
+import numpy as np
 import pytest
 
 from robocoord.allocation.auction import AuctionAllocator
@@ -371,3 +373,104 @@ def test_detour_members_accessor() -> None:
     no_resolver = AllocationCoordinator(make_planner("astar"), AuctionAllocator())
     assert no_resolver.detour_members() == frozenset()
     assert add((0, 0), Action.UP.delta) == (0, 1)
+
+
+# --------------------------------------------------------------------------- G36: isolation
+
+
+def view_key(view: WorldView) -> tuple[Any, ...]:
+    """The view's content (its map is a read-only facade, checked through the engine's grid)."""
+    return (
+        view.t,
+        view.robots,
+        view.obstacles,
+        view.tasks,
+        view.masks,
+        view.suggested,
+        view.reference_paths,
+        view.goal_distance,
+    )
+
+
+class IsolationSpy:
+    """Wraps the real supervisor (G36, Issue #8). Around every ``apply`` call it snapshots
+    the engine state the supervisor must not write: task states, robots (position, mode, task),
+    their task goals, the map and the obstacles, together with the policy's proposal and the view.
+    It then checks that the call left all of them equal."""
+
+    def __init__(self, inner: ExecutionSupervisor) -> None:
+        self.inner = inner
+        self.mode = inner.mode
+        self.engine: Engine | None = None
+        self.calls = 0
+        self.changed = 0
+
+    @property
+    def enabled(self) -> bool:
+        return self.inner.enabled
+
+    def reset(self) -> None:
+        self.inner.reset()
+
+    def stats(self) -> dict[str, Any]:
+        return self.inner.stats()
+
+    def _snapshot(self) -> tuple[Any, ...]:
+        eng = self.engine
+        assert eng is not None
+        return (
+            copy.deepcopy(eng.book.tasks),
+            copy.deepcopy(eng.robots),
+            tuple(r.goal(eng.book.tasks) for r in eng.robots),
+            eng.grid.version,
+            eng.grid.blocked.copy(),
+            tuple((o.position, o.previous) for o in eng.obstacles),
+        )
+
+    def apply(
+        self, view: WorldView, proposal: Sequence[Action], detour: frozenset[int] = frozenset()
+    ) -> tuple[list[Action], list[Any]]:
+        before = self._snapshot()
+        proposal_before = tuple(proposal)
+        view_before = view_key(view)
+        out, events = self.inner.apply(view, proposal, detour)
+        after = self._snapshot()
+        self.calls += 1
+        self.changed += bool(events)
+        assert after[0] == before[0], "task states changed by the supervisor"
+        assert after[1] == before[1], "robots (position, mode, task) changed by the supervisor"
+        assert after[2] == before[2], "task goals changed by the supervisor"
+        assert after[3] == before[3] and np.array_equal(after[4], before[4]), "map changed"
+        assert after[5] == before[5], "obstacles changed by the supervisor"
+        assert tuple(proposal) == proposal_before, "the policy's proposal was modified in place"
+        assert view_key(view) == view_before, "the view was modified"
+        return out, events
+
+
+@pytest.mark.parametrize(
+    ("scenario", "controller", "mode", "deadlock"),
+    [
+        (corridor, lambda: frozen, "full", False),  # S recoveries
+        (corridor, lambda: oscillator, "full", False),  # O recoveries
+        (crossing, lambda: followers(2), "full", False),  # R contests
+        (crossing, lambda: followers(2), "R+S", True),  # R+S with the resolver (R+S+D)
+    ],
+)
+def test_g36_supervisor_writes_no_task_robot_goal_map_or_policy_state(
+    scenario: Callable[[], Any], controller: Any, mode: str, deadlock: bool
+) -> None:
+    """G36 (model §12): an ``apply`` call changes only the actions it returns. Task states, task
+    goals, robots, map, obstacles, the policy's proposal and the view are equal before and after
+    every call, in runs in which the supervisor does change actions."""
+    ctrl = controller()
+    coord = AllocationCoordinator(
+        make_planner("astar"),
+        AuctionAllocator(),
+        deadlock=DetourParams() if deadlock else None,
+        endpoint=EndpointParams(),
+    )
+    spy = IsolationSpy(ExecutionSupervisor(mode))
+    eng = Engine(scenario(), coord, view_extras=VIEW_EXTRAS, supervisor=spy)
+    spy.engine = eng
+    eng.run(ctrl)
+    assert spy.calls > 0 and spy.changed > 0  # the supervisor acted in this run
