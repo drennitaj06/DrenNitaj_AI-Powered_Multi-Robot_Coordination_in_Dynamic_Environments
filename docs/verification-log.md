@@ -1621,3 +1621,47 @@ Central, chronological record of **executed** verification: automated test runs,
     - criteria 2–4 are verified;
     - overall, partially complete.
   - **Remaining:** criterion 1, and Phase G (the merge to `main`).
+
+### V-35 — Issue #8 (GitHub issue #22): closing record (2026-12-05)
+- **Status:** the closing record, made on the student's instructions of 2026-12-05.
+  - **Not done:** no test run, benchmark, experiment, code change or acceptance-criteria change, and no Git operation.
+  - **Unchanged:** V-0 to V-34.
+- **Numbering:** the plan's Issue #8 is **GitHub issue #22**, created on 2026-12-05 after the work had been done. GitHub issue #8 is the plan's Issue #4 (V-9).
+- **Integration** (reported by the student; the GitHub results were not checked by Claude):
+  - **Pull request #21** (`feature/dashboard-campaign` → `develop`; the campaign and the V-33/V-34 documentation): CI passed, and the pull request was merged.
+  - **CI on `develop` after the merge:** workflow `tests`, run #92 (run ID `47569338628`), commit `be68160`, completed successfully. The per-job test counts were not recorded.
+  - **Earlier:** pull request #20 (`feature/visualisation-evaluation` → `develop`), CI 5/5 jobs passed (V-33).
+- **Branch state** (read by Claude from the local `.git` files, without Git commands; the local clone had last fetched before the pull request #21 merge):
+  - `feature/dashboard-campaign` was at `125724c`, and the working tree matched it: 134 tracked files under `docs/`, `tools/dashboard_campaign/`, `tests/tools/`, `README.md` and `.gitattributes` compared, 0 differences.
+  - `main` was at `5fdb0a7` (pull request #17, the checkpoint after Issue 6). Its tree equals that of `develop`'s commit `9730a2f`, so `main` holds no content that `develop` lacks, and the final merge is expected to be clean.
+- **Manual check of the Pygame window: waived.**
+  - *Decision:* on 2026-12-05 the student waived the manual inspection of the interactive Pygame viewer window.
+  - *Evidence kept:* the automated drive of the real window (V-33; `docs/screenshots/viewer/`, `docs/screenshots/SOURCES.md`).
+  - *Not claimed:* that drive is automated evidence. No manual check by the student is claimed.
+- **Test suites: not rerun, by decision.**
+  - *Unchanged source:* the `src/robocoord` tree digest (`3ef52f69…`) was the same in all six campaign batches (V-34) and again when checked on 2026-12-05 after the campaign.
+  - *Earlier results:* the long suite passed in V-32.
+  - *CI:* the fast suite ran in CI on pull requests #20 and #21 and in run #92 (as reported).
+- **Final statuses:**
+  - **Project acceptance criteria:** 13 verified, 0 partially verified, 0 not verified (unchanged).
+  - **Issue #8 criteria:**
+    1. **Partially verified.** NFR-PERF-2 was met in 296/296 runs on battery power and in 294/296 on mains power (Gate 2 decision (c): no rerun, no optimisation). The manual window check was waived; the automated real-window evidence is in V-33.
+    2. **Verified.**
+    3. **Verified.**
+    4. **Verified.**
+  - **Issue #8:** closed by the student's decision on this basis, with criterion 1 partially verified.
+- **Closure:**
+  - Issue #8 closes with the final pull request `develop` → `main` (Phase G), whose body carries `Closes #22`.
+  - That merge comes after this entry and is not recorded here; the repository history records it.
+- **Documented, not fixed** (README *Limitations*; `docs/07`):
+  - NFR-PERF-2 on mains power;
+  - the manual window check, waived;
+  - the viewer's `--record` restart defect;
+  - the dashboard's trace-name collision and robots-table clipping;
+  - E5/E6 run provenance not recorded;
+  - gaps in the X-1 determinism tests;
+  - MADQL's negative result without R+S+D;
+  - RRT\* not used in training;
+  - six of the nine policies and the Kaggle data available locally only;
+  - no licence file.
+- **Changes in this entry:** documentation only (`README.md`, `docs/01-requirements.md`, `docs/07-development-plan.md`, this log). No code, tests, configuration or evidence changed.
