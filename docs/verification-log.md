@@ -1494,3 +1494,130 @@ Central, chronological record of **executed** verification: automated test runs,
   1. Criterion 1: NFR-PERF-2 on mains power (open by the student's Gate 2 decision (c)) and the manual check of the Pygame viewer window.
   2. CI on the final commit, recorded.
   3. Phase G: the merge to `main` (separate from the criteria).
+
+### V-33 — Issue #8: CI on the `develop` merge (as reported), visualisation evidence and documentation corrections (2026-12-05)
+- **Status:** record of the student's instructions of 2026-12-05 after V-32.
+  - **Done:** the real-window evidence capture, the execution and visualisation documentation audit (read-only), and the documentation corrections it recommended and the student approved.
+  - **Not done:** no Git or GitHub operation, test run, benchmark rerun, experiment, training, or change to code, algorithms or acceptance criteria.
+  - **Unchanged:** V-0 to V-32.
+- **CI (as reported by the student; not checked here):**
+  - The student merged `feature/visualisation-evaluation` into `develop` (pull request #20; merge commit `b170029`, as listed in the repository history at the start of this session) and reports that **all 5 CI jobs passed**.
+  - **Not recorded:** the CI run number, the per-job test counts and the job logs.
+  - **Scope:** CI runs the fast suite only. Changes made after that merge (this entry, `docs/screenshots/`, the dashboard campaign) are not covered by it.
+- **Visualisation evidence** (`docs/screenshots/`, 23 viewer and 12 dashboard PNG files, provenance in `docs/screenshots/SOURCES.md`; unchanged code; seed 10 020):
+  - **Pygame viewer:** the real window (`python -m robocoord view …`, not headless) was driven by a scratch automation script.
+    - *Method:* key messages were posted to the window, and its client area was captured with `PrintWindow`.
+    - *Behaved as expected:*
+      - play, pause (paused captures are pixel-identical) and a single step (84 → 85);
+      - L hides the paths;
+      - R restarts on the same seed, pixel-identical to the first frame;
+      - a full episode on the full-dynamics level: 29 / 29 delivered at step 201, 0 physical collisions and 100 planner calls, identical to the dashboard and backend runs of that seed;
+      - the map-events detour;
+      - MAPPO (policy seed 3) with R+S+D and the shield;
+      - the shield demo: an intervention marked at step 6, with 3 interventions;
+      - the maze demo;
+      - replay forwards and backwards (frames 1 → 10 → 6 → 81 / 81).
+  - **Browser dashboard:** the page was operated with its own controls in a headless Microsoft Edge through the DevTools protocol. All 12 captures were as expected, with no console errors.
+  - **What this is not:** automated evidence, not a manual check. The student's manual checks remain those of V-32 (dashboard Paths and Trails only); the Pygame window has still not been manually validated (Issue #8 criterion 1).
+- **Defects and limitations found (reported, not fixed):**
+  1. **Viewer, `--record` with a restart** (medium).
+     - *Cause:* `Viewer._restart` (`viz/app.py`) reopens the `--record` path for writing.
+     - *Effect:* every restart key (R, N, P, A, C, V, S, 1–3) overwrites the earlier episode's trace.
+     - *Observed:* `results/evidence/2026-12-05/viewer_full_baseline_s10020.jsonl` holds only a header.
+  2. **Dashboard, trace file names** (low in interactive use).
+     - *Collision:* recordings started in the same second with the same controller, planner and seed get the same file name, and the later one overwrites the earlier one.
+     - *Missing from the name:* the scenario, allocator, policy seed and layers.
+  3. **Dashboard, robots table** (cosmetic). On screens wider than 1 400 px the statistics column is 410 px wide and the last table columns are clipped. The table scrolls sideways.
+- **Documentation corrections:**
+  - `README.md`:
+    - the status line and the CI results now state the `develop` merge and the reported CI outcome;
+    - a new section, *Reproducing the evaluation* (records → analyses → figures, re-running E5/E6/E7, benchmarks);
+    - defect 1 under Usage → Viewer, and limitation 2 under the dashboard;
+    - the viewer limitation names the automated real-window evidence;
+    - the repository layout adds `dashboard`, `complexity/`, `research/` and `screenshots/`;
+    - the documentation table now reads V-0 to V-33 and adds `docs/research/` and `docs/screenshots/SOURCES.md`.
+  - `docs/README.md`: rows for `research/` and `screenshots/`.
+  - `docs/01` §9.1 (preamble, AC-10 note) and `docs/07` (Issue #8 criterion 4, AC-10 row, overall, open items, limitations): the reported CI outcome on the `develop` merge, defects 1 and 2, and the automated window evidence.
+  - `docs/03`:
+    - §5.8 describes defect 1;
+    - §5.9 describes limitation 2 and the campaign's mitigation;
+    - §10 lists `tools/dashboard_campaign/` and `docs/screenshots/`.
+  - `docs/screenshots/SOURCES.md`:
+    - the dashboard image sizes are corrected (1680 × 1050, full pages 1680 × 1531, `dashboard_04` 912 × 900; the heading said "1680 px wide");
+    - the robots-table finding notes that the table scrolls;
+    - limitation 2 is added.
+- **Tests and gates:** none run.
+  - *What changed:* documentation (Markdown) and screenshot assets: 35 PNG files in `docs/screenshots/viewer/` and `docs/screenshots/dashboard/`, captured from the unchanged code, plus `docs/screenshots/SOURCES.md`.
+  - *What did not change:* no source code, test or configuration file.
+  - *Correction:* the student asked for this wording on 2026-12-05. It was first recorded as "only Markdown files changed", which omitted the screenshots.
+- **Statuses (unchanged):**
+  - **Project acceptance criteria:** 13 verified, 0 partially verified, 0 not verified.
+  - **Issue #8 criteria:**
+    1. **Partially verified.** NFR-PERF-2 on mains power (294/296; the student's Gate 2 decision (c), no rerun). The Pygame window's manual check is still outstanding, and the automated drive does not replace it.
+    2. **Verified.**
+    3. **Verified.**
+    4. **Verified.**
+  - **Overall:** Issue #8 is **partially complete**.
+- **Remaining:**
+  1. Criterion 1 (as above).
+  2. The CI run number, if it is to be recorded.
+  3. Phase G: the merge to `main`.
+
+### V-34 — Issue #8 follow-up: browser-dashboard experiment campaign (2026-12-05)
+- **Status:** record of the campaign the student approved on 2026-12-05 (after V-33):
+  - committed policies only;
+  - sample checks for the redundant combinations;
+  - seed 10 020;
+  - every screenshot local, 45 curated ones tracked;
+  - the driver under `tools/`;
+  - the documentation first (V-33).
+- **Scope:**
+  - *Not done:* no change to algorithms, parameters, acceptance criteria, earlier results or the NFR-PERF-2 decision; no external benchmark; no use of the Pygame viewer.
+  - *Git:* no Git operation except one read-only `git --version`, run inadvertently and reported to the student.
+  - *Unchanged:* V-0 to V-32. V-33's tests-and-gates line was corrected at the student's request, because it omitted the screenshot assets.
+- **Tools (new):** `tools/dashboard_campaign/{campaign.py, cdp.py, analyse.py}`; `tests/tools/test_dashboard_campaign.py` (3 tests of the plan builder).
+- **Driver fix after the campaign (cleanup only):**
+  - *Defect:* `cdp.Browser.close` ended only the process it had started, which on Windows is Edge's launcher. Each headless instance therefore left its child processes running: 96 processes from the pilot, the failure test, the six batches and four figure renderings.
+  - *Fix:* `close` now ends the browser through DevTools (`Browser.close`) and then removes the temporary profile.
+  - *Verified:* a test run left no process and no profile. The leftover processes (only those using the campaign's temporary profiles) were ended, and the 13 temporary profiles were removed.
+  - *Scope:* the campaign ran with the earlier `cdp.py` (SHA-256 `04b85163…`, recorded in every session). The current file (`c2b46225…`) differs only in `close`: putting the old method back gives `04b85163…` again. Simulation, capture and checks are unaffected.
+- **Pilot:** 11 runs in `results/evidence/dashboard_campaign_pilot/`, all passed.
+  - *Coverage:* A\* and RRT\*, rule-based and learned controllers, R+S+D, the shield, the Kaggle maze, one sample check and one repeat.
+  - *Resume:* completed runs are skipped.
+  - *Failure path:* a deliberately invalid configuration, run in a scratch folder, was kept in `failed/` and stopped the driver with exit code 3.
+  - *Reported first:* the student was told the pilot results before the full campaign started.
+- **Campaign** (`results/evidence/dashboard_campaign/`, local, git-ignored; 6 batches, 2026-12-05 19:03–21:09, about 2 h of run time; battery for batches 1–2, mains for 3–6):
+  - **Plan:** `plan.json` (SHA-256 `0b50ef33…`), built from the dashboard's own catalogue.
+    - 960 valid combinations: 15 scenarios × A\*/RRT\* × auction/sequential × 16 controller and layer settings;
+    - 788 non-redundant configurations executed;
+    - 19 representative checks of redundant configurations (the shield on the 4 obstacle-free maps, and baseline + shield);
+    - the remaining 153 redundant configurations not executed individually, each listed with the executed configuration it is expected to equal;
+    - 10 determinism repeats.
+    - **817 executions**; no planned execution was skipped.
+  - **Execution:** each run went through the real dashboard (`python -m robocoord dashboard`) in headless Microsoft Edge 158, using the page's own controls. Each run left `screenshot.png`, `trace.jsonl` (copied under its full configuration) and `run.json`.
+  - **Same code throughout:** every session recorded the same source-tree digest (`src/robocoord` `3ef52f69…`) and the same driver files.
+- **Results (measured):**
+  - **Per-run checks** (configuration, end state, record counters against the engine summary, *Session runs* entry, trace completeness and summary, screenshot): **817 / 817 passed**, 0 failed attempts.
+  - **Trace recomputation** by `analyse.py` (steps, deliveries, conflicts, planner calls, shield and supervisor events) and file hashes: **817 / 817 equal**.
+  - **Physical collisions:** **0** in 817 runs.
+  - **Sample checks:** **19 / 19** had 0 shield interventions, with step records and engine summaries identical to the shield-off twin.
+  - **Determinism repeats:** **10 / 10** byte-identical traces, among them RRT\*, MAPPO with R+S+D and the shield, IPPO with R+S+D on the maze, and NYC.
+  - **End of episode:** 330 of 817 runs delivered every task before the horizon. Paired comparisons and tables are in `docs/research/2026-12-05-dashboard-campaign.md` (single seed, descriptive only).
+  - **Analysis:** `analyse.py` was run twice; the outputs were byte-identical.
+- **Observation (not a defect):** on the map-events demo (`planning_detour`), the baseline with A\* and the auction delivered 0 of 2 tasks within the 80-step horizon, while the other planner × allocator combinations delivered 2, 2 and 1. This demo is not one of AC-6's designated demos.
+- **Documentation:**
+  - *New:* `docs/research/2026-12-05-dashboard-campaign.md`, with `2026-12-05-dashboard-campaign/` (`plan.json`, `runs.csv`, `tables.md`, `verify.json`, 4 SVG figures, `SHA256SUMS`, all copied unchanged from the local evidence), and `docs/screenshots/experiments/` (45 screenshots, `MANIFEST.md`, `manifest.csv`).
+  - *Updated:* `docs/05` (register row and campaign section), `README.md` (evaluation, reproduction, layout, documentation table), `docs/README.md`, `docs/07` (deliverables), `docs/screenshots/SOURCES.md`.
+- **Tests and gates** (local, Windows 11, CPython 3.14.3, the project `.venv`):
+  - `ruff check .`: clean.
+  - `ruff format --check .`: only the untracked Kaggle notebook (known).
+  - `mypy`: no issues in 107 files; `src/` was not changed.
+  - `pytest tests/tools tests/unit/dashboard tests/integration/test_dashboard_server.py`: **327 passed**.
+  - **Not run:** the full fast and long suites, and CI. Only `tools/`, `tests/tools/` and documentation changed.
+- **Statuses (unchanged):**
+  - **Project acceptance criteria:** 13 verified, 0 partially verified, 0 not verified. The campaign is not an acceptance criterion.
+  - **Issue #8:**
+    - criterion 1 is partially verified: NFR-PERF-2, decision (c), and the Pygame window's manual check;
+    - criteria 2–4 are verified;
+    - overall, partially complete.
+  - **Remaining:** criterion 1, and Phase G (the merge to `main`).

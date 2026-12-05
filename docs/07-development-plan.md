@@ -489,6 +489,7 @@ flowchart LR
   | Final README | yes (Phase F, F-G), audited in F-H | `README.md` |
   | Acceptance-criteria checklist in `01` §9 | yes (Phase F, F-F), updated in F-H | `01` §9.1 |
   | Browser dashboard, `python -m robocoord dashboard` (follow-up after V-30, 2026-12-05) | yes. The primary visualisation: live engine and trace replay, KPIs, charts, event log, session runs, the historical E5/E6 results. Standard library only; no algorithm, engine or trace-format change. Not an acceptance criterion, and it changes no status below | `03` §5.9; V-31 |
+  | Browser-dashboard experiment campaign (follow-up, 2026-12-05) | yes. 960 valid dashboard configurations enumerated. Through the real dashboard: 788 non-redundant configurations, 19 representative checks of redundant ones and 10 determinism repeats, 817 executions in all; the remaining 153 redundant configurations were not executed individually. Each execution has a screenshot, a trace and engine numbers; 45 curated screenshots are tracked. Single seed, descriptive only. Not an acceptance criterion; it changes no status below | `docs/research/2026-12-05-dashboard-campaign.md`; `05` (campaign section); V-34 |
 
   - *Issue #8 acceptance criteria:*
     1. **Partially verified.**
@@ -501,7 +502,7 @@ flowchart LR
        - the long suite at `d2b0770` (V-28) and again on the current working tree after the dashboard changed `src/`: 62 passed, 0 failed (V-32);
        - the fast suite in CI run #80 (V-28);
        - the fast suite locally on the final working tree: 1 520 passed in V-30, and 1 531 passed, 1 skipped, 0 failed with the dashboard tests (V-32).
-       CI for the final commit is still to run.
+       CI: the student reports that all 5 CI jobs passed on the merge of this work into `develop` (pull request #20; V-33). The run number and test counts were not recorded, and the CI results were not checked independently.
   - *Project acceptance criteria* (`01` §9; statuses as recorded in V-28, task E6, and its CI update; AC-7 and AC-11 were upgraded in the final Phase F audit, F-H; AC-8 and AC-13 in V-30). Totals: **13 verified, 0 partially verified, 0 not verified.**
 
     | AC | Status | Note |
@@ -513,7 +514,7 @@ flowchart LR
     | AC-7 | Verified | ≥ 3 seeds per algorithm and learning curves (`05` E4); paired evaluation on the held-out test seeds against the baseline and the reference follower, with MADQL's negative result reported (`05` E5 section, §B.7). Upgraded in F-H |
     | AC-8 | Verified | Upgraded in V-30. Every row of `04` §9 is paired with measured time scaling (11 rows measured for AC-8, `docs/research/2026-12-05-ac8-complexity-scaling.md`). The exception is the conditional RRT\* bound under U, not testable with its reason. Space compared only where measured; secondary parameters not varied; battery power; two bounds corrected to the implementation |
     | AC-9 | Verified | |
-    | AC-10 | Verified | Long suite: 62 passed at `d2b0770` (V-28, task E3) and 62 passed on the current working tree (V-32). Fast suite: CI run #80 on `4b28466`; locally 1 531 passed, 1 skipped, 0 failed on the current working tree (V-32); CI for the final commit pending |
+    | AC-10 | Verified | Long suite: 62 passed at `d2b0770` (V-28, task E3) and 62 passed on the current working tree (V-32). Fast suite: CI run #80 on `4b28466`; locally 1 531 passed, 1 skipped, 0 failed on the current working tree (V-32); CI on the merge into `develop`: 5/5 jobs passed, as reported by the student (V-33) |
     | AC-11 | Verified | The documentation was corrected in Phase F (`02`, `03`, `04`, `05`, `07`, `01` §9.1 and the README) and passed the final consistency audit (F-H), which was performed by the author, not an independent reviewer. Upgraded in F-H |
     | AC-12 | Verified | |
     | AC-13 | Verified | Upgraded in V-30. `02` §12 now holds G1–G46: G38–G46 were added for properties stated in `04`, and G36 was tested and revised to Guaranteed with a defined scope. Every entry has a status (guaranteed, conditional, not claimed) and a basis. The review was a keyword-based self-review, not a formal proof of every property |
@@ -521,14 +522,16 @@ flowchart LR
   - *Overall:* Issue #8 remains **partially complete**.
     - Criterion 1 is partially verified: NFR-PERF-2 is not unconditionally met, and the interactive window has not been manually validated.
     - Criteria 2, 3 and 4 are verified; criterion 3 since V-30.
-    - Separately from these statuses, the integration and merge to `main` (Phase G) is still pending.
+    - Separately from these statuses, the work has been merged into `develop` (pull request #20); the merge to `main` (Phase G) is still pending.
   - *Not completed or open:*
-    - CI for the Phase F, V-30, V-31 (browser dashboard) and V-32 changes, which has not been run, so none of them is CI-verified;
+    - the CI run of the `develop` merge is recorded only as reported by the student (5/5 jobs passed; run number and test counts not recorded; V-33);
     - the manual check of the interactive viewer window (criterion 1);
     - the final merge to `main` (Phase G).
   - *Limitations recorded:*
     - NFR-PERF-2 is not unconditionally met.
-    - The interactive viewer window has not been manually validated. The evidence is headless viewer tests, off-screen rendering and the off-screen benchmark, which do not establish interactive GUI behaviour.
+    - The interactive viewer window has not been manually validated. The evidence is headless viewer tests, off-screen rendering and the off-screen benchmark. On 2026-12-05 the real window was also driven by an automation script (`docs/screenshots/SOURCES.md`; V-33), which is automated evidence, not a manual check.
+    - Viewer defect (not fixed; V-33): with `--record FILE`, any key that restarts the episode overwrites `FILE`, so the earlier episode's trace is lost.
+    - Dashboard limitation (not fixed; V-33): recorded traces started in the same second with the same controller, planner and seed get the same file name, and the later one overwrites the earlier one.
     - Measurements not taken: the E5 blocked moves, counterfactual metrics and adherence; E6 arbitration time.
     - E5/E6 provenance (command line, environment, code version) was not recorded.
     - Complexity (AC-8): the conditional RRT\* bounds under U are not testable at feasible budgets. Space is compared only where measured. Secondary parameters were not varied. The measurements are from one machine on battery power.
