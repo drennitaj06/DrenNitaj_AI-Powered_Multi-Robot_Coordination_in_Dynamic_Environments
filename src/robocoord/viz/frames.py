@@ -246,7 +246,9 @@ def scenario_spec(cfg: ViewConfig) -> ScenarioSpec:
 class LiveSession:
     """The real engine, stepped one joint action at a time."""
 
-    def __init__(self, cfg: ViewConfig, trace: str | Path | None = None) -> None:
+    def __init__(self, cfg: ViewConfig, trace: str | Path | TraceWriter | None = None) -> None:
+        """``trace``: a file path for the episode's trace, an existing :class:`TraceWriter`
+        (the browser dashboard passes one that also keeps the records), or ``None``."""
         if cfg.supervisor and not cfg.learned:
             raise ValueError("R+S+D applies to learned controllers only")
         self.cfg = cfg
@@ -269,7 +271,13 @@ class LiveSession:
 
             shield = Shield("predictive")
         self.spec = scenario_spec(cfg)  # before the trace file: a refused scenario writes nothing
-        self.trace = TraceWriter(trace) if trace is not None else None
+        self.trace = (
+            trace
+            if isinstance(trace, TraceWriter)
+            else TraceWriter(trace)
+            if trace is not None
+            else None
+        )
         self.engine = Engine(self.spec, self.coord, shield=shield, supervisor=supervisor,
                              view_extras=extras, path_limit=6, trace=self.trace)  # fmt: skip
         self.initial_rows = self.engine.grid.to_rows()

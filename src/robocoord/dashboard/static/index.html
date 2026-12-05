@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>robocoord · Multi-Robot Coordination Dashboard</title>
+  <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><circle cx="18" cy="6" r="2"/><path d="M6 9v3a3 3 0 0 0 3 3h6M16 6h-7"/></svg>
+      <div>
+        <div class="title">Multi-Robot Coordination</div>
+        <div class="subtitle">robocoord dashboard · real engine, local</div>
+      </div>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button class="tab on" data-tab="sim" role="tab">Simulation</button>
+      <button class="tab" data-tab="runs" role="tab">Session runs <span id="runs-count" class="count">0</span></button>
+      <button class="tab" data-tab="results" role="tab">Experiment results</button>
+    </nav>
+    <div class="topstats">
+      <div class="topstat"><span class="lbl">Source</span><span id="hdr-mode" class="pill pill-idle">none</span></div>
+      <div class="topstat"><span class="lbl">Status</span><span id="hdr-status" class="pill pill-idle">—</span></div>
+      <div class="topstat"><span class="lbl">Step</span><span id="hdr-step" class="val mono">—</span></div>
+      <div class="topstat"><span class="lbl">Server</span><span id="conn" class="pill pill-ok">connected</span></div>
+    </div>
+  </header>
+
+  <div id="banner" class="banner hidden" role="alert"></div>
+  <div id="cfgbar" class="cfgbar"></div>
+
+  <!-- ============================================================ simulation -->
+  <main id="tab-sim" class="tabpage">
+    <div class="layout">
+      <aside class="panel config">
+        <div class="seg" id="src-seg">
+          <button data-src="live" class="on">Live simulation</button>
+          <button data-src="replay">Replay a trace</button>
+        </div>
+
+        <div id="cfg-live">
+          <section>
+            <h2>Scenario</h2>
+            <label>Scenario<select id="sel-scenario"></select></label>
+            <p id="scen-note" class="note"></p>
+            <label>Seed<input id="inp-seed" type="number" value="10020" min="0" step="1"></label>
+            <p id="seed-note" class="note"></p>
+            <dl id="scen-info" class="info"></dl>
+          </section>
+          <section>
+            <h2>Algorithms</h2>
+            <label>Path planner<select id="sel-planner"></select></label>
+            <label>Task allocator<select id="sel-allocator"></select></label>
+            <label>Controller<select id="sel-controller"></select></label>
+            <label id="lbl-policy">Policy (training seed)<select id="sel-policy"></select></label>
+            <p id="policy-note" class="note"></p>
+          </section>
+          <section>
+            <h2>Execution layers</h2>
+            <div class="toggle-row">
+              <div><div class="toggle-title">R+S+D</div>
+                <div class="note" id="rsd-note">Execution Supervisor R+S (frozen parameters) + deadlock resolver.</div></div>
+              <label class="switch"><input id="tg-rsd" type="checkbox"><span></span></label>
+            </div>
+            <div class="toggle-row">
+              <div><div class="toggle-title">Predictive shield</div>
+                <div class="note">Replaces a move into a current or predicted obstacle cell by stay.</div></div>
+              <label class="switch"><input id="tg-shield" type="checkbox"><span></span></label>
+            </div>
+            <div class="toggle-row">
+              <div><div class="toggle-title">Record trace</div>
+                <div class="note">Writes the unchanged trace format to <code>results/dashboard/traces/</code> for replay.</div></div>
+              <label class="switch"><input id="tg-record" type="checkbox"><span></span></label>
+            </div>
+            <p class="note" id="rules"></p>
+          </section>
+          <button id="btn-load" class="btn btn-primary btn-block">Apply and start from t = 0</button>
+        </div>
+
+        <div id="cfg-replay" class="hidden">
+          <section>
+            <h2>Recorded traces</h2>
+            <select id="sel-trace" size="8" class="tracelist"></select>
+            <label>Or a trace path (JSONL)<input id="inp-trace" type="text" placeholder="results/scratch/out.jsonl"></label>
+            <button id="btn-replay" class="btn btn-primary btn-block">Open trace</button>
+            <p class="note">Replays rebuild every frame from the trace (header and step records). Reference paths are not stored in traces, so they are not shown in replay; actual movement trails are.</p>
+          </section>
+        </div>
+      </aside>
+
+      <section class="panel mapcard">
+        <div class="toolbar">
+          <div class="btn-group">
+            <button id="btn-play" class="btn btn-primary" title="Play / resume (Space)">▶ Play</button>
+            <button id="btn-pause" class="btn" title="Pause (Space)">❚❚ Pause</button>
+            <button id="btn-back" class="btn" title="Step back (replay, ←)">‹</button>
+            <button id="btn-step" class="btn" title="Single step (→)">Step ›</button>
+            <button id="btn-reset" class="btn" title="Restart from t = 0 (R)">↺ Restart</button>
+          </div>
+          <div class="speed"><span class="lbl">Speed</span>
+            <input id="rng-speed" type="range" min="1" max="31" value="10">
+            <span id="speed-val" class="mono">10 steps/s</span></div>
+          <div class="btn-group layers" id="layers">
+            <button data-layer="paths" class="btn btn-toggle" title="Planned reference paths (live)">Paths</button>
+            <button data-layer="trails" class="btn btn-toggle" title="Actual movement (last 24 steps)">Trails</button>
+            <button data-layer="tasks" class="btn btn-toggle on" title="Pickup and drop-off locations">Tasks</button>
+            <button data-layer="overlays" class="btn btn-toggle on" title="Conflicts, supervisor, shield, resolver, recovery">Events</button>
+            <button data-layer="labels" class="btn btn-toggle on" title="Robot and obstacle IDs">IDs</button>
+            <button id="btn-fit" class="btn" title="Fit the map (F)">Fit</button>
+          </div>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="map"></canvas>
+          <div id="empty" class="empty"><div><b>No simulation loaded.</b><br>Choose a scenario and algorithms on the left, then <b>Apply and start</b>,<br>or open a recorded trace.</div></div>
+          <div id="hover" class="hover hidden"></div>
+          <div id="stepflash" class="stepflash"></div>
+        </div>
+        <div class="timeline">
+          <span id="tl-left" class="mono">t = 0</span>
+          <input id="rng-seek" type="range" min="0" max="0" value="0" disabled>
+          <span id="tl-right" class="mono">/ —</span>
+        </div>
+        <div class="legend" id="legend"></div>
+      </section>
+
+      <aside class="panel side">
+        <section>
+          <h2>Live statistics <span class="note" id="kpi-source"></span></h2>
+          <div id="kpis" class="kpis"></div>
+        </section>
+        <section id="sel-panel" class="selpanel hidden">
+          <h2>Selected <button id="btn-unselect" class="linkbtn">clear</button></h2>
+          <div id="sel-body"></div>
+        </section>
+        <section class="grow">
+          <h2>Robots <span class="note">click a row or a robot to select</span></h2>
+          <div class="table-wrap robots-wrap"><table id="robots-table"><thead></thead><tbody></tbody></table></div>
+        </section>
+      </aside>
+    </div>
+
+    <div class="lower">
+      <section class="charts">
+        <div class="panel chart"><h3>Tasks over time</h3><canvas id="ch-tasks"></canvas></div>
+        <div class="panel chart"><h3>Robot activity</h3><canvas id="ch-activity"></canvas></div>
+        <div class="panel chart"><h3>Proposed conflicts (cumulative, by type)</h3><canvas id="ch-conflicts"></canvas></div>
+        <div class="panel chart"><h3>Planner calls and replans (per step)</h3><canvas id="ch-planning"></canvas></div>
+        <div class="panel chart"><h3>Execution-layer interventions (cumulative)</h3><canvas id="ch-interv"></canvas></div>
+        <div class="panel chart"><h3>Step time (live, ms per step)</h3><canvas id="ch-rate"></canvas></div>
+      </section>
+      <section class="panel logpanel">
+        <h2>Event log <span class="filters" id="filters"></span></h2>
+        <ol id="log" class="log"></ol>
+      </section>
+    </div>
+  </main>
+
+  <!-- ============================================================ runs -->
+  <main id="tab-runs" class="tabpage hidden">
+    <section class="panel pad">
+      <div class="runs-head">
+        <h2>Finished live runs in this dashboard session</h2>
+        <div class="btn-group"><button id="btn-export" class="btn">Export JSON</button></div>
+      </div>
+      <p class="note">Measured by this dashboard on this machine, one episode each (engine summary at the end of the episode). Not experiment results; not comparable with the evaluation's paired statistics.</p>
+      <div class="table-wrap"><table id="runs-table"><thead></thead><tbody></tbody></table></div>
+      <div class="chart"><h3>Completion rate by run</h3><canvas id="ch-runs"></canvas></div>
+    </section>
+  </main>
+
+  <!-- ============================================================ results -->
+  <main id="tab-results" class="tabpage hidden">
+    <section class="panel pad">
+      <h2>Historical experiment results (read from the repository, unchanged)</h2>
+      <p class="note" id="res-note">Loading…</p>
+      <div class="results-grid">
+        <div>
+          <h3>E5 — full system on the test seeds: completion by configuration</h3>
+          <div class="res-filters" id="e5-filters"></div>
+          <canvas id="ch-e5" class="tallchart"></canvas>
+          <div class="table-wrap tall"><table id="e5-table"><thead></thead><tbody></tbody></table></div>
+        </div>
+        <div>
+          <h3>E6 — scalability: wall time per step vs team size (32×32, 15 %)</h3>
+          <canvas id="ch-e6" class="tallchart"></canvas>
+          <div class="table-wrap tall"><table id="e6-table"><thead></thead><tbody></tbody></table></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">Every number on the Simulation tab is read from the running engine or from trace records; nothing is simulated in the browser. <span id="foot-src"></span></footer>
+
+  <script src="js/api.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

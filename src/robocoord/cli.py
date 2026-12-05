@@ -166,6 +166,14 @@ def build_parser() -> argparse.ArgumentParser:
                     help="no window: run N steps, render once, print the step rate")  # fmt: skip
     vw.add_argument("--screenshot", default=None, help="with --headless-steps: save a PNG")
 
+    db = sub.add_parser(
+        "dashboard",
+        help="browser dashboard: live simulation, replay and results (standard library only)",
+    )
+    db.add_argument("--port", type=int, default=8765, help="local port on 127.0.0.1")
+    db.add_argument("--no-browser", action="store_true", help="do not open the browser")
+    db.add_argument("--replay", default=None, help="open this trace JSONL in replay mode")
+
     dat = sub.add_parser(
         "data",
         help="Kaggle data (Issue #7): 'gate', 'prepare <dataset>', 'select-mazes', "
@@ -614,6 +622,18 @@ def main(argv: Sequence[str] | None = None) -> int:
             except (ValueError, OSError, KeyError) as exc:  # incl. ScenarioError, JSON errors
                 # startup failure: reported before any window opens, never a traceback
                 print(f"viewer error: {type(exc).__name__}: {exc}", file=sys.stderr)
+                return 2
+        if args.command == "dashboard":
+            from robocoord.dashboard.server import serve
+
+            if not Path("configs/scenarios").is_dir():
+                print("dashboard error: run it from the repository root (configs/, models/ and "
+                      "results/ are read relative to it)", file=sys.stderr)  # fmt: skip
+                return 2
+            try:
+                return serve(args.port, not args.no_browser, args.replay)
+            except (ValueError, OSError) as exc:  # e.g. an unreadable --replay trace
+                print(f"dashboard error: {type(exc).__name__}: {exc}", file=sys.stderr)
                 return 2
         if args.command == "data":
             if args.rest[:1] == ["gate"]:

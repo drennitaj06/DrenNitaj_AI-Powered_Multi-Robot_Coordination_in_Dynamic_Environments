@@ -51,7 +51,8 @@ robocoord = "robocoord.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-robocoord = ["py.typed"]
+# The browser dashboard's static UI (HTML, CSS, JavaScript) ships with the package.
+robocoord = ["py.typed", "dashboard/static/*.html", "dashboard/static/css/*.css", "dashboard/static/js/*.js"]
 
 # ---------------------------------------------------------------- ruff
 [tool.ruff]
