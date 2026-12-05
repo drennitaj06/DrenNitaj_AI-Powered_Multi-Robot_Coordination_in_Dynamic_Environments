@@ -1,0 +1,214 @@
+{
+ "planned": 817,
+ "completed": 817,
+ "missing": [],
+ "not_ok": [],
+ "repeats": [
+  {
+   "id": "level-obstacles__astar__auction__madql-p2__rsd-off__shield-on__s10020__repeat",
+   "trace_identical": true,
+   "engine_core_identical": true
+  },
+  {
+   "id": "level-full__astar__auction__baseline__rsd-off__shield-off__s10020__repeat",
+   "trace_identical": true,
+   "engine_core_identical": true
+  },
+  {
+   "id": "level-full__rrtstar__sequential__mappo-p3__rsd-on__shield-on__s10020__repeat",
+   "trace_identical": true,
+   "engine_core_identical": true
+  },
+  {
+   "id": "preemption__rrtstar__sequential__madql-p2__rsd-on__shield-off__s10020__repeat",
+   "trace_identical": true,
+   "engine_core_identical": true
+  },
+  {
+   "id": "planning_detour__astar__auction__baseline__rsd-off__shield-off__s10020__repeat",
+   "trace_identical": true,
+   "engine_core_identical": true
+  },
+  {
+   "id": "data_maze__astar__sequential__ippo-p3__rsd-on__shield-off__s10020__repeat",
+   "trace_identical": true,
+   "engine_core_identical": true
+  },
+  {
+   "id": "data_nyc__rrtstar__auction__reference__rsd-off__shield-on__s10020__repeat",
+   "trace_identical": true,
+   "engine_core_identical": true
+  },
+  {
+   "id": "random_warehouse__rrtstar__auction__ippo-p3__rsd-off__shield-off__s10020__repeat",
+   "trace_identical": true,
+   "engine_core_identical": true
+  },
+  {
+   "id": "rooms_dynamic__astar__auction__mappo-p3__rsd-off__shield-on__s10020__repeat",
+   "trace_identical": true,
+   "engine_core_identical": true
+  },
+  {
+   "id": "shield_corridor__astar__sequential__reference__rsd-off__shield-on__s10020__repeat",
+   "trace_identical": true,
+   "engine_core_identical": true
+  }
+ ],
+ "checks": [
+  {
+   "id": "level-static__astar__auction__baseline__rsd-off__shield-on__s10020",
+   "kind": "check-obstacle-free-shield",
+   "compare_with": "level-static__astar__auction__baseline__rsd-off__shield-off__s10020",
+   "shield_interventions": 0,
+   "step_records_identical_except_shield_field": true,
+   "engine_core_identical": true
+  },
+  {
+   "id": "level-static__astar__sequential__reference__rsd-off__shield-on__s10020",
+   "kind": "check-obstacle-free-shield",
+   "compare_with": "level-static__astar__sequential__reference__rsd-off__shield-off__s10020",
+   "shield_interventions": 0,
+   "step_records_identical_except_shield_field": true,
+   "engine_core_identical": true
+  },
+  {
+   "id": "level-obstacles__astar__auction__baseline__rsd-off__shield-on__s10020",
+   "kind": "check-baseline-shield",
+   "compare_with": "level-obstacles__astar__auction__baseline__rsd-off__shield-off__s10020",
+   "shield_interventions": 0,
+   "step_records_identical_except_shield_field": true,
+   "engine_core_identical": true
+  },
+  {
+   "id": "level-full__astar__sequential__baseline__rsd-off__shield-on__s10020",
+   "kind": "check-baseline-shield",
+   "compare_with": "level-full__astar__sequential__baseline__rsd-off__shield-off__s10020",
+   "shield_interventions": 0,
+   "step_records_identical_except_shield_field": true,
+   "engine_core_identical": true
+  },
+  {
+   "id": "preemption__rrtstar__auction__baseline__rsd-off__shield-on__s10020",
+   "kind": "check-baseline-shield",
+   "compare_with": "preemption__rrtstar__auction__baseline__rsd-off__shield-off__s10020",
+   "shield_interventions": 0,
+   "step_records_identical_except_shield_field": true,
+   "engine_core_identical": true
+  },
+  {
+   "id": "planning_detour__rrtstar__sequential__baseline__rsd-off__shield-on__s10020",
+   "kind": "check-baseline-shield",
+   "compare_with": "planning_detour__rrtstar__sequential__baseline__rsd-off__shield-off__s10020",
+   "shield_interventions": 0,
+   "step_records_identical_except_shield_field": true,
+   "engine_core_identical": true
+  },
+  {
+   "id": "occupied_goal__astar__auction__baseline__rsd-off__shield-on__s10020",
+   "kind": "check-baseline-shield",
+   "compare_with": "occupied_goal__astar__auction__baseline__rsd-off__shield-off__s10020",
+   "shield_interventions": 0,
+   "step_records_identical_except_shield_field": true,
+   "engine_core_identical": true
+  },
+  {
+   "id": "data_maze__astar__sequential__baseline__rsd-off__shield-on__s10020",
+   "kind": "check-baseline-shield",
+   "compare_with": "data_maze__astar__sequential__baseline__rsd-off__shield-off__s10020",
+   "shield_interventions": 0,
+   "step_records_identical_except_shield_field": true,
+   "engine_core_identical": true
+  },
+  {
+   "id": "data_nyc__rrtstar__auction__baseline__rsd-off__shield-on__s10020",
+   "kind": "check-baseline-shield",
+   "compare_with": "data_nyc__rrtstar__auction__baseline__rsd-off__shield-off__s10020",
+   "shield_interventions": 0,
+   "step_records_identical_except_shield_field": true,
+   "engine_core_identical": true
+  },
+  {
+   "id": "corridor_queue__rrtstar__auction__madql-p2__rsd-off__shield-on__s10020",
+   "kind": "check-obstacle-free-shield",
+   "compare_with": "corridor_queue__rrtstar__auction__madql-p2__rsd-off__shield-off__s10020",
+   "shield_interventions": 0,
+   "step_records_identical_except_shield_field": true,
+   "engine_core_identical": true
+  },
+  {
+   "id": "corridor_queue__rrtstar__sequential__madql-p2__rsd-on__shield-on__s10020",
+   "kind": "check-obstacle-free-shield",
+   "compare_with": "corridor_queue__rrtstar__sequential__madql-p2__rsd-on__shield-off__s10020",
+   "shield_interventions": 0,
+   "step_records_identical_except_shield_field": true,
+   "engine_core_identical": true
+  },
+  {
+   "id": "demo_delivery__rrtstar__sequential__baseline__rsd-off__shield-on__s10020",
+   "kind": "check-baseline-shield",
+   "compare_with": "demo_delivery__rrtstar__sequential__baseline__rsd-off__shield-off__s10020",
+   "shield_interventions": 0,
+   "step_records_identical_except_shield_field": true,
+   "engine_core_identical": true
+  },
+  {
+   "id": "headon_single_lane__astar__auction__mappo-p3__rsd-off__shield-on__s10020",
+   "kind": "check-obstacle-free-shield",
+   "compare_with": "headon_single_lane__astar__auction__mappo-p3__rsd-off__shield-off__s10020",
+   "shield_interventions": 0,
+   "step_records_identical_except_shield_field": true,
+   "engine_core_identical": true
+  },
+  {
+   "id": "headon_single_lane__astar__sequential__mappo-p3__rsd-on__shield-on__s10020",
+   "kind": "check-obstacle-free-shield",
+   "compare_with": "headon_single_lane__astar__sequential__mappo-p3__rsd-on__shield-off__s10020",
+   "shield_interventions": 0,
+   "step_records_identical_except_shield_field": true,
+   "engine_core_identical": true
+  },
+  {
+   "id": "headon_two_lane__rrtstar__auction__ippo-p3__rsd-off__shield-on__s10020",
+   "kind": "check-obstacle-free-shield",
+   "compare_with": "headon_two_lane__rrtstar__auction__ippo-p3__rsd-off__shield-off__s10020",
+   "shield_interventions": 0,
+   "step_records_identical_except_shield_field": true,
+   "engine_core_identical": true
+  },
+  {
+   "id": "headon_two_lane__rrtstar__sequential__ippo-p3__rsd-on__shield-on__s10020",
+   "kind": "check-obstacle-free-shield",
+   "compare_with": "headon_two_lane__rrtstar__sequential__ippo-p3__rsd-on__shield-off__s10020",
+   "shield_interventions": 0,
+   "step_records_identical_except_shield_field": true,
+   "engine_core_identical": true
+  },
+  {
+   "id": "random_warehouse__astar__auction__baseline__rsd-off__shield-on__s10020",
+   "kind": "check-baseline-shield",
+   "compare_with": "random_warehouse__astar__auction__baseline__rsd-off__shield-off__s10020",
+   "shield_interventions": 0,
+   "step_records_identical_except_shield_field": true,
+   "engine_core_identical": true
+  },
+  {
+   "id": "rooms_dynamic__astar__sequential__baseline__rsd-off__shield-on__s10020",
+   "kind": "check-baseline-shield",
+   "compare_with": "rooms_dynamic__astar__sequential__baseline__rsd-off__shield-off__s10020",
+   "shield_interventions": 0,
+   "step_records_identical_except_shield_field": true,
+   "engine_core_identical": true
+  },
+  {
+   "id": "shield_corridor__rrtstar__auction__baseline__rsd-off__shield-on__s10020",
+   "kind": "check-baseline-shield",
+   "compare_with": "shield_corridor__rrtstar__auction__baseline__rsd-off__shield-off__s10020",
+   "shield_interventions": 0,
+   "step_records_identical_except_shield_field": true,
+   "engine_core_identical": true
+  }
+ ],
+ "all_repeats_identical": true,
+ "all_checks_identical": true
+}

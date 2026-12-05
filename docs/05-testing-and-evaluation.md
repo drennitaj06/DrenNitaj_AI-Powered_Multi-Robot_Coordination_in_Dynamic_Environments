@@ -210,6 +210,8 @@ Filled only from executed experiments. Status: *not run*, *running*, *complete* 
 | E7 | complete (Issue #7; run and analysed 2026-12-01) | `python -m robocoord.experiments.final_eval run E7 --out results/final/e7 --workers 10 --authorized-campaign` (protocol Revision 4 §9) | `results/final/e7/` (local, git-ignored; 900 records, SHA-256 `8d049e5b…`) | 3 families × 6 arms × 50 test seeds. **Synthetic and NYC** reproduce the E5 pattern: MAPPO OFF is level with the baseline in completion, MADQL OFF is far below, and the learned policies propose ≤ 0.7 % of the reference follower's conflicts. **Maze:** the signs hold, but MAPPO OFF falls below the baseline (Δ −0.250, Holm p 3.3e-09) and MADQL OFF collapses (completion 0.091). **R+S+D** raises MADQL's completion in every family, and MAPPO's in the maze family (+0.175). Details: `docs/research/2026-12-01-e7-results.md`. |
 | AC-8 scaling | complete (Issue #8, 2026-12-05; acceptance criterion AC-8, not an experiment of B.4) | `python tools/complexity/bench.py --out results/complexity/2026-12-05-ac8-r3` | `results/complexity/2026-12-05-ac8-r3/` (local, git-ignored; runs 1 and 2 kept as preliminary) | Measured scaling for the 11 rows of `04` §9 that had none or one size; every fitted exponent consistent with its bound, two bounds corrected to the implementation (path monitor, observation build). Section below; `docs/research/2026-12-05-ac8-complexity-scaling.md` |
 
+| Dashboard campaign | complete (Issue #8 follow-up, 2026-12-05; a single-seed demonstration, not an experiment of B.4) | `python tools/dashboard_campaign/campaign.py plan\|run\|verify --out results/evidence/dashboard_campaign`, then `analyse.py` | `results/evidence/dashboard_campaign/` (local, git-ignored; 817 runs, each with `run.json`, `screenshot.png` and `trace.jsonl`); **tracked:** `docs/research/2026-12-05-dashboard-campaign{.md,/}` (plan, per-run CSV, tables, figures, SHA-256) and 45 screenshots in `docs/screenshots/experiments/` | 960 valid dashboard configurations enumerated, seed 10 020: 788 non-redundant configurations executed; 19 representative checks of redundant configurations; the remaining 153 redundant configurations not executed individually; plus 10 determinism repeats (817 executions). 817/817 checks passed, 0 physical collisions, 19/19 sample checks identical, 10/10 repeats byte-identical (V-34). |
+
 Detailed result sections (tables, figures, interpretation, threats to validity) are appended below this register as experiments complete.
 
 ### E1b — RRT\* neighbour index (Issue #3, complete; counters corrected in review)
@@ -1266,6 +1268,46 @@ The command line, environment and code version of the run were not recorded (V-2
 - space bounds beyond those already cited in `04` §9.1;
 - a mains-power repeat.
 - The arbitration time inside E6 stays unmeasured; the isolated measurement above does not change the E6 record.
+
+### Browser-dashboard campaign (Issue #8 follow-up, 2026-12-05; single-seed demonstration, not an experiment of B.4)
+
+**Purpose and scope.** The configurations the browser dashboard offers were enumerated (960). Every non-redundant one and a representative sample of the redundant ones was run once through the real dashboard, with a screenshot, a trace and the engine's numbers per run. Full description, tables and figures: `docs/research/2026-12-05-dashboard-campaign.md`; record: V-34.
+- **Single seed:** one seed (10 020, validation block B) per configuration. The results are **descriptive demonstrations**, not statistical evidence. They answer none of H1–H6 and change no result above.
+- **Unchanged:** no algorithm, parameter, acceptance criterion or the NFR-PERF-2 decision was changed.
+
+**Method.**
+- *Driver:* `tools/dashboard_campaign/campaign.py` starts `python -m robocoord dashboard` and drives the page's own controls in headless Microsoft Edge. Each run is applied from t = 0 and played at maximum speed until the dashboard reports the end of the episode.
+- *Saved per run, at once:* a full-page screenshot, the recorded trace (copied under the run's full configuration, which avoids the dashboard's trace-name collision, `03` §5.9) and `run.json`.
+- *Checks per run:* configuration; end state; record-derived counters against the engine summary; *Session runs* entry; trace completeness; trace summary against the engine.
+- *Robustness:* resumable; a failed attempt is kept and stops the campaign.
+- *Metric sources:* every metric is labelled engine-reported (`engine_`), counted from step records (`records_`), recomputed from the trace file (`trace_`), or dashboard wall time (`dashboard_`, not NFR-PERF evidence).
+
+**Coverage.**
+- *Matrix:* 15 scenarios × A\*/RRT\* × auction/sequential × 16 controller and layer settings (baseline ± shield, reference ± shield, the committed MADQL s2, MAPPO s3 and IPPO s3 policies × R+S+D on/off × shield on/off) = 960 valid combinations.
+- *Redundant (153, not run):* the shield on the 4 obstacle-free maps, and the baseline with the shield (G42). They are represented by 19 sample checks.
+- *Excluded by rule:* R+S+D with rule-based controllers; controllers and switches the dashboard does not offer; test seeds; non-committed policies.
+- *Executed:* 788 non-redundant configurations + 19 representative checks + 10 determinism repeats = 817 executions, in 6 batches, about 2 h in total (battery for batches 1–2, mains for 3–6). The remaining 153 redundant configurations were not executed individually.
+
+**Integrity (measured).**
+- 817/817 runs passed every check.
+- Trace recomputation equals the engine in 817/817.
+- 0 physical collisions.
+- 19/19 sample checks had 0 shield interventions, with step records and engine summaries identical to the shield-off twin.
+- 10/10 repeats produced byte-identical traces, including RRT\*, R+S+D, the shield and both Kaggle scenarios.
+
+**Results** (engine-reported; paired by configuration, one seed each; descriptive only).
+- *End of episode:* 330 of 817 runs delivered every task before the horizon. Several scenarios are designed not to allow this: `occupied_goal` (G26), `headon_single_lane` and `shield_corridor`.
+- *R+S+D on vs off* (312 pairs): completion higher in 75, equal in 237, never lower. MADQL rose in 64 of 104 pairs.
+- *Shield on vs off* (308 pairs with moving obstacles): robot–obstacle conflicts fewer in 79, equal in 224, more in 5; completion equal in 295 pairs.
+- *RRT\* vs A\** (394 pairs): completion equal in 284, lower with RRT\* in 84, higher in 26.
+- *Consistency:* these directions are consistent with E5–E7, but at one seed they are not tests and support no claim that one algorithm is better.
+
+**Threats to validity.**
+- one seed, and one policy per learned family;
+- heterogeneous scenarios in the pooled tables;
+- redundant combinations inferred from samples;
+- timing from one laptop with a headless browser, under mixed power;
+- automated, not manual; Microsoft Edge only.
 
 ### B.7 Hypothesis outcomes (H1–H6)
 

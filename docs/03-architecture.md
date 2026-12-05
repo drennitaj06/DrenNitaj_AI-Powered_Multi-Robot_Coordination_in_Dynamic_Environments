@@ -552,6 +552,10 @@ The viewer highlights proposed conflicts, shield interventions and deviations fr
 - **Overlays:** reference paths (live only), current goals, assignments (task-marker border in the robot's colour), task priority (marker fill, light → dark, with the level number on larger cells), proposed conflicts, supervisor changes, shield interventions, deviations (robots with a T3 planner call: off the reference path after their own action, model §9.3), map-event cells (blocked or reopened relative to the initial map). A legend in the side panel lists every symbol; H shows the keys.
 - **Controls:** pause, single step (back in replay), speed, restart on the same seed, next seed, planner, allocator, controller, policy seed, R+S+D, shield.
 - **Errors:** a startup failure (unknown or missing scenario, refused test seed, missing checkpoint, R+S+D on a rule-based controller, unreadable or non-trace replay file) is reported before any window opens as `viewer error: …` with exit code 2. After an interactive restart fails, the message is shown and the previous episode stays. Every viewer scenario refuses the E5/E6/E7 test seeds (the data-scenario loader's rule).
+- **Known defect, recording and restart (found 2026-12-05; reported, not fixed):** `Viewer._restart` (`viz/app.py`) builds the new `LiveSession` with the same `--record` path, and `TraceWriter` opens it for writing.
+  - The keys R, N, P, A, C, V, S and 1–3 restart the episode, so each of them starts the file again, and the earlier episode's trace is lost.
+  - Found while driving the real window (`docs/screenshots/SOURCES.md`; `verification-log.md` V-33).
+  - `simulate --trace` and the dashboard are not affected: each of them writes one trace per episode.
 - **Demo set:** `configs/demo/demo_set.toml` (static, dynamic obstacles, full dynamics, priority conflict, map events, occupied goals, maze, NYC); maze and NYC need the local processed data (`06` §5).
 - **`simulate` and `view` build the same system** (verified in Issue #8 Phase D on 160 configurations: 5 scenarios × A\*/RRT\* × auction/sequential × 5 controllers, plus R+S+D). For equivalent settings the trace **header and every step record are identical**, and the episode summaries are identical **except two documented differences**, neither of which changes the simulation of A\* runs:
   - **D1 (reporting only):** `simulate` passes the controller's statistics to the engine, so its trace summary contains `metrics.extra.controller` (decision counters); the viewer, like the evaluation runner (`marl.evaluation.run_episode`), does not record it. Equivalence is therefore defined as identical header and step records, and summaries identical apart from `metrics.extra.controller`.
@@ -646,6 +650,14 @@ Applying a configuration rebuilds the episode from t = 0 with the same seed; not
 | Dashboard with a client polling every 120 ms | 1.67 | +56 % |
 
 The frame building that the Pygame viewer already pays (engine summary and reference paths every step) accounts for almost all of the cost. Polling adds no measurable cost.
+
+**Known limitation: trace file names (found 2026-12-05; reported, not fixed).** `Dashboard.load_live` names a recorded trace `results/dashboard/traces/<YYYYMMDD-HHMMSS>_<controller>_<planner>_s<seed>.jsonl`.
+- **Collision:** two recordings started in the same second with the same controller, planner and seed get the same name, and the later one overwrites the earlier one.
+- **What the name omits:** the scenario, allocator, policy seed and execution layers. The header records the scenario and seed; the others are not stored in traces.
+- **Mitigation in the experiment campaign** (`tools/dashboard_campaign/`):
+  - it starts at most one recording per second;
+  - before each run it checks that the reported trace name did not already exist;
+  - after each run it copies the trace at once to a file named after the run's full configuration, and checks the copy's header and summary against the engine's own numbers.
 
 **Tests:** `tests/unit/dashboard/test_model.py` and `tests/integration/test_dashboard_server.py` (a real server on an ephemeral port).
 
@@ -749,7 +761,8 @@ Directories are created **in the issue that first needs them**, never empty in a
 ├── .gitignore
 ├── .gitattributes                # Issue #8: byte-exact (-text) rules for tracked results and models/
 ├── .github/workflows/tests.yml   # Issue #2 (CI, §3.3)
-├── docs/                         # README.md (index), 01–07, verification-log.md, research/ (notes, protocols)
+├── docs/                         # README.md (index), 01–07, verification-log.md, research/ (notes, protocols),
+│                                 # screenshots/ (viewer and dashboard captures, SOURCES.md)
 ├── configs/  scenarios/ (#2+) · experiments/ (#3+) · training/ (#5+: madql.toml, madql_smoke.toml;
 │             #6: mappo.toml, ippo.toml, ppo_smoke.toml, mappo_{zeta0,beta0,crr05,crr2}.toml)
 │             data/ (#7: fidelity.toml, frozen constants) · demo/ (#8: demo_set.toml)
@@ -781,7 +794,8 @@ Directories are created **in the issue that first needs them**, never empty in a
 │   ├── viz/           frames.py, app.py, bench.py                                       (#8)
 │   └── dashboard/     model.py, server.py, static/ (index.html, css/, js/)              (#8 follow-up)
 ├── tools/  figures/ (SVG figure scripts, svgplot.py) · selection/ · diagnostics/ ·
-│           phase1/–phase4/, phase6/ (Issue 6A tooling) · complexity/ (AC-8 scaling harness, #8) · ruff.toml
+│           phase1/–phase4/, phase6/ (Issue 6A tooling) · complexity/ (AC-8 scaling harness, #8) ·
+│           dashboard_campaign/ (browser-dashboard experiment campaign, #8 follow-up) · ruff.toml
 ├── tests/  conftest.py, strategies.py · unit/ (mirrors src) · integration/ · e2e/ · tools/ (tests of tools/) ·
 │           fixtures/data/ (#7, synthetic)
 ├── data/   manifests/ (#7, committed) · raw/ and processed/ (git-ignored)

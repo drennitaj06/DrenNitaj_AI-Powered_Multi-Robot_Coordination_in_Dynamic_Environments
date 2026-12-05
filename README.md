@@ -7,7 +7,7 @@ A Python simulator and algorithm study for coordinating a team of robots on a gr
 
 It also evaluates the combinations experimentally. This is a course project for *Design and Analysis of Algorithms*. The package is `robocoord`.
 
-> **Status (2026-12-05).** `docs/07-development-plan.md` records the outcomes of Issues #4–#7, including their open items; Issues #1–#3 are documented in the verification log (`docs/verification-log.md`, V-0 to V-6). Issue #8 (visualisation, final evaluation and documentation) has completed its documentation and final evidence work (V-29, V-30); its outcome is in `docs/07`. All 13 project acceptance criteria are **verified** (`docs/01-requirements.md` §9.1; `docs/verification-log.md` V-30). Issue #8 itself is still **partially complete**: its criterion 1 (viewer performance on mains power, and the manual check of the interactive window) is partially verified, and CI on the final commit and the merge to `main` are pending. The system is **not** claimed to meet every requirement; see [Limitations](#limitations).
+> **Status (2026-12-05).** `docs/07-development-plan.md` records the outcomes of Issues #4–#7, including their open items; Issues #1–#3 are documented in the verification log (`docs/verification-log.md`, V-0 to V-6). Issue #8 (visualisation, final evaluation and documentation) has completed its documentation and final evidence work (V-29, V-30); its outcome is in `docs/07`. All 13 project acceptance criteria are **verified** (`docs/01-requirements.md` §9.1; `docs/verification-log.md` V-30). Issue #8 itself is still **partially complete**: its criterion 1 (viewer performance on mains power, and the manual check of the interactive window) is partially verified. The Issue #8 work has been merged into `develop` (pull request #20). The student reports that all 5 CI jobs passed on that merge; the run number and test counts were not recorded, and the CI results were not checked independently (`docs/verification-log.md` V-33). The merge to `main` is pending. The system is **not** claimed to meet every requirement; see [Limitations](#limitations).
 
 ---
 
@@ -131,6 +131,11 @@ The command opens `http://127.0.0.1:8765/` in your default browser. It runs loca
 
   Live counters come from the engine's own records and summary. In replay they come from the trace. Anything a trace does not store (reference paths, wall-clock times, the controller name) is shown as not available, never estimated.
 - **Other tabs:** *Session runs* lists the finished live runs of this session (measured here, one episode each; not experiment results). *Experiment results* shows the tracked E5/E6 analyses unchanged.
+- **Known limitation, trace file names (not fixed):**
+  - A recorded trace is named `results/dashboard/traces/<YYYYMMDD-HHMMSS>_<controller>_<planner>_s<seed>.jsonl`.
+  - Two recordings started in the same second with the same controller, planner and seed get the same name, and the second overwrites the first.
+  - The name does not record the scenario, the allocator or the execution layers. The trace header records the scenario and seed; the rest are not stored in traces.
+  - The dashboard experiment campaign avoids the collision: it starts at most one recording per second and copies each trace at once to a file named after its full configuration (`docs/03` §5.9).
 
 The Pygame viewer (`view`, below) remains available.
 
@@ -178,13 +183,17 @@ python -m robocoord view --replay results/scratch/out.jsonl --headless-steps 10
 - **Policies:** only the committed median policies are available from a clean clone (MADQL seed 2, MAPPO seed 3, IPPO seed 3); other seeds need local training results.
 - **Demo scenarios:** listed in `configs/demo/demo_set.toml`; the maze and NYC demos need the local processed Kaggle data.
 - **Test seeds refused:** the viewer will not run the E5, E6 or E7 test seeds.
+- **Known defect, `--record` with a restart (found 2026-12-05, not fixed):**
+  - With `--record FILE`, every key that restarts the episode starts writing `FILE` again from the beginning. These keys are R (restart), N (next seed), P (planner), A (allocator), C (controller), V (R+S+D), S (shield) and 1–3 (policy seed).
+  - The earlier episode's trace is lost; the file then holds only the new episode.
+  - To keep a recording, close the viewer after the recorded episode, or record with the dashboard (**Record trace**) or `simulate --trace` instead.
 
 **Documented, not run for this README** (long-running, or needing local data):
 - `python -m robocoord train --config configs/training/madql.toml --seed 1 --out <new dir>`: training; also `mappo.toml` and `ippo.toml`; needs the `marl` extra; hours per run.
 - `python -m robocoord experiment --config configs/experiments/e1a_planners_static.toml --out <dir>`: an experiment specification.
 - `python -m robocoord data gate|prepare|plan-mazes|select-mazes|fidelity ...`: the Kaggle pipeline (`docs/06` §5); needs the raw data.
 - `python -m robocoord.viz.bench --out <dir>`: the NFR-PERF-2 viewer benchmark.
-- `python -m robocoord.experiments.final_analysis <records.jsonl> --out <dir>`: the E5 analysis; needs the local, git-ignored records.
+- The evaluation's analyses, figures and runs: see [Reproducing the evaluation](#reproducing-the-evaluation).
 
 ## Tests and quality gates
 
@@ -198,7 +207,7 @@ mypy
 - **Fast suite:** excludes the `slow`, `training` and `e2e` markers. Some tests skip with a stated reason when optional extras, stored results or local Kaggle data are missing.
 - **Recorded results, CI (GitHub Actions; historical):**
   - CI run #80 (commit `4b28466`): 1 465 passed / 48 skipped on each Linux job and 1 463 / 49 on Windows, 0 failed;
-  - no CI run has tested the later changes yet (Phase F, the AC-8 and AC-13 work, and the browser dashboard; V-29 to V-32).
+  - the later changes (Phase F, the AC-8 and AC-13 work, and the browser dashboard; V-29 to V-32) were merged into `develop` through pull request #20. The student reports that all 5 CI jobs passed on that merge. The run number and test counts were not recorded, and the CI results were not checked independently (V-33).
 - **Recorded results, local (Windows 11, Python 3.14.3; not CI):**
   - current working tree (`docs/verification-log.md` V-32): fast suite 1 531 passed, 1 skipped; long suite 62 passed;
   - historical: the long suite, 62 passed at commit `d2b0770` (V-28);
@@ -239,6 +248,53 @@ Experiments E1–E7 and the NFR-PERF benchmarks are defined and reported in `doc
 - **Performance:**
   - NFR-PERF-1 (A\* step < 20 ms) is met for the requirement workload after optimisation (maximum 9.53 ms, on mains power, on this machine). RRT\* steps are outside the requirement and often exceed 20 ms.
   - NFR-PERF-2 (viewer ≥ 10 steps/s) was met in 296/296 runs on battery but only 294/296 on mains power. MADQL + RRT\* on the full-dynamics level ran at 8.06 and 8.84 steps/s there, and the cause of that run's slowdown is inconclusive.
+- **Browser-dashboard campaign** (2026-12-05; a single-seed demonstration, not statistical evidence; `docs/research/2026-12-05-dashboard-campaign.md`, V-34):
+  - **Coverage:** of the 960 valid dashboard configurations enumerated, 172 are redundant.
+
+    | Runs through the real dashboard | Count |
+    |---|---|
+    | The other 788 (non-redundant) configurations | 788 |
+    | Representative checks of redundant configurations | 19 |
+    | Determinism repeats | 10 |
+    | **Executions in total** | **817** |
+
+    The remaining 153 redundant configurations were not executed individually. Each execution has a screenshot, a trace and the engine's numbers. 45 representative screenshots are in `docs/screenshots/experiments/`.
+  - **Integrity:** every run passed its consistency checks, with 0 physical collisions. All sample checks matched, and 10 determinism repeats were byte-identical.
+  - **Direction:** the results are consistent in direction with E5–E7. They are not tests.
+
+### Reproducing the evaluation
+
+The E5 and E6 results come from stored episode records. The records are git-ignored and stay local; their SHA-256 values are tracked in `results/final/e5/records.sha256` and `results/final/e6/records.sha256`. These commands were not run while updating this README. The analysis and figure commands are the ones the verification log records for the reproduction check (V-26), which reproduced the stored analyses byte for byte.
+
+**1. Analyses and figures from the records** (needs the local records):
+
+```bash
+python -m robocoord.experiments.final_analysis results/final/e5/records.jsonl --out <new dir>
+python -m robocoord.experiments.final_analysis_e6 results/final/e6/records.jsonl --out <new dir>
+python tools/figures/final_e5.py --out <new dir>    # reads results/final/e5 by default
+python tools/figures/final_e6.py --out <new dir>    # reads results/final/e6 by default
+```
+
+Compare the outputs with the tracked `results/final/e5|e6/analysis/` and `figures/`. The SVG clip-path identifiers of the stored figures differ from regenerated ones (V-26).
+
+**2. Re-running the episodes** (hours; needs the `marl` extra and all nine policies, of which only the three median policies are committed):
+
+```bash
+python -m robocoord.experiments.final_eval plan
+python -m robocoord.experiments.final_eval smoke --experiment E5 --out <new dir>
+python -m robocoord.experiments.final_eval run E5 --out <new dir> --workers N --authorized-campaign
+```
+
+- **E6 and E7** use the same commands; E7 also needs the local Kaggle data.
+- **Authorisation flag:** `run` needs `--authorized-campaign`.
+- **Provenance:** the command line, environment and code version of the original E5/E6 runs were not recorded (see [Limitations](#limitations)).
+
+**3. Benchmarks** (each gives new measurements on your machine, not the recorded ones):
+- `python -m robocoord.experiments.perf --out <dir>`: NFR-PERF-1;
+- `python -m robocoord.viz.bench --out <dir>`: NFR-PERF-2;
+- `python tools/complexity/bench.py --out <dir>`: AC-8 (`docs/research/2026-12-05-ac8-complexity-scaling.md`).
+
+**4. The browser-dashboard campaign** (about 2 h; needs the `marl` extra, plus the local Kaggle data for the maze and NYC scenarios): `python tools/dashboard_campaign/campaign.py plan|run|verify --out <new dir>`, then `python tools/dashboard_campaign/analyse.py --campaign <new dir> --out <new dir>/analysis` (`docs/research/2026-12-05-dashboard-campaign.md` §8).
 
 ## Acceptance-criteria status
 
@@ -257,7 +313,10 @@ The authoritative checklist with evidence is `docs/01-requirements.md` §9.1:
 
 - **Performance:** NFR-PERF-2 is not unconditionally met (above); performance figures come from one machine.
 - **Browser dashboard:** added after the final evaluation as a visualisation front-end. It is not an acceptance criterion, and it changes no evidence. It is tested by unit tests and a local HTTP test, and was checked in a browser by the author (`docs/verification-log.md` V-31). The student manually confirmed that the Paths and Trails layers toggle independently and correctly (V-32); no other dashboard feature has been manually verified by the student. A trace replay cannot show reference paths, wall-clock times or which controller and supervisor were used, because traces do not store them.
-- **Viewer:** the interactive viewer window has not been manually validated. The evidence is headless viewer tests, off-screen rendering and the off-screen benchmark, which do not establish interactive GUI behaviour.
+- **Viewer:**
+  - The interactive viewer window has not been manually validated. The evidence is headless viewer tests, off-screen rendering and the off-screen benchmark.
+  - On 2026-12-05 the real window was also driven by an automation script, which sent key messages to the window and captured its client area (`docs/screenshots/SOURCES.md`). Play, pause, single step, the path toggle, restart, a full episode, the map-events detour, a learned controller with R+S+D and the shield, the shield demo, the maze demo and replay behaved as expected.
+  - That run is automated evidence, not a manual check. It also found the `--record` restart defect (Usage → Viewer).
 - **Unmeasured metrics:** E5 did not record blocked moves, the counterfactual avoided / introduced / persisted conflict sets, plan adherence or replans by trigger; E6 did not record arbitration time. These are reported as missing, not estimated.
 - **Run provenance:** the command line, environment and code version of the E5 and E6 runs were not recorded.
 - **Learned controllers:**
@@ -288,11 +347,11 @@ The authoritative checklist with evidence is `docs/01-requirements.md` §9.1:
 ## Repository layout and documentation
 
 ```text
-src/robocoord/   core · world · scenario · sim · planning · allocation · control · marl · data · experiments · viz · cli.py
+src/robocoord/   core · world · scenario · sim · planning · allocation · control · marl · data · experiments · viz · dashboard · cli.py
 tests/           unit · integration · e2e · tools · fixtures
 configs/         scenarios · experiments · training · data · demo
-tools/           figure scripts (SVG) and Issue 6A analysis tooling
-docs/            design documentation, research notes and the verification log
+tools/           figure scripts (SVG), Issue 6A analysis tooling, the AC-8 complexity harness (complexity/), the dashboard campaign (dashboard_campaign/)
+docs/            design documentation, research notes (research/), screenshots (screenshots/), the verification log
 models/          committed median policies
 ```
 
@@ -305,7 +364,9 @@ models/          committed median policies
 | [`docs/05-testing-and-evaluation.md`](docs/05-testing-and-evaluation.md) | Test strategy, experiment protocol, results and hypothesis outcomes |
 | [`docs/06-kaggle-datasets.md`](docs/06-kaggle-datasets.md) | Dataset selection, verification gate, licences, pipeline |
 | [`docs/07-development-plan.md`](docs/07-development-plan.md) | Issues #1–#8, their outcomes and open items |
-| [`docs/verification-log.md`](docs/verification-log.md) | Chronological verification record (V-0 to V-28) |
+| [`docs/verification-log.md`](docs/verification-log.md) | Chronological verification record (V-0 to V-34) |
+| [`docs/research/`](docs/research/) | Research notes and protocols (Issue 6A, the evaluation protocol, E1-maze and E7 results, the AC-8 complexity-scaling note, the browser-dashboard campaign) |
+| [`docs/screenshots/SOURCES.md`](docs/screenshots/SOURCES.md) | Screenshots of the Pygame viewer and the browser dashboard, with their commands and provenance; the campaign's curated screenshots are in `docs/screenshots/experiments/` (`MANIFEST.md`) |
 
 ## Licence
 

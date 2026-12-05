@@ -40,3 +40,8 @@ results/final/e6/records.sha256 -text
 # Committed policies (Issue #8, Phase D; ADR-9): stored byte-exact. Each sidecar records the
 # SHA-256 of its .pt file, and models/manifest.json records both files' SHA-256 values.
 models/* -text
+
+# Browser-dashboard campaign data (Issue #8 follow-up, 2026-12-05): stored byte-exact (no line-ending
+# conversion), so the SHA-256 values in SHA256SUMS, the campaign's session records and the verification
+# log (V-34) hold on every platform. The files mix LF (plan.json, verify.json) and CRLF (CSV, Markdown, SVG).
+docs/research/2026-12-05-dashboard-campaign/** -text
