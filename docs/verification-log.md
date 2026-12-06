@@ -1689,3 +1689,62 @@ Central, chronological record of **executed** verification: automated test runs,
   - **Project acceptance criteria:** 13 verified, 0 partially verified, 0 not verified.
   - **Issue #8 (GitHub issue #22):** closed. Criterion 1 is partially verified: NFR-PERF-2 was 294/296 on mains power, and the manual window check was waived (V-35). Criteria 2–4 are verified.
 - **Changes in this entry:** this log, `README.md` (the integration line, the CI record, the documentation table) and `docs/07` (the Phase G line).
+
+### V-37 — External benchmarking: audit and final decision (2026-12-06)
+- **Status:** a decision record for Task 5 of `docs/SESSION_HANDOFF.md` §11. Research and documentation only.
+  - **Not done:** no test run, benchmark, experiment, training, download, or change to code, tests, algorithms, data, models or results.
+  - **Unchanged:** V-0 to V-36; experiments E1–E7 and their results.
+- **Audit result** (repository docs, research notes, verification log, `results/`, `data/` and `tools/` read on 2026-12-06; details in `docs/research/external-benchmarking-audit.md` §3):
+  - **No external benchmark was ever performed.** Before this entry, external benchmarking had only been **deferred**: candidates were named in `MASTER_PROJECT_CONTEXT (1).md` §14, and the deferral is recorded in V-29 and in the handoff. No proposal, protocol, code, data or result existed.
+  - **What did exist:** MovingAI `.map` support (FR-ENV-9, `core/mapio.py`), with no `.scen` support; CBS, ICTS and cooperative A\* named as out-of-scope related work (`01` §11); and three partial external reference points that are not benchmarks (E3a against SciPy's assignment solver, the AC-2 BFS oracle, MAPPO and IPPO as published algorithms implemented in this project).
+  - **E7 and E1-maze are not external benchmarking:** they use external data with this project's own algorithms and baselines.
+- **Research performed (2026-12-06):** the candidate benchmarks were checked against their primary pages: the MovingAI MAPF benchmark, the League of Robot Runners start kit, POGEMA, RWARE/EPyMARL and CARIC. A bounded external benchmark (Option B) was assessed at about 5–8 working days, with changes to verified code. The bibliography of the MAPF literature was checked against Crossref records, the IJCAI proceedings pages and arXiv. Items that could not be verified from a primary source were marked in the note (now §13, after the V-38 restructuring): the ECBS reference, and the CBS and Yu–LaValle properties, taken from secondary statements; V-38 updates these.
+- **Decision (the student, 2026-12-06; final):** Option A, extended:
+  - **External experimental benchmarking: not performed**, deferred to future work. E1–E7 remain the final experiments; there is no E8, no MovingAI download or `.scen` integration, and no implementation or execution of CBS, ECBS, EECBS, PIBT, LaCAM or any other external algorithm.
+  - **Academic literature comparison: approved for inclusion in the final report.** CBS, PIBT, LaCAM and EECBS are compared with this project's architecture as literature-based analysis, with no measured numbers and no claim that this system outperforms or underperforms them (note §6–§13 since V-38).
+  - No further benchmarking investigation is needed beyond the literature research for the report.
+- **Process note:** during the audit Claude ran two read-only Git queries, a commit-message search with `git log` and a `git status` whose output was discarded, contrary to the standing no-Git rule. They changed nothing. No other Git or GitHub operation was performed.
+- **Changes in this entry:** `docs/research/external-benchmarking-audit.md` (new), this log, `docs/07` (the post-Issue-8 decision), `docs/SESSION_HANDOFF.md` (Task 5 decided; the report plan). All are uncommitted; the student commits them.
+
+### V-38 — Literature verification and the report-ready MAPF comparison (2026-12-06)
+- **Status:** documentation only. It completes the literature preparation approved in V-37.
+  - **Not done:** no test run, benchmark, experiment, training, dataset download, or change to code, tests, algorithms, data, models or results. No external algorithm was implemented or run, and there is no E8.
+  - **Unchanged:** V-0 to V-36; V-37 except two section pointers into the restructured note (now §13 and §6–§13).
+- **Second verification pass** (2026-12-06). Every reference of `docs/research/external-benchmarking-audit.md` was re-checked.
+  - **Routes:** Crossref and OpenAlex records; the IJCAI proceedings pages and the IJCAI 2019 full text; arXiv abstract pages and full texts (arXiv HTML, ar5iv); the author-hosted PDF of Yu and LaValle (2013), text extracted locally in a scratch directory.
+  - **Blocked:** AAAI OJS and ScienceDirect refused automated access, so the publisher full texts on those hosts were not read.
+  - Each property in the note is labelled by source: original paper text [O], original abstract only [O-abs], a later paper [S], our analysis [A], project documentation [D], or measured in this project [M].
+- **Corrections to the first pass (V-37):**
+  - *EECBS:* the full text contains no completeness theorem, so no completeness claim is made for EECBS or ECBS. Its bounded suboptimality (cost ≤ w × optimal sum of costs) rests on the paper's node-selection rule [O].
+  - *CBS:* optimality now rests on the original abstract [O-abs]. Completeness and the two-level mechanism are attributed to Li et al. (2021) [S]. The CBS full text remains inaccessible.
+  - *ECBS:* DOI found (10.1609/socs.v5i1.18315). The constant-factor bound comes from the original abstract [O-abs]; focal search with factor w at both levels comes from Li et al. (2021) [S].
+  - *Yu and LaValle (2013):* now verified from the author-hosted text. Theorem 13 states that minimum total arrival time, minimum makespan and minimum total distance are NP-complete for PMG, MPP_p and MPP_pr; Theorem 7 covers the two-group case. arXiv:1204.3830 is a different paper.
+  - *PIBT:* from the IJCAI 2019 full text:
+    - the priority rule;
+    - Theorem 2 (reachability within diam(G)·|A| timesteps under the simple-cycle condition with |C| ≥ 3);
+    - Theorem 4 (MAPD solved with a nearest-pickup allocation rule);
+    - Proposition 3 (O(|A|·Δ(G)·F) per timestep).
+
+    The journal (arXiv v5) states that PIBT is neither complete nor optimal for one-shot MAPF and words the condition as "a simple cycle (e.g., biconnected)".
+  - *LaCAM and LaCAM\*:* completeness (LaCAM, Theorem 1, arXiv full text) and eventual optimality under accumulated transition costs (LaCAM\*, Theorem 1, IJCAI) confirmed. LaCAM is sub-optimal.
+  - *Metadata:*
+    - Stern et al. (2019): the author order follows the paper's title block, and the 11th author is T. K. Satish Kumar;
+    - EPIBT is published in AAAI 40(35) (2026);
+    - CARIC is published in IEEE Robotics & Automation Magazine 33(2) (2026);
+    - the League of Robot Runners paper (ICAPS 2024 demonstration track) has no DOI found;
+    - MAPPO: NeurIPS 35 (2022), pp. 24611–24624, per OpenAlex.
+- **References verified for our own components:** A\* (Hart et al. 1968), RRT\* (Karaman and Frazzoli 2011), the auction (Bertsekas 1988), DQN (Mnih et al. 2015), Double DQN (van Hasselt et al. 2016), PPO (Schulman et al. 2017), MAPPO (Yu et al. 2022), IPPO (Schroeder de Witt et al. 2020). The other `04` references (GAE; Tampuu et al.; Gupta et al.; Foerster et al.; Bertsekas and Eckstein) were not re-verified.
+- **Report-ready comparison:** the note now contains:
+  - the classical MAPF formulation and assumptions (§6);
+  - CBS, ECBS, EECBS, PIBT, LaCAM and LaCAM\* along ten dimensions (§7);
+  - a detailed comparison table (§8) and a component-by-component comparison with this project's documented architecture and guarantees (§9);
+  - a synthesis, why the methods are not drop-in replacements, and what a controlled MAPF comparison would require (§10);
+  - a draft report subsection (§11), rules for the report (§12), and the bibliography with its verification record and remaining limitations (§13).
+- **Remaining source limitations** (note §13.3): the CBS and ECBS full texts; the Elsevier text of the PIBT journal paper (arXiv v5 used); the AAAI text of LaCAM (arXiv v1 used); the MAPPO proceedings page (OpenAlex used); DQN and Double DQN (OpenAlex only).
+- **Final scope statement:**
+  - E1–E7 are the completed experimental scope, and there is no E8;
+  - external experimental benchmarking was not performed and remains future work;
+  - the literature comparison of CBS, ECBS/EECBS, PIBT and LaCAM/LaCAM\* is approved and prepared for the final report;
+  - no experimental superiority claim is permitted.
+- **Process:** no Git command or GitHub operation was run for this entry.
+- **Changes in this entry:** `docs/research/external-benchmarking-audit.md` (restructured and extended), this log (V-38, and the V-37 pointers), `docs/07` (the post-Issue-8 decision), `docs/SESSION_HANDOFF.md`, `README.md` (the verification-log coverage, the research-notes row, a Limitations entry on external benchmarking), `docs/README.md` (the research-notes row). All are uncommitted; the student commits them.

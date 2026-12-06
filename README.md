@@ -334,6 +334,11 @@ The authoritative checklist with evidence is `docs/01-requirements.md` §9.1:
   - That run is automated evidence, not a manual check. It also found the `--record` restart defect (Usage → Viewer).
 - **Unmeasured metrics:** E5 did not record blocked moves, the counterfactual avoided / introduced / persisted conflict sets, plan adherence or replans by trigger; E6 did not record arbitration time. These are reported as missing, not estimated.
 - **Run provenance:** the command line, environment and code version of the E5 and E6 runs were not recorded.
+- **External benchmarking:** not performed.
+  - E1–E7 are the completed experimental scope; there is no E8.
+  - No established MAPF algorithm (CBS, ECBS/EECBS, PIBT, LaCAM/LaCAM\*) was implemented or run, so no performance comparison with them is claimed.
+  - A literature-based comparison is prepared for the final report (`docs/research/external-benchmarking-audit.md`; V-37, V-38).
+  - An experimental comparison would need a separate, controlled MAPF setup and is future work.
 - **Learned controllers:**
   - MADQL performs poorly without the supervisor.
   - RRT\* was never used in training, and the trainer's completion-first checkpoint-selection rule was not revised. Both are open Issue #6 items, not delivered work.
@@ -379,8 +384,8 @@ models/          committed median policies
 | [`docs/05-testing-and-evaluation.md`](docs/05-testing-and-evaluation.md) | Test strategy, experiment protocol, results and hypothesis outcomes |
 | [`docs/06-kaggle-datasets.md`](docs/06-kaggle-datasets.md) | Dataset selection, verification gate, licences, pipeline |
 | [`docs/07-development-plan.md`](docs/07-development-plan.md) | Issues #1–#8, their outcomes and open items |
-| [`docs/verification-log.md`](docs/verification-log.md) | Chronological verification record (V-0 to V-36) |
-| [`docs/research/`](docs/research/) | Research notes and protocols (Issue 6A, the evaluation protocol, E1-maze and E7 results, the AC-8 complexity-scaling note, the browser-dashboard campaign) |
+| [`docs/verification-log.md`](docs/verification-log.md) | Chronological verification record (V-0 to V-38) |
+| [`docs/research/`](docs/research/) | Research notes and protocols (Issue 6A, the evaluation protocol, E1-maze and E7 results, the AC-8 complexity-scaling note, the browser-dashboard campaign, the external-benchmarking audit with the MAPF literature comparison) |
 | [`docs/screenshots/SOURCES.md`](docs/screenshots/SOURCES.md) | Screenshots of the Pygame viewer and the browser dashboard, with their commands and provenance; the campaign's curated screenshots are in `docs/screenshots/experiments/` (`MANIFEST.md`) |
 
 ## Licence

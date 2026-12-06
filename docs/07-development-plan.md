@@ -544,6 +544,20 @@ flowchart LR
     - The Issue #6 open items (RRT\* in training, selection rule).
     - CI covers Python 3.12 and 3.13; they were not tested locally.
 
+### After Issue #8: external benchmarking decision (2026-12-06; final)
+
+Not a planned issue. This records the student's decision on the deferred post-Issue-8 initiative (`MASTER_PROJECT_CONTEXT (1).md` §14). Details: `docs/research/external-benchmarking-audit.md`; records: V-37 (decision), V-38 (literature verification).
+- **Experimental scope:** E1–E7 are the completed experimental scope. **No E8** was performed or approved.
+- **External experimental benchmarking: not performed.** It remains future work.
+  - No MovingAI benchmark download and no `.scen` integration.
+  - No implementation or execution of CBS, ECBS, EECBS, PIBT, LaCAM, LaCAM\* or any other external algorithm.
+  - No change to code, tests, algorithms, datasets, models or results.
+- **Academic literature comparison: approved and prepared for the final report** (V-38).
+  - CBS, ECBS/EECBS, PIBT and LaCAM/LaCAM\* are compared with this project's documented architecture and guarantees, from verified literature (note §6–§13).
+  - Every property is labelled by source; the remaining source limitations are listed in note §13.3.
+  - **No experimental superiority claims are permitted:** the comparison reports no measured numbers for these methods and does not claim that this system outperforms or underperforms them.
+- **Audit finding:** before this decision, external benchmarking had only been deferred, with candidates named; nothing had been researched, implemented or run.
+
 ---
 
 ## 5. Approval decisions (resolved in revision 2)

@@ -1,11 +1,11 @@
-# Session Handoff: final state after Issue #8, and the remaining plan (report, audit, benchmarking decision)
+# Session Handoff: final state after Issue #8, and the remaining plan (report and audit; benchmarking decided)
 
 | Field | Value |
 |---|---|
 | Written | 2026-12-06, after the session of 2026-12-05 that closed Issue #8 and integrated everything into `main`. Replaces the handoff of 2026-11-19 (written after Issue #4); its still-valid rules, history and conventions are kept below |
 | Purpose | Let a **fresh Claude Code session** continue without the old conversation: what exists, what was verified, what was decided, and exactly what to do next |
-| Not a source of truth | The sources of truth are `README.md`, `docs/01`–`07` and `docs/verification-log.md` (V-0 to V-36). This file points to them and summarises them; if this file and the repository disagree, **the repository wins**, so say so to the student |
-| Status | All 8 planned issues are complete and integrated into `main`. **The remaining work is not development:** Task 3 (final academic report), Task 4 (final documentation and repository audit), Task 5 (decision on external benchmarking). See §11 |
+| Not a source of truth | The sources of truth are `README.md`, `docs/01`–`07` and `docs/verification-log.md` (V-0 to V-38). This file points to them and summarises them; if this file and the repository disagree, **the repository wins**, so say so to the student |
+| Status | All 8 planned issues are complete and integrated into `main`. **The remaining work is not development:** Task 3 (final academic report), Task 4 (final documentation and repository audit; see §11). Task 5 (external benchmarking) was **decided on 2026-12-06** (V-37): no external benchmark. The literature comparison for the report is **prepared and verified** (V-38). **Next major task: the final academic report (Task 3).** See §11 |
 
 ## How to read this file: evidence tags
 
@@ -22,7 +22,8 @@
    - this file;
    - `README.md`;
    - `docs/README.md` (the documentation index);
-   - `docs/verification-log.md` V-28 to V-36 (the final verification, documentation, evidence, campaign, closure and integration records);
+   - `docs/verification-log.md` V-28 to V-38 (the final verification, documentation, evidence, campaign, closure and integration records, the external-benchmarking decision, and the literature verification);
+   - `docs/research/external-benchmarking-audit.md` (the Task 5 decision and the report-ready literature comparison, with its verified bibliography);
    - `docs/05-testing-and-evaluation.md` §B.4, §B.6 and §B.7;
    - `docs/04-algorithms.md` §9 and §9.1.
 2. **Read the memory files** in the Claude project memory folder [V]. They hold the standing rules of §10:
@@ -36,9 +37,9 @@
 
    The newer copy was used as authoritative, but **the student never confirmed which copy is authoritative** [C]. Ask.
 4. **Ask the student:**
-   - whether anything was committed since `fe44ec3` (§3), and whether `docs/SESSION_HANDOFF.md` (this file, untracked) should be committed;
+   - whether the V-37/V-38 documentation changes were committed (§3; this file itself was committed in `87d0dac`);
    - **the final report's format** (§11, Task 3).
-5. **Do not start Task 5 implementation.** External benchmarking needs a proposal and the student's explicit approval first (§11).
+5. **Task 5 is decided (2026-12-06, V-37; final).** External experimental benchmarking was **not performed** and is future work. Do not implement, download or run any benchmark or external algorithm. The approved addition, a **literature comparison** for the report, is prepared and verified (V-38; §11). No further literature verification is planned.
 
 ---
 
@@ -150,6 +151,7 @@ Every change restarts the episode on the same seed.
 - **Last fix on `main`:** `fe44ec3` "docs: fix Dashboard campaign row in results register".
 - **`develop` is at `c077e11`.** `main`'s previous merge `af5e75c` has exactly `develop`'s tree; `fe44ec3` is one commit ahead of it on `main` only.
 - **Working tree.** Tracked files equal `fe44ec3` plus the uncommitted records written with this handoff: V-36 in `docs/verification-log.md`, two lines in `README.md`, one line in `docs/07`.
+- **Update of 2026-12-06 (V-37)** [from the Git status shown at the start of the 2026-12-06 session; not re-checked]: `main` is at `87d0dac` ("docs: record final integration and project handoff (V-36)"), which committed the V-36 records and this file. The V-37 and V-38 changes (`docs/research/external-benchmarking-audit.md`, `docs/verification-log.md`, `docs/07`, `README.md`, `docs/README.md`, this file) are uncommitted; the student commits them.
 - **Untracked, and deliberately never committed (so far):**
   - `docs/SESSION_HANDOFF.md` (this file);
   - `tools/kaggle/` (`compare.py`, `kaggle_run.py`, `package.py`, `README.md`, `smoke.py`, `stage2_probe_smoke.ipynb`);
@@ -507,7 +509,7 @@ The AC-8 runs were on battery power; secondary parameters were not varied.
 
 **Deferred:**
 - the Issue #6 open items (RRT\* in training, the checkpoint-selection rule), VDN;
-- **external benchmarking** (§11, Task 5).
+- **external experimental benchmarking**: not performed; future work by the student's final decision of 2026-12-06 (§11, Task 5; V-37, V-38).
 
 ---
 
@@ -519,12 +521,12 @@ The AC-8 runs were on battery power; secondary parameters were not varied.
 - **Remaining work goes directly on `main`.** Do not introduce branches or pull requests unless the student explicitly asks.
 - **No implementation changes and no additional experiments** without discussing and agreeing the scope first. No new features, no scope expansion.
 - **Never invent** results, test outcomes, identifiers, run numbers or evidence. Distinguish verified, documented and reported facts.
-- **External benchmarking** was deferred until Issue 8 was complete. It may now be *evaluated* (Task 5), but **no benchmark implementation may begin without the student's explicit approval**.
+- **External benchmarking** was deferred until Issue 8 was complete, then decided on 2026-12-06 (Task 5; V-37; final): **no external benchmark**, no E8, no MovingAI download or `.scen` integration, and no implementation or execution of CBS, PIBT, EECBS, LaCAM or any other external algorithm. A **literature comparison** is approved for the report and was prepared and verified in V-38. No further benchmarking investigation. **No experimental superiority claims** over or under these methods are permitted.
 
 **Standing rules carried over from earlier sessions [D/C]:**
 - **Preserve CRLF** line endings in tracked text files; edit them with exact-match replacements.
 - **Commit messages carry no attribution lines.**
-- **Never modify** V-0 to V-36 in the verification log; add a new entry instead, only with verifiable information.
+- **Never modify** V-0 to V-38 in the verification log; add a new entry instead, only with verifiable information.
 - **Never weaken** tests, assertions, Hypothesis properties or acceptance criteria to get a green result.
 - **Test seeds** are never used for tuning.
 - **New dependencies** need explicit approval.
@@ -555,7 +557,8 @@ The AC-8 runs were on battery power; secondary parameters were not varied.
      - allocation and priority (`04` §4);
      - baseline, shield, resolver and recovery (`04` §5);
      - MADQL and PPO (`04` §6–7);
-     - the guarantees table (`02` §12).
+     - the guarantees table (`02` §12);
+     - the **literature comparison** with CBS, ECBS/EECBS, PIBT and LaCAM/LaCAM\* (`docs/research/external-benchmarking-audit.md`: comparison §6–§10, draft subsection §11, bibliography and verification record §13). It is analysis from the literature, not an experiment. It may also sit in its own related-work chapter.
   5. Complexity: bounds vs measured scaling (`04` §9 and §9.1; the AC-8 note).
   6. Data-driven scenarios (`docs/06`; E1-maze; E7).
   7. Experimental methodology (`05` §B.1–B.4; protocol note 2026-11-30).
@@ -568,7 +571,7 @@ The AC-8 runs were on battery power; secondary parameters were not varied.
   9. Visualisation and demonstration (viewer, dashboard, campaign as a demonstration; `docs/screenshots/`).
   10. Testing and verification (`01` §9.1; V-28, V-32, V-35, V-36).
   11. Limitations and threats to validity (§9 above; README).
-  12. Conclusions and future work.
+  12. Conclusions and future work, including external experimental benchmarking (`docs/research/external-benchmarking-audit.md` §10.3).
   13. Appendices: reproduction commands, the traceability matrix, the repository index.
 - **Traceability** (professor requirement → implementation → verification → evidence):
 
@@ -582,8 +585,18 @@ The AC-8 runs were on battery power; secondary parameters were not varied.
   | Selectable alternatives | `cli.py`, `viz/app.py`, `dashboard/` | AC-1 | Campaign (V-34) |
 
 - **Rules:** use only measured numbers from the sources above; label descriptive vs tested results; apply §8. Do not run new experiments for the report without approval.
+- **Literature comparison:**
+  - report no performance numbers for CBS, ECBS, EECBS, PIBT, LaCAM or LaCAM\*, and do not imply that they were tested;
+  - do not claim that this system outperforms or underperforms them;
+  - keep their literature properties separate from our guarantees (`02` §12) and from our measured results;
+  - follow the rules in `docs/research/external-benchmarking-audit.md` §12, and its source labels ([O], [O-abs], [S], [A], [D], [M]);
+  - mention the remaining source limitations of note §13.3 where they matter (CBS and ECBS full texts not accessible).
 
 ### Task 4: final documentation and repository audit
+- **Status (2026-12-06):** the student directed that the final academic report is the next and only remaining major task.
+  - The V-38 consistency check covered only these topics: verification-log coverage, external benchmarking, the experimental scope, the literature comparison, deferred work, and the report's structure and next steps.
+  - The broader audit described below was **not performed**. Do it only if the student asks.
+
 Review for consistency between the implementation, the documentation and the reported results:
 - the README;
 - requirements traceability (`docs/01` §9.1);
@@ -597,7 +610,17 @@ Review for consistency between the implementation, the documentation and the rep
 - Make fixes directly on `main` (no branches or PRs); show the diff first.
 - Record a verification-log entry only if it adds verifiable information.
 
-### Task 5: decide on external benchmarking
+### Task 5: decide on external benchmarking (**decided 2026-12-06; final**)
+- **Outcome** (V-37; `docs/research/external-benchmarking-audit.md`):
+  - The audit found that external benchmarking had only been deferred, with candidates named. Nothing had been researched, implemented or run.
+  - The student chose **Option A with a literature comparison**:
+    - **external experimental benchmarking was not performed** and is future work;
+    - E1–E7 remain the final experiments (no E8);
+    - no MovingAI download or `.scen` integration, and no implementation or execution of CBS, PIBT, EECBS, LaCAM or any other external algorithm;
+    - a **literature comparison** of CBS, PIBT, LaCAM and EECBS with this architecture is approved for the final report (Task 3).
+  - No further benchmarking investigation is needed.
+  - **Literature preparation done (V-38):** two verification passes, a report-ready comparison of CBS, ECBS, EECBS, PIBT, LaCAM and LaCAM\* (note §6–§11), and a bibliography with its verification record and remaining limitations (note §13).
+- **Historical brief (superseded by the outcome above):**
 - **Source:** MASTER_PROJECT_CONTEXT §14 ("Deferred post-Issue-8 initiative"). Candidates:
   - MAPF benchmarks and methods (CBS, PIBT, EPIBT);
   - League of Robot Runners;
@@ -659,4 +682,4 @@ Reproduction of E5/E6 analyses and figures, E1–E7 runs and the benchmarks: REA
 
 ### 12.4 One-paragraph state summary
 
-All eight planned issues are complete and integrated into `main` (`fe44ec3`, after PR #24 / `af5e75c`). The system implements A\* and RRT\* with replanning, the ε-scaling and sequential auctions with weighted priority, a right-of-way baseline, MADQL and PPO (MAPPO/IPPO), an optional shield and Execution Supervisor, collision-free arbitration, two Kaggle datasets, a Pygame viewer and a browser dashboard. E1–E7 are complete. All 13 acceptance criteria are verified. Issue #8 (GitHub #22) is closed with criterion 1 partially verified (NFR-PERF-2 294/296 on mains; the manual window check waived). The latest CI runs passed, as reported by the student. What remains is the final academic report (Task 3), a final documentation audit (Task 4), and a decision on external benchmarking (Task 5). Ask the student first for the report format.
+All eight planned issues are complete and integrated into `main` (`fe44ec3`, after PR #24 / `af5e75c`). The system implements A\* and RRT\* with replanning, the ε-scaling and sequential auctions with weighted priority, a right-of-way baseline, MADQL and PPO (MAPPO/IPPO), an optional shield and Execution Supervisor, collision-free arbitration, two Kaggle datasets, a Pygame viewer and a browser dashboard. E1–E7 are complete. All 13 acceptance criteria are verified. Issue #8 (GitHub #22) is closed with criterion 1 partially verified (NFR-PERF-2 294/296 on mains; the manual window check waived). The latest CI runs passed, as reported by the student. Task 5 was decided on 2026-12-06 (V-37): no external experimental benchmark (future work). The literature comparison with CBS, ECBS/EECBS, PIBT and LaCAM/LaCAM\* is prepared and verified for the report (V-38). E1–E7 are the completed experimental scope (no E8). **The next and only remaining major task is the final academic report (Task 3).** Task 4: see §11. Ask the student first for the report format.
