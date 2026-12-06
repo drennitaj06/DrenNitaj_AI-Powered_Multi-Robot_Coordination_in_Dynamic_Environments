@@ -14,7 +14,7 @@ It also evaluates the combinations experimentally. This is a course project for 
 >   - NFR-PERF-2 was met in 296/296 runs on battery power but in 294/296 on mains power (no rerun, by decision).
 >   - The manual check of the interactive viewer window was waived. The real window was tested by an automation script instead (V-33).
 > - **CI:** the Issue #8 work reached `develop` through pull requests #20 and #21, with CI passing as reported by the student. That includes run #92 on `develop` after the last merge (V-33, V-35).
-> - **Integration into `main`:** the pull request that closes GitHub issue #22.
+> - **Integration into `main`:** pull request #24 (merge commit `af5e75c`, 2026-12-05), which closed GitHub issue #22. The latest CI runs on `main` passed, as reported by the student (V-36).
 >
 > The system is **not** claimed to meet every requirement; see [Limitations](#limitations).
 
@@ -220,6 +220,9 @@ mypy
   - the dashboard campaign and the V-33/V-34 documentation were merged into `develop` through pull request #21.
     - CI passed on the pull request, and on `develop` after the merge: run #92, commit `be68160`.
     - Both results are reported by the student. The test counts were not recorded (V-35).
+  - the final integration into `main` and the last fix: pull request #23 (closure record, into `develop`), pull request #24 (`develop` → `main`, merge commit `af5e75c`) and commit `fe44ec3` on `main`.
+    - The student reports that the latest CI runs passed (workflow `tests`).
+    - Their run numbers and test counts were not provided (V-36).
 - **Recorded results, local (Windows 11, Python 3.14.3; not CI):**
   - current working tree (`docs/verification-log.md` V-32): fast suite 1 531 passed, 1 skipped; long suite 62 passed;
   - historical: the long suite, 62 passed at commit `d2b0770` (V-28);
@@ -376,7 +379,7 @@ models/          committed median policies
 | [`docs/05-testing-and-evaluation.md`](docs/05-testing-and-evaluation.md) | Test strategy, experiment protocol, results and hypothesis outcomes |
 | [`docs/06-kaggle-datasets.md`](docs/06-kaggle-datasets.md) | Dataset selection, verification gate, licences, pipeline |
 | [`docs/07-development-plan.md`](docs/07-development-plan.md) | Issues #1–#8, their outcomes and open items |
-| [`docs/verification-log.md`](docs/verification-log.md) | Chronological verification record (V-0 to V-35) |
+| [`docs/verification-log.md`](docs/verification-log.md) | Chronological verification record (V-0 to V-36) |
 | [`docs/research/`](docs/research/) | Research notes and protocols (Issue 6A, the evaluation protocol, E1-maze and E7 results, the AC-8 complexity-scaling note, the browser-dashboard campaign) |
 | [`docs/screenshots/SOURCES.md`](docs/screenshots/SOURCES.md) | Screenshots of the Pygame viewer and the browser dashboard, with their commands and provenance; the campaign's curated screenshots are in `docs/screenshots/experiments/` (`MANIFEST.md`) |
 

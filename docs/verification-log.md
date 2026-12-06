@@ -1665,3 +1665,27 @@ Central, chronological record of **executed** verification: automated test runs,
   - six of the nine policies and the Kaggle data available locally only;
   - no licence file.
 - **Changes in this entry:** documentation only (`README.md`, `docs/01-requirements.md`, `docs/07-development-plan.md`, this log). No code, tests, configuration or evidence changed.
+
+### V-36 — Final integration into `main` and CI result (recorded 2026-12-06)
+- **Status:** a record of the final integration of 2026-12-05 and of the CI result the student reported.
+  - **Not done:** no test run, benchmark, experiment, or change to code, data or results.
+  - **Unchanged:** V-0 to V-35.
+- **Integration** (read by Claude from the local `.git` objects, without Git commands, on 2026-12-06):
+  - **Pull request #23** (`docs/issue-8-closure` → `develop`, the V-35 closing record): merge commit `c077e11`, 2026-12-05 22:56.
+  - **Pull request #24** (`develop` → `main`, "Final integration: Issues 7 and 8 into main"): merge commit `af5e75c`, 2026-12-05 23:21, with parents `5fdb0a7` (the previous `main`) and `c077e11`. The tree of `af5e75c` equals the tree of `c077e11` (`3226b43`): `main` holds exactly the integrated `develop`.
+  - **Commit `fe44ec3` on `main`** ("docs: fix Dashboard campaign row in results register", 2026-12-05 23:38): removes one blank line that split the `docs/05` §B.6 results register, so that its "Dashboard campaign" row renders inside the table. No wording or data changed.
+    - It was committed and pushed by Claude at the student's explicit request, after the student reviewed the diff.
+    - The push report read `af5e75c..fe44ec3 main -> main`; afterwards `main` and `origin/main` were both `fe44ec3`.
+  - **History of `main`:** the pull-request merges on `main` are #3 → #10 → #17 → #24. All 8 planned issues are integrated: Issues 1–4 by #10, Issues 5–6 and Issue 6A by #17, Issues 7–8 by #24.
+- **CI** (workflow `tests`: the lint/format/type job plus the fast suite on Ubuntu Python 3.12, 3.13 and 3.14 and Windows Python 3.14):
+  - **Latest runs:** the student reports (2026-12-06) that the latest CI runs, after the final integration and the push of `fe44ec3`, **completed successfully**. Their run numbers, run IDs and per-job test counts were not provided and are not recorded here.
+  - **Earlier identified runs:** run #92 (run ID `47569338628`, commit `be68160`, after pull request #21), reported successful (V-35); run #80 (commit `4b28466`), with counts (V-28).
+  - **Not a blocker:** CI verification is successful, as reported, and is no longer an open item. CI runs the fast suite only; the long suite was last run locally in V-32.
+- **Repository state at this entry** (read on 2026-12-06):
+  - the current branch is `main`, at `fe44ec3`, equal to `origin/main`;
+  - the tracked working tree is unchanged apart from this entry and the matching README and `docs/07` lines;
+  - untracked and excluded from commits by the student's choice: `docs/SESSION_HANDOFF.md`, `tools/kaggle/`, `tools/figures/kaggle_stage2.py`.
+- **Statuses (unchanged):**
+  - **Project acceptance criteria:** 13 verified, 0 partially verified, 0 not verified.
+  - **Issue #8 (GitHub issue #22):** closed. Criterion 1 is partially verified: NFR-PERF-2 was 294/296 on mains power, and the manual window check was waived (V-35). Criteria 2–4 are verified.
+- **Changes in this entry:** this log, `README.md` (the integration line, the CI record, the documentation table) and `docs/07` (the Phase G line).

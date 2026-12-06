@@ -528,7 +528,7 @@ flowchart LR
       - The manual check of the interactive window was waived; the real window was tested by an automation script (V-33).
     - **Criteria 2, 3 and 4:** verified; criterion 3 since V-30.
     - **Integration:** the work reached `develop` through pull requests #20 and #21. CI passed there, as reported by the student, including run #92 on `develop` (commit `be68160`).
-    - **Into `main` (Phase G):** by the pull request that closes GitHub issue #22.
+    - **Into `main` (Phase G):** pull request #24 (merge commit `af5e75c`, 2026-12-05), which closed GitHub issue #22. The latest CI runs passed, as reported by the student (V-36).
   - *Not completed (documented, accepted at closure):*
     - NFR-PERF-2 on mains power (294/296);
     - the manual check of the interactive viewer window (waived).
