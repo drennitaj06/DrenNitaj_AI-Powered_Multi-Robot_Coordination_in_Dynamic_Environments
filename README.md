@@ -5,18 +5,18 @@ A Python simulator and algorithm study for coordinating a team of robots on a gr
 - **task allocation:** an auction and a sequential auction;
 - **execution control:** a rule-based baseline and learned multi-agent policies (MADQL, MAPPO, IPPO).
 
-It also evaluates the combinations experimentally. This is a course project for *Design and Analysis of Algorithms*. The package is `robocoord`.
+It also evaluates the combinations experimentally. I developed it as a course project for *Design and Analysis of Algorithms*. The package is `robocoord`.
 
-> **Status (2026-12-05).** `docs/07-development-plan.md` records the outcomes of Issues #4–#7, including their open items; Issues #1–#3 are documented in the verification log (`docs/verification-log.md`, V-0 to V-6). Issue #8 (visualisation, final evaluation and documentation) has completed its documentation and final evidence work (V-29, V-30); its outcome is in `docs/07`. All 13 project acceptance criteria are **verified** (`docs/01-requirements.md` §9.1; `docs/verification-log.md` V-30). Issue #8 (GitHub issue #22) is **closed by the student's decision** (`docs/verification-log.md` V-35).
+> **Status (2026-12-05).** `docs/07-development-plan.md` records the outcomes of Issues #4–#7, including their open items; Issues #1–#3 are documented in the verification log (`docs/verification-log.md`, V-0 to V-6). Issue #8 (visualisation, final evaluation and documentation) has completed its documentation and final evidence work (V-29, V-30); its outcome is in `docs/07`. All 13 project acceptance criteria are **verified** (`docs/01-requirements.md` §9.1; `docs/verification-log.md` V-30). I **closed Issue #8** (GitHub issue #22) after completing the planned integration, evaluation and documentation work, with its criterion 1 still **partially verified** (`docs/verification-log.md` V-35, V-36).
 >
-> - **Criteria 2–4:** verified.
-> - **Criterion 1:** **partially verified**.
->   - NFR-PERF-2 was met in 296/296 runs on battery power but in 294/296 on mains power (no rerun, by decision).
->   - The manual check of the interactive viewer window was waived. The real window was tested by an automation script instead (V-33).
-> - **CI:** the Issue #8 work reached `develop` through pull requests #20 and #21, with CI passing as reported by the student. That includes run #92 on `develop` after the last merge (V-33, V-35).
-> - **Integration into `main`:** pull request #24 (merge commit `af5e75c`, 2026-12-05), which closed GitHub issue #22. The latest CI runs on `main` passed, as reported by the student (V-36).
+> - **Issue #8, criteria 2–4:** verified.
+> - **Issue #8, criterion 1:** **partially verified**.
+>   - NFR-PERF-2 was met in 296/296 runs on battery power but in 294/296 on mains power. I decided not to rerun it (Gate 2, decision (c)).
+>   - I waived the manual check of the interactive viewer window. Instead, an automation script drove the real window (V-33); that is automated evidence, not a manual check.
+> - **CI:** the Issue #8 work reached `develop` through pull requests #20 and #21. I recorded that CI passed on them, including run #92 on `develop` after the last merge (V-33, V-35); I have not independently re-verified those historical runs.
+> - **Integration into `main`:** pull request #24 (merge commit `af5e75c`, 2026-12-05), which closed GitHub issue #22. I recorded that the latest CI runs on `main` passed (V-36); I have not independently re-verified them.
 >
-> The system is **not** claimed to meet every requirement; see [Limitations](#limitations).
+> I do **not** claim that the system meets every requirement; see [Limitations](#limitations).
 
 ---
 
@@ -25,6 +25,7 @@ It also evaluates the combinations experimentally. This is a course project for 
 - [What is implemented](#what-is-implemented)
 - [How one simulation step works](#how-one-simulation-step-works)
 - [Installation](#installation)
+- [Windows PowerShell: install and run step by step](#windows-powershell-install-and-run-step-by-step)
 - [Usage](#usage)
 - [Tests and quality gates](#tests-and-quality-gates)
 - [Evaluation and results](#evaluation-and-results)
@@ -41,7 +42,7 @@ It also evaluates the combinations experimentally. This is a course project for 
 | Area | Implementation | Details |
 |---|---|---|
 | World | 4-connected occupancy grid; moving obstacles (random walk, patrol, …); map events (cells blocked and reopened); task arrivals with priority levels; pickup and drop-off | `docs/02` §1–§4 |
-| Safety | A conflict detector and an **arbiter** that cancel every conflicting move. No physical collision can occur for any controller (guarantee G1); every proposed conflict is recorded | `docs/02` §3, `docs/04` §1 |
+| Safety | A conflict detector and an **arbiter** that cancel every conflicting move. In the simulation model, no physical collision can occur for any controller (guarantee G1); every proposed conflict is recorded. The guarantee is not claimed for physical robots (see Limitations) | `docs/02` §3, `docs/04` §1 |
 | Path planning | **A\*** (optimal on the grid; property-tested against BFS on 1 000 random grids) and **RRT\*** (valid paths, non-increasing best cost; brute-force or k-d neighbour index). Both share one constraint set and planning procedure. A path monitor triggers replanning (triggers T1–T8) | `docs/04` §2–§3, §5.2 |
 | Task allocation | **Bertsekas forward auction** with ε-scaling (exact optimum for integer benefits, tested against SciPy's Hungarian algorithm) and a **sequential single-item auction** baseline; weighted priority with aging | `docs/04` §4 |
 | Controllers | **Right-of-way baseline** (rule-based); **reference follower** (diagnostic: follows the planner); **MADQL** (parameter-shared Double DQN); **PPO** in two variants, **MAPPO** (centralised critic) and **IPPO** | `docs/04` §5–§7 |
@@ -64,7 +65,7 @@ events (task releases, map events) → obstacles move → coordinator: allocatio
   → controller proposes actions (action mask always on)
   → [Execution Supervisor]   optional, learned controllers only, off by default
   → [predictive shield]      optional, off by default
-  → conflict detection + arbiter (always on: no physical collision)
+  → conflict detection + arbiter (always on: no physical collision in the simulation model)
   → motion, pickups and deliveries → metrics and trace
 ```
 
@@ -93,6 +94,149 @@ python -m venv .venv
 - **How these were verified:**
   - The "Everything" command is the one CI runs.
   - The clean-clone verification (`docs/verification-log.md` V-28, task E2; Windows 11 / Python 3.14.3) installed the two lock files with `pip install -r requirements-lock-marl.txt -r requirements-lock-viz.txt`. The combined command in the last row, which adds `-e ".[marl,viz]"`, was not tested there.
+
+## Windows PowerShell: install and run step by step
+
+A beginner-friendly guide for Windows PowerShell. The same commands, with longer explanations, are in Appendix C of the final academic report (*Shtojca C: Udhëzuesi i ekzekutimit në PowerShell*). There, the longest commands are split over two lines with PowerShell's backtick line continuation; they are the same commands.
+
+**Verification status.** The commands below were checked against the source code and run on 2026-12-07 (Windows 11, Windows PowerShell 5.1, Python 3.14.3, the project's `.venv`), **except the dependency-installation commands** (step 4), which download several hundred megabytes and were not re-run; the existing environment was checked with `pip check` and imports instead. Automatic browser opening by `dashboard` and Ctrl+C were verified in the source code only.
+
+### Prerequisites
+
+- Windows 10 or 11 with Windows PowerShell.
+- Python **3.12, 3.13 or 3.14** (`requires-python = ">=3.12,<3.15"`).
+- Internet access for the first installation only.
+
+### Initial setup (once)
+
+**1. Go to the repository root.** Every command runs from the folder that contains `pyproject.toml`. Replace the example path with your own; keep the quotes, because the path may contain spaces.
+
+```powershell
+cd "C:\path\to\DrenNitaj_AI-Powered_Multi-Robot_Coordination_in_Dynamic_Environments"
+Test-Path .\pyproject.toml
+```
+
+`Test-Path` must print `True`. Scenarios (`configs/...`) and the committed policies (`models/...`) are found by relative paths, so the commands fail from another folder.
+
+**2. Check Python.**
+
+```powershell
+python --version
+```
+
+Expected: `Python 3.12.x`, `3.13.x` or `3.14.x`. With the Python Launcher, `py --version` and `py -0` also work.
+
+**3. Create and activate the virtual environment.** The virtual environment (`.venv`) keeps the project's packages (for example pygame-ce 2.5.8 and the CPU build of PyTorch 2.15.0) separate from the rest of the computer.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
+
+`python -m venv .venv` runs once and prints nothing. `Activate.ps1` must be run in **every new PowerShell window**; the prompt then starts with `(.venv)`, and `(Get-Command python).Source` ends with `\.venv\Scripts\python.exe`. `deactivate` leaves the environment.
+
+**4. Install the dependencies** (the same command as CI; not re-run for this guide):
+
+```powershell
+python -m pip install -e ".[dev,marl,viz]" --extra-index-url https://download.pytorch.org/whl/cpu
+```
+
+- `-e` installs the project in editable mode; `".[dev,marl,viz]"` adds the extras `dev` (pytest, Hypothesis, SciPy, ruff, mypy), `marl` (PyTorch, for the learned controllers) and `viz` (pygame-ce, for the viewer); the extra index supplies the CPU build of PyTorch.
+- Viewer and rule-based controllers only: `python -m pip install -e ".[viz]"`.
+- Exact pinned versions: `python -m pip install -r requirements-lock-marl.txt -r requirements-lock-viz.txt -e ".[marl,viz]"`.
+
+**5. Verify the installation.**
+
+```powershell
+python -m pip check
+python -c "import robocoord, numpy, pygame; print('OK', robocoord.__version__)"
+python -c "import torch; print(torch.__version__)"
+python -m robocoord --help
+```
+
+Expected: `No broken requirements found.`, then `OK 0.1.0` (pygame-ce prints its own `pygame-ce 2.5.8 (SDL ...)` line first; this is normal), then `2.15.0+cpu`, then the list of sub-commands.
+
+### Pygame viewer (desktop window)
+
+```powershell
+python -m robocoord view
+```
+
+- Runs `src/robocoord/viz/app.py` through `python -m robocoord` (`__main__.py` → `cli.py`).
+- Defaults: scenario `level:full` (moving obstacles, map events, task arrivals), seed 10 020, A\*, auction, baseline controller, 10 steps/s.
+- A window titled **robocoord viewer** opens, **paused at step 0**; press **Space** to start.
+- Keys: Space play/pause · → or `.` single step · ← step back (replay only) · `+`/`−` speed · R restart · N next seed · P planner · A allocator · C controller · 1/2/3 policy seed · V R+S+D · S shield · L paths · G grid · H help · **Esc quit**.
+- Stop: **Esc** or the window's close button; Ctrl+C in PowerShell if the window does not respond.
+
+Useful variants:
+
+```powershell
+python -m robocoord view --scenario level:obstacles --seed 10021
+python -m robocoord view --planner rrtstar --allocator sequential
+python -m robocoord view --scenario configs/scenarios/planning_detour.toml
+python -m robocoord view --controller mappo --policy-seed 3 --supervisor rsd
+```
+
+The committed policies are MADQL seed 2, MAPPO seed 3 and IPPO seed 3; learned controllers need the `marl` extra. The E5, E6 and E7 test seeds are refused. `--record results\scratch\episode.jsonl` records an episode and `--replay results\scratch\episode.jsonl` replays it.
+
+### Browser dashboard (localhost)
+
+```powershell
+python -m robocoord dashboard
+```
+
+- One Python process serves both the page (HTML, CSS, JavaScript from `src/robocoord/dashboard/static/`) and the JSON API; there is no separate front-end process and no Node.js. The page polls the server for new simulation state.
+- PowerShell prints `robocoord dashboard: http://127.0.0.1:8765/  (Ctrl+C to stop)` and the default browser opens that URL. Otherwise open **http://127.0.0.1:8765/** yourself.
+- In the browser: choose scenario, seed, planner, allocator and controller, then **Apply and start from t = 0** and **Play**.
+- Options: `--port 8766` (URL `http://127.0.0.1:8766/`), `--no-browser`, `--replay <trace.jsonl>`.
+- Stop: **Ctrl+C** in the PowerShell window running the server (it prints `dashboard stopped`). Closing the browser tab does **not** stop the server.
+
+**Viewer and dashboard are independent.** Each starts its own simulation engine in its own process. Use either one; to use both, start each in its own PowerShell window. The dashboard does not need pygame-ce.
+
+### Quick check without graphics
+
+```powershell
+python -m robocoord validate --scenario configs/scenarios/preemption.toml
+python -m robocoord simulate --scenario configs/scenarios/preemption.toml --planner astar --allocator auction --no-animate
+```
+
+### Basic troubleshooting
+
+| Problem | Solution |
+|---|---|
+| `python` is not recognised | Install Python 3.12–3.14 from python.org with *Add python.exe to PATH*, open a new PowerShell window; or use `py -3.14 -m venv .venv`. |
+| "running scripts is disabled on this system" when activating | For the current window only: `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass`, then activate again. Or skip activation and run `.\.venv\Scripts\python.exe -m robocoord ...`. (Not tested here: the machine's policy was already `RemoteSigned`.) |
+| `No module named robocoord` | Activate `.venv` and run `python -m pip install -e ".[viz]"`. |
+| File not found under `models\` or `results\` | You are not in the repository root: `cd` there and check `Test-Path .\pyproject.toml`. |
+| `pygame-ce is not installed; install the viz extra` | `python -m pip install -e ".[viz]"` |
+| Learned controllers unavailable | `python -m pip install -e ".[marl]" --extra-index-url https://download.pytorch.org/whl/cpu`; rule-based controllers work without PyTorch. |
+| `WinError 4551: An Application Control policy has blocked this file` when PyTorch loads | A Windows security policy, not a project error. It occurred once during testing and a retry worked. Do not disable security; if it persists, use the rule-based controllers or ask the administrator. |
+| Port 8765 busy, or the page shows another session | On Windows a second dashboard can start on the same port without an error (observed during testing). Stop the old one with Ctrl+C in its window, or use `--port 8766`. Check: `Get-NetTCPConnection -LocalPort 8765 -State Listen`. |
+| The browser does not open | Open `http://127.0.0.1:8765/` manually. |
+| The viewer refuses a seed | E5–E7 test seeds are reserved; use the default 10 020 or another seed outside the test blocks. |
+| `data_maze` / `data_nyc` scenarios fail | They need the local processed Kaggle data, which is not in the repository. |
+
+### Summary
+
+Once (setup):
+
+```powershell
+cd "C:\path\to\DrenNitaj_AI-Powered_Multi-Robot_Coordination_in_Dynamic_Environments"
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -e ".[dev,marl,viz]" --extra-index-url https://download.pytorch.org/whl/cpu
+python -m pip check
+```
+
+Every time:
+
+```powershell
+cd "C:\path\to\DrenNitaj_AI-Powered_Multi-Robot_Coordination_in_Dynamic_Environments"
+.\.venv\Scripts\Activate.ps1
+python -m robocoord view
+```
+
+or `python -m robocoord dashboard` and open `http://127.0.0.1:8765/`. Quit the viewer with Esc; stop the dashboard with Ctrl+C.
 
 ## Usage
 
@@ -216,13 +360,13 @@ mypy
 - **Fast suite:** excludes the `slow`, `training` and `e2e` markers. Some tests skip with a stated reason when optional extras, stored results or local Kaggle data are missing.
 - **Recorded results, CI (GitHub Actions; historical):**
   - CI run #80 (commit `4b28466`): 1 465 passed / 48 skipped on each Linux job and 1 463 / 49 on Windows, 0 failed;
-  - the later changes (Phase F, the AC-8 and AC-13 work, and the browser dashboard; V-29 to V-32) were merged into `develop` through pull request #20. The student reports that all 5 CI jobs passed on that merge. The run number and test counts were not recorded, and the CI results were not checked independently (V-33).
+  - the later changes (Phase F, the AC-8 and AC-13 work, and the browser dashboard; V-29 to V-32) were merged into `develop` through pull request #20. I recorded that all 5 CI jobs passed on that merge, but not the run number or the test counts; I have not independently re-verified that historical run (V-33).
   - the dashboard campaign and the V-33/V-34 documentation were merged into `develop` through pull request #21.
     - CI passed on the pull request, and on `develop` after the merge: run #92, commit `be68160`.
-    - Both results are reported by the student. The test counts were not recorded (V-35).
+    - I recorded both results, but not the test counts; I have not independently re-verified these historical runs (V-35).
   - the final integration into `main` and the last fix: pull request #23 (closure record, into `develop`), pull request #24 (`develop` → `main`, merge commit `af5e75c`) and commit `fe44ec3` on `main`.
-    - The student reports that the latest CI runs passed (workflow `tests`).
-    - Their run numbers and test counts were not provided (V-36).
+    - I recorded that the latest CI runs passed (workflow `tests`).
+    - I did not record their run numbers or test counts, and I have not independently re-verified these runs (V-36).
 - **Recorded results, local (Windows 11, Python 3.14.3; not CI):**
   - current working tree (`docs/verification-log.md` V-32): fast suite 1 531 passed, 1 skipped; long suite 62 passed;
   - historical: the long suite, 62 passed at commit `d2b0770` (V-28);
@@ -315,10 +459,10 @@ python -m robocoord.experiments.final_eval run E5 --out <new dir> --workers N --
 
 The authoritative checklist with evidence is `docs/01-requirements.md` §9.1:
 - **Verified (13):**
-  - AC-1 (algorithms selectable via CLI and UI; UI selection shown by headless key tests and an automated drive of the real window, V-33; the manual check of the window was waived, V-35), AC-2 (A\* optimality, 1 000 BFS grids), AC-3 (RRT\* validity and invariants), AC-4 (auction optimality), AC-5 (no physical collision; conflicts recorded), AC-6 (dynamic replanning; baseline delivers in the designated demos);
+  - AC-1 (algorithms selectable via CLI and UI; UI selection shown by headless key tests and an automated drive of the real window, V-33; I waived the manual check of the window, V-35), AC-2 (A\* optimality, 1 000 BFS grids), AC-3 (RRT\* validity and invariants), AC-4 (auction optimality), AC-5 (no physical collision in the simulation model; conflicts recorded), AC-6 (dynamic replanning; baseline delivers in the designated demos);
   - AC-7 (learned policies: ≥ 3 seeds, learning curves, paired held-out evaluation against the baseline and the reference follower, MADQL's negative result reported; `docs/05` E4, E5 and §B.7);
   - AC-9 (two Kaggle datasets), AC-10 (test suites pass and are recorded);
-  - AC-11 (documentation consistent with the implementation; final Phase F consistency audit, performed by the author, not an independent reviewer);
+  - AC-11 (documentation consistent with the implementation; final Phase F consistency audit, a self-audit within the project, not an independent review);
   - AC-12 (A\*/RRT\* status consistency);
   - AC-8 (complexity compared with measured time scaling for every row of `docs/04` §9, except the conditional RRT\* bound, which is not testable; `docs/research/2026-12-05-ac8-complexity-scaling.md`);
   - AC-13 (every guarantee in model §12, G1–G46, with its status and basis; keyword-based self-review, not a formal proof).
@@ -327,9 +471,9 @@ The authoritative checklist with evidence is `docs/01-requirements.md` §9.1:
 ## Limitations
 
 - **Performance:** NFR-PERF-2 is not unconditionally met (above); performance figures come from one machine.
-- **Browser dashboard:** added after the final evaluation as a visualisation front-end. It is not an acceptance criterion, and it changes no evidence. It is tested by unit tests and a local HTTP test, and was checked in a browser by the author (`docs/verification-log.md` V-31). The student manually confirmed that the Paths and Trails layers toggle independently and correctly (V-32); no other dashboard feature has been manually verified by the student. A trace replay cannot show reference paths, wall-clock times or which controller and supervisor were used, because traces do not store them.
+- **Browser dashboard:** added after the final evaluation as a visualisation front-end. It is not an acceptance criterion, and it changes no evidence. It is tested by unit tests and a local HTTP test, and was checked during development in a built-in browser pane (`docs/verification-log.md` V-31). I manually verified that the Paths and Trails layers toggle independently and correctly (V-32); I have not manually verified any other dashboard feature. A trace replay cannot show reference paths, wall-clock times or which controller and supervisor were used, because traces do not store them.
 - **Viewer:**
-  - The interactive viewer window has not been manually validated: the student waived that check (V-35). The evidence is headless viewer tests, off-screen rendering and the off-screen benchmark.
+  - I have not manually validated the interactive viewer window; I waived that check (V-35). The evidence is headless viewer tests, off-screen rendering and the off-screen benchmark.
   - On 2026-12-05 the real window was also driven by an automation script, which sent key messages to the window and captured its client area (`docs/screenshots/SOURCES.md`). Play, pause, single step, the path toggle, restart, a full episode, the map-events detour, a learned controller with R+S+D and the shield, the shield demo, the maze demo and replay behaved as expected.
   - That run is automated evidence, not a manual check. It also found the `--record` restart defect (Usage → Viewer).
 - **Unmeasured metrics:** E5 did not record blocked moves, the counterfactual avoided / introduced / persisted conflict sets, plan adherence or replans by trigger; E6 did not record arbitration time. These are reported as missing, not estimated.
@@ -337,12 +481,13 @@ The authoritative checklist with evidence is `docs/01-requirements.md` §9.1:
 - **External benchmarking:** not performed.
   - E1–E7 are the completed experimental scope; there is no E8.
   - No established MAPF algorithm (CBS, ECBS/EECBS, PIBT, LaCAM/LaCAM\*) was implemented or run, so no performance comparison with them is claimed.
-  - A literature-based comparison is prepared for the final report (`docs/research/external-benchmarking-audit.md`; V-37, V-38).
+  - I prepared a literature-based comparison for the final report instead (`docs/research/external-benchmarking-audit.md`; V-37, V-38).
   - An experimental comparison would need a separate, controlled MAPF setup and is future work.
 - **Learned controllers:**
   - MADQL performs poorly without the supervisor.
   - RRT\* was never used in training, and the trainer's completion-first checkpoint-selection rule was not revised. Both are open Issue #6 items, not delivered work.
 - **Guarantees:**
+  - the collision guarantee (G1) holds in the simulation model: on the discrete grid, the arbiter cancels every conflicting move before motion. It is not claimed for physical robots in the real world, whose sensing, actuation and timing errors the model does not include;
   - no end-to-end task-completion, progress or deadlock-freedom guarantee is claimed for any controller, the supervisor included (`docs/02` §12, G15, G20, G37);
   - the deadlock resolver detects robot–robot wait-for cycles (head-on pairs and rotations of four or more robots) but not blocking by idle robots or obstacles. Its resolution guarantee is conditional (G22): a detected two-robot deadlock with a passing cell is resolved under conditions R1–R9, which include planner success and both robots running the baseline. That every deadlock is resolvable is not claimed, nor in general the resolution of cycles of four or more robots.
 - **Complexity analysis:** measured exponents describe the measured ranges on one machine (on battery power) and are not asymptotic bounds. The conditional RRT\* bounds cannot be tested at feasible budgets. Space bounds and secondary parameters are mostly not measured. Two bounds were corrected to the implementation: the path monitor's per-robot cost, and the observation build, which is quadratic in $N$ (`docs/04` §5.2, §8, §9.1).
